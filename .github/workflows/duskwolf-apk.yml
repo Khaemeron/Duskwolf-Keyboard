@@ -1,7 +1,7 @@
-name: iDroid APK
+name: Duskwolf APK
 on:
   push:
-    branches: [idroid]
+    branches: [duskwolf-keyboard]
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,7 +25,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
-          key: idroid-debug-keystore-v1
+          key: duskwolf-debug-keystore-v1
       - name: Create signing key on the first run
         run: |
           mkdir -p ~/.android

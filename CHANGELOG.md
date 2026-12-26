@@ -1,6 +1,8 @@
 # Changelog
 
-## iDroid additions
+## Duskwolf Keyboard additions
+
+- Alpha 7: all "iDroid" naming replaced with Duskwolf Keyboard.
 
 - Alpha 6: autofill suggestions from password managers, a second typing language, optional on-device dictation, and no dictation in no-learning fields.
 - Alpha 5: hold or drag from 123 to pick a symbol in one slide. Holding 123 no longer changes the theme.
@@ -10,7 +12,7 @@
 - Bottom corners setting (fits the phone by default) and a Duskwolf app icon.
 - App themes (Duskwolf, TwilightFox, Aurora, Silvermoon, Lo-Fi); APK named after the version.
 - Alpha 1: first official work-in-progress version of Duskwolf Keyboard.
-- Renamed to iDroid Keyboard.
+- Renamed to Duskwolf Keyboard.
 - OLED black, Glass and Material You themes; hold 123 or ABC to change theme.
 - Extra long-press symbols for English letters, currency and dash keys.
 - Every accented form on long press; E-ink theme, frosted Glass, key shadows and a tapered swipe trail.

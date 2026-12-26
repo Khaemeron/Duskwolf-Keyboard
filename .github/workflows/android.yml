@@ -1,7 +1,7 @@
 name: Android quality checks
 on:
   push:
-    branches: [main, idroid]
+    branches: [main, duskwolf-keyboard]
   pull_request:
   workflow_dispatch:
 permissions:
