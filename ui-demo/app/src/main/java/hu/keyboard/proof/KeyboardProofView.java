@@ -575,9 +575,7 @@ public final class KeyboardProofView extends View {
 
   private static final Map<String, Map<String, String>> MOVES =
       Map.of(
-          "QWERTZ", Map.of(),
-          "QWERTY", Map.of("Z", "Y", "Y", "Z"),
-          "AZERTY", Map.of("Q", "A", "W", "Z", "Z", "Y", "A", "Q", "Y", "W", "M", "'"));
+          "QWERTY", Map.of("Z", "Y", "Y", "Z"));
 
   private static final Map<String, String> SYMBOLS =
       Map.of("-", "–—•·±÷×≠≤≥", "$", "€£¥₩₹₽₿¢₱", "€", "$£¥₩₹₽₿¢₱");
@@ -633,7 +631,7 @@ public final class KeyboardProofView extends View {
       else if (k.rect.top < 2100 && k.label.length() == 1) bottom.add(k);
     }
     String topExtra = language.extra(0), bottomExtra = language.extra(2);
-    String middleExtra = layout.equals("AZERTY") ? "M" : language.extra(1);
+    String middleExtra = language.extra(1);
     for (Key k : baseRows) {
       if (addressKeys && k.label.equals("space")) {
         // Keep the outside controls fixed. Drawing and hit testing share these bounds.

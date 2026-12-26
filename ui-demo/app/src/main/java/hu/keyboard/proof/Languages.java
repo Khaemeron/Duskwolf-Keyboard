@@ -64,7 +64,7 @@ final class Languages {
               "en",
               "English",
               "en-US",
-              List.of("QWERTY", "QWERTZ", "AZERTY"),
+              List.of("QWERTY"),
               null,
               "A ÀÁÂÄÆÃÅĀ@|E ÈÉÊËĒĖĘ€£|I ÎÏÍĪĮÌ∞|O ÔÖÒÓŒØŌÕ°|U ÛÜÙÚŪμ|C ÇĆČ©¢|N ÑŃ≠≈|S ßŚŠ$§∑|Y ŸÝ|Z ŽŹŻ"));
 

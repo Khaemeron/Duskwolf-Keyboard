@@ -20,8 +20,8 @@ android {
         minSdk 33
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         targetSdk 36
-        versionCode 4
-        versionName 'Fenrir 4'
+        versionCode 5
+        versionName 'Fenrir 5'
     }
     signingConfigs {
         if (signingPath != null) {

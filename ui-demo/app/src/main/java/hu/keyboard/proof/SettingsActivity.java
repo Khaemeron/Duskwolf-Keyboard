@@ -211,9 +211,6 @@ public final class SettingsActivity extends Activity {
       case "setup":
         setup();
         break;
-      case "language":
-        language();
-        break;
       case "timing":
         timings();
         break;
@@ -394,9 +391,6 @@ public final class SettingsActivity extends Activity {
     LinearLayout first = pair();
     LinearLayout themeTile = tile(first, getString(R.string.theme), themeName(theme), () -> show("look"));
     themeTile.addView(new ThemePreview(this, theme), new LinearLayout.LayoutParams(-1, dp(48)));
-    LinearLayout layoutTile = tile(first, getString(R.string.layout),
-        settings.current().name() + " \u00b7 " + settings.layout(), () -> open("language"));
-    addText(layoutTile, settings.layout(), 20, ACCENT, true, 8, 0);
     LinearLayout second = pair();
     boolean haptic = settings.enabled("haptic", true);
     LinearLayout hapticTile = tile(second, getString(R.string.vibration),
@@ -494,8 +488,6 @@ public final class SettingsActivity extends Activity {
   private void keys() {
     heading(getString(R.string.typing), "");
     section(getString(R.string.typing));
-    row(getString(R.string.layout), settings.layout(), "",
-        () -> open("language"), false);
     row(getString(R.string.correction), getString(R.string.offline),
         getString(R.string.correction_summary), () -> open("correction"), false);
     row(getString(R.string.typing_comfort), "", getString(R.string.typing_summary),
@@ -519,14 +511,6 @@ public final class SettingsActivity extends Activity {
     row(getString(R.string.maintenance), "", getString(R.string.maintenance_summary),
         () -> open("maintenance"), false);
     note(getString(R.string.autosaved));
-  }
-
-  private void language() {
-    heading(getString(R.string.layout), "");
-    section(settings.current().name());
-    String[] layouts = settings.current().layouts().toArray(new String[0]);
-    choice(getString(R.string.layout), "layout_" + settings.language(), layouts, layouts,
-        settings.layout(), false);
   }
 
   private void correction() {

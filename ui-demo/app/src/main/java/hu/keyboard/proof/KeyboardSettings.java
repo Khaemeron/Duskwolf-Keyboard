@@ -128,7 +128,7 @@ public final class KeyboardSettings {
     edit.apply();
   }
 
-  /** QWERTZ, QWERTY or AZERTY for the active language. */
+  /** The one letter layout. */
   public String layout() {
     Languages.Language language = current();
     String chosen = text("layout_" + language.code(), language.layouts().get(0));
