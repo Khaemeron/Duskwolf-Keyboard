@@ -11,7 +11,7 @@
   language, interface language and layout are independent settings.
 - Hold-space changes language. Emoji swipes change pages; long press opens variants.
   Check gestures do not accidentally insert emoji or spaces.
-- Run tools/verify_engine_sources.py, tools/verify_public_release.py and
+- Run tools/verify_public_release.py and
   tools/verify_translations.py. Generated assets must reproduce from checked-in data.
 - Do not claim all-device compatibility, offline external speech, complete glyph
   rendering, a signed release or reproducible APKs without corresponding evidence.

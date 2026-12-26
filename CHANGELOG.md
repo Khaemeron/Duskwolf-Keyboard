@@ -2,6 +2,7 @@
 
 ## iDroid additions
 
+- Fenrir 3: the C++ LatinIME engine is replaced by a memory-mapped Rust dictionary for autocorrect and next-word guesses.
 - Fenrir 2: everything in Alpha 6; correction decisions, swipe, completion, key arrangement, kana, learned words and clipboard history now run only in Rust.
 - Fenrir 1 (experimental branch): swipe decoding and word completion in Rust, installs separately.
 - Alpha 6: autofill suggestions from password managers, a second typing language, optional on-device dictation, and no dictation in no-learning fields.

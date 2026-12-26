@@ -1,0 +1,18 @@
+{
+  "commit": "6c7582aae8577f2953a597a547924bbea3d832f4",
+  "files": {
+    "da_wordlist.combined.gz": "a06d6ea0e51b5c5eed5fd16bacc9f392b24be0e59fd5fa43eda417969d7d4332",
+    "de_wordlist.combined.gz": "58841f047644ef8472378271de08d30ad80fa08f1902991159db7dc2018a0398",
+    "en_wordlist.combined.gz": "3a9d7c4dca624ea70ea70c8fccf717a195675f48f194bbb175cd39d180d6c9d4",
+    "es_wordlist.combined.gz": "889ad52bce2933e2a30a0560b8d5a76f5334500e776a7db7c7cb3e9e79fc2652",
+    "fi_wordlist.combined.gz": "df70a90f067026cab3cd9eb27482e954f3cd0bb194ffbf6aff342efcd56fa274",
+    "fr_wordlist.combined.gz": "cc917a0a81acab0ea12089c2fb06b5c6be98c75f23a7605bfdbbeb698abfd65e",
+    "hu_wordlist.combined.gz": "a1d275f91b6bf05764224a201c32738972d8c7b0007985c4ed4e4880c086ce33",
+    "it_wordlist.combined.gz": "4ac1fa3b112130416843f5abc2a61fdbd2395a41fb6a719790cd7c45934218ec",
+    "nb_wordlist.combined.gz": "2a8076a48c03ab310bfee8df7f05ae9f587201a3de621019ebac8c4e01e10789",
+    "nl_wordlist.combined.gz": "a647ed5fdd846d3240572c9cb10fb8c30880df2ebefea6184a378adb713cd0cd",
+    "pl_wordlist.combined.gz": "75a7a488e014ec3b9dbdb2527f09bca6bb28c250232d9ba50cb0ee1f8738ea45",
+    "pt_BR_wordlist.combined.gz": "f9b7c2f610eacebc782c7d24e64d8ad2620b449defbac326507dfb5702c6c48b",
+    "sv_wordlist.combined.gz": "a8c8aa7d1c8dd65b331fcfb4baf739dddb87b146a5fe737ee0ac218686e379bb"
+  }
+}

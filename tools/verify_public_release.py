@@ -32,19 +32,16 @@ for path in (ROOT / "LICENSES").glob("*.txt"):
 notice = (ROOT / "ui-demo/app/src/main/assets/licenses/NOTICE.txt").read_text()
 require((ROOT / "THIRD_PARTY_NOTICES.md").read_text() in notice, "Bundled attribution is stale")
 
-dictionaries = ROOT / "ui-demo/engine/src/main/assets/dictionaries"
+dictionaries = ROOT / "data/dictionaries"
 inventory = json.loads((dictionaries / "SOURCE.json").read_text())
 require(inventory["commit"] == "6c7582aae8577f2953a597a547924bbea3d832f4",
         "Dictionary upstream changed: repeat the licensing review")
-require({p.name for p in dictionaries.glob("*.dict")} == set(inventory["files"]),
+require({p.name for p in dictionaries.glob("*.combined.gz")} == set(inventory["files"]),
         "Dictionary inventory is incomplete")
-for name, entry in inventory["files"].items():
-    require(entry["license"] == "GPL-3.0-only", f"Unreviewed dictionary license: {name}")
-    require(digest(dictionaries / name) == entry["sha256"], f"Dictionary hash mismatch: {name}")
-    source = ROOT / entry["source"]["path"]
-    require(digest(source) == entry["source"]["sha256"], f"Wordlist hash mismatch: {source.name}")
-    require(gzip.decompress(source.read_bytes()).startswith(b"dictionary="),
-            f"Missing editable wordlist: {source.name}")
+for name, sha in inventory["files"].items():
+    require(digest(dictionaries / name) == sha, f"Wordlist hash mismatch: {name}")
+    require(gzip.decompress((dictionaries / name).read_bytes()).startswith(b"dictionary="),
+            f"Not an editable wordlist: {name}")
 
 unicode_dir = ROOT / "data/unicode"
 inventory = json.loads((unicode_dir / "SOURCE.json").read_text())
@@ -88,5 +85,5 @@ android = "{http://schemas.android.com/apk/res/android}"
 permissions = {node.get(android + "name") for node in manifest.findall("uses-permission")}
 require("android.permission.INTERNET" not in permissions, "Unexpected keyboard network permission")
 require(manifest.find("application").get(android + "allowBackup") == "false", "Backup policy changed")
-print("Verified public-source boundary, 9 dictionary wordlists, font/Unicode provenance, "
+print("Verified public-source boundary, 13 dictionary wordlists, font/Unicode provenance, "
       "APK notices and generated key geometry.")

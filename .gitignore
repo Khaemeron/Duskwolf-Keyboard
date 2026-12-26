@@ -27,3 +27,4 @@ validation-local/
 keystore.properties
 ui-demo/rust/target/
 ui-demo/app/src/main/jniLibs/
+ui-demo/app/src/main/assets/fdict/

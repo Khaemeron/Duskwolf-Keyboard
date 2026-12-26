@@ -4,15 +4,12 @@ package hu.keyboard.proof;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
-import hu.keyboard.engine.LatinImeEngine;
 import java.io.*;
 import java.nio.file.*;
-import java.security.MessageDigest;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
-import org.json.JSONObject;
 
 /** Owns the native engine on a single background worker; never reads an InputConnection. */
 final class CorrectionManager implements AutoCloseable {
@@ -20,7 +17,7 @@ final class CorrectionManager implements AutoCloseable {
   private final Handler main = new Handler(Looper.getMainLooper());
   private final ExecutorService worker = Executors.newSingleThreadExecutor();
   private final AtomicLong latest = new AtomicLong();
-  private LatinImeEngine engine;
+  private RustDictionary engine;
   private String loadedLanguage = "", loadedLayout = "";
   private volatile boolean closed;
 
@@ -57,13 +54,13 @@ final class CorrectionManager implements AutoCloseable {
                 engine.close();
                 engine = null;
               }
-              engine = new LatinImeEngine(dictionary(language), language);
+              engine = new RustDictionary(dictionary(language));
               loadedLanguage = language;
               loadedLayout = "";
             }
             String geometry = language + layoutName;
             if (!loadedLayout.equals(geometry)) {
-              engine.setLayout(1179, 906, layout[0], layout[1]);
+              engine.setLayout(layout[0], layout[1]);
               loadedLayout = geometry;
             }
             var candidates =
@@ -100,7 +97,7 @@ final class CorrectionManager implements AutoCloseable {
    * one can rank first. Offer the lowercase form when it is a word too; the session capitalises it
    * again where the typed word is capitalised. Names that exist only capitalised stay as they are.
    */
-  static String lowerVariant(LatinImeEngine engine, String text, String language) {
+  static String lowerVariant(RustDictionary engine, String text, String language) {
     int first = text.isEmpty() ? 0 : text.codePointAt(0);
     if (text.codePointCount(0, text.length()) < 3 || !Character.isUpperCase(first)) return text;
     String rest = text.substring(Character.charCount(first));
@@ -110,42 +107,28 @@ final class CorrectionManager implements AutoCloseable {
     return engine.contains(lower) ? lower : text;
   }
 
+  /**
+   * Copies the dictionary out of the APK once per installed build, so it can be memory-mapped.
+   * The APK signature covers its contents.
+   */
   private File dictionary(String language) throws Exception {
     if (Languages.get(language) == null)
       throw new IllegalArgumentException("Unsupported dictionary");
-    JSONObject manifest;
-    try (var in = context.getAssets().open("dictionaries/SOURCE.json")) {
-      manifest =
-          new JSONObject(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
-    }
-    String expected =
-        manifest.getJSONObject("files").getJSONObject(language + ".dict").getString("sha256");
+    long installed = context.getPackageManager()
+        .getPackageInfo(context.getPackageName(), 0).lastUpdateTime;
     File folder = new File(context.getFilesDir(), "dictionaries");
     if (!folder.isDirectory() && !folder.mkdirs())
       throw new IOException("Cannot create dictionary directory");
-    File destination = new File(folder, language + "-" + expected + ".dict");
+    File destination = new File(folder, language + "-" + installed + ".fdict");
     if (destination.isFile()) return destination;
-    File temporary = File.createTempFile(language + "-", ".tmp", folder);
+    File[] old = folder.listFiles((dir, name) -> name.startsWith(language + "-"));
+    if (old != null) for (File file : old) file.delete();
+    File temporary = File.createTempFile("new-", ".tmp", folder);
     try {
-      MessageDigest digest = MessageDigest.getInstance("SHA-256");
-      try (var in = context.getAssets().open("dictionaries/" + language + ".dict");
-          var out = new FileOutputStream(temporary)) {
-        byte[] buffer = new byte[16384];
-        int n;
-        while ((n = in.read(buffer)) != -1) {
-          digest.update(buffer, 0, n);
-          out.write(buffer, 0, n);
-        }
+      try (var in = context.getAssets().open("fdict/" + language + ".fdict")) {
+        Files.copy(in, temporary.toPath(), StandardCopyOption.REPLACE_EXISTING);
       }
-      StringBuilder actual = new StringBuilder();
-      for (byte b : digest.digest()) actual.append(String.format(Locale.ROOT, "%02x", b & 255));
-      if (!actual.toString().equals(expected))
-        throw new IOException("Dictionary integrity mismatch");
-      Files.move(
-          temporary.toPath(),
-          destination.toPath(),
-          StandardCopyOption.REPLACE_EXISTING,
-          StandardCopyOption.ATOMIC_MOVE);
+      Files.move(temporary.toPath(), destination.toPath(), StandardCopyOption.ATOMIC_MOVE);
       return destination;
     } finally {
       temporary.delete();
