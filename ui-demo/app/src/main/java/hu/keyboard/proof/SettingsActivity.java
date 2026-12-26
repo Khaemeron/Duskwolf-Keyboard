@@ -17,7 +17,6 @@ public final class SettingsActivity extends Activity {
   private int INK, SECONDARY, GROUND, RULE, ACCENT, CARD, RAISED, TRACK, RIPPLE;
   private boolean dark;
   private KeyboardSettings settings;
-  private AppStyle style;
   private LinearLayout content, group;
   private Typeface regular, medium;
   private String screen = "test", tab = "test";
@@ -79,8 +78,8 @@ public final class SettingsActivity extends Activity {
     if (color == CARD) {
       // Frosted card: a soft highlight at the top and a faint one-pixel edge.
       d.setOrientation(GradientDrawable.Orientation.TOP_BOTTOM);
-      d.setColors(new int[] {style.card, style.cardLow});
-      d.setStroke(Math.max(1, dp(1)), style.edge);
+      d.setColors(new int[] {AppStyle.CARD, AppStyle.CARD_LOW});
+      d.setStroke(Math.max(1, dp(1)), AppStyle.EDGE);
     } else d.setColor(color);
     d.setCornerRadius(dp(radius));
     return d;
@@ -123,16 +122,15 @@ public final class SettingsActivity extends Activity {
   }
 
   private void palette() {
-    style = AppStyle.of(settings.text("app_theme", "dusk"));
     dark = true;
-    INK = style.ink;
-    SECONDARY = style.secondary;
-    GROUND = style.ground;
+    INK = AppStyle.INK;
+    SECONDARY = AppStyle.SECONDARY;
+    GROUND = AppStyle.GROUND;
     RULE = 0x1affffff;
-    ACCENT = style.accent;
+    ACCENT = AppStyle.ACCENT;
     CARD = 0xff1a1c24;
     RAISED = 0x33ffffff;
-    TRACK = style.track;
+    TRACK = AppStyle.TRACK;
     RIPPLE = 0x2affffff;
   }
 
@@ -151,7 +149,7 @@ public final class SettingsActivity extends Activity {
     getWindow().setFormat(PixelFormat.TRANSLUCENT);
     getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
     LinearLayout shell = column();
-    shell.setBackground(style.backdrop());
+    shell.setBackground(AppStyle.backdrop());
     setContentView(shell);
     shell.setOnApplyWindowInsetsListener(
         (v, insets) -> {
@@ -186,7 +184,6 @@ public final class SettingsActivity extends Activity {
     }
     TextView brand = text(getString(R.string.ime_name).toUpperCase(java.util.Locale.ROOT), 16, INK, true);
     brand.setLetterSpacing(.04f);
-    moonGlow(brand);
     toolbar.addView(brand, new LinearLayout.LayoutParams(0, -2, 1));
     TextView version = text(versionName(), 12, SECONDARY, false);
     version.setPadding(dp(10), dp(5), dp(10), dp(5));
@@ -235,9 +232,6 @@ public final class SettingsActivity extends Activity {
       case "emoji":
         emoji();
         break;
-      case "pending":
-        pending();
-        break;
       case "maintenance":
         maintenance();
         break;
@@ -249,7 +243,6 @@ public final class SettingsActivity extends Activity {
 
   private void heading(String title, String description) {
     addText(content, title, 28, INK, true, 4, 12);
-    moonGlow((TextView) content.getChildAt(content.getChildCount() - 1));
     if (!description.isEmpty()) addText(content, description, 14, SECONDARY, false, 0, 24);
   }
 
@@ -307,7 +300,7 @@ public final class SettingsActivity extends Activity {
 
   private void navigation(LinearLayout shell) {
     LinearLayout bar = new LinearLayout(this);
-    bar.setBackgroundColor(style.bar);
+    bar.setBackgroundColor(AppStyle.BAR);
     bar.setPadding(dp(8), dp(6), dp(8), dp(6));
     String[] pages = {"test", "look", "keys", "system"};
     int[] labels = {R.string.tab_test, R.string.look, R.string.typing, R.string.tab_system};
@@ -334,13 +327,8 @@ public final class SettingsActivity extends Activity {
   }
 
   private String themeName(String id) {
-    int[] names = {R.string.follow_system, R.string.light, R.string.dark, R.string.theme_oled,
-        R.string.theme_glass, R.string.theme_material, R.string.theme_eink,
-        R.string.theme_duskwolf, R.string.theme_duskwolfglass, R.string.theme_femboy,
-        R.string.theme_kawaii, R.string.theme_crimson, R.string.theme_phosphor,
-        R.string.theme_graffiti, R.string.theme_obsidian, R.string.theme_deadsignal};
-    int i = java.util.Arrays.asList(KeyboardSettings.THEMES).indexOf(id);
-    return getString(names[Math.max(0, i)]);
+    return id.equals("light") ? getString(R.string.light)
+        : id.equals("dark") ? getString(R.string.dark) : "Fenrir Glass";
   }
 
   private LinearLayout card(LinearLayout parent, int bottom) {
@@ -378,7 +366,7 @@ public final class SettingsActivity extends Activity {
   }
 
   private void test() {
-    String theme = settings.text("theme", "system");
+    String theme = settings.text("theme", "fenrir");
     LinearLayout sandbox = card(content, 6);
     addText(sandbox, getString(R.string.try_keyboard), 16, INK, true, 0, 10);
     ThemePreview preview = new ThemePreview(this, theme);
@@ -455,7 +443,7 @@ public final class SettingsActivity extends Activity {
 
   private void themes(String title, String[] ids) {
     addText(content, title, 14, ACCENT, true, 16, 10);
-    String current = settings.text("theme", "system");
+    String current = settings.text("theme", "fenrir");
     LinearLayout pair = null;
     for (int i = 0; i < ids.length; i++) {
       if (i % 2 == 0) {
@@ -486,50 +474,9 @@ public final class SettingsActivity extends Activity {
     if (ids.length % 2 == 1) pair.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
   }
 
-  /** Silvermoon's white text shines a little. */
-  private void moonGlow(TextView view) {
-    if (style.id.equals("silvermoon")) view.setShadowLayer(dp(8), 0, 0, 0xb0dfe8ff);
-  }
-
-  private void appThemes() {
-    addText(content, getString(R.string.app_theme), 14, ACCENT, true, 4, 10);
-    LinearLayout row = new LinearLayout(this);
-    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-    lp.setMargins(-dp(3), 0, -dp(3), 0);
-    content.addView(row, lp);
-    for (String id : AppStyle.IDS) {
-      boolean on = id.equals(style.id);
-      LinearLayout cell = column();
-      cell.setGravity(Gravity.CENTER_HORIZONTAL);
-      cell.setPadding(dp(3), 0, dp(3), 0);
-      AppStyle option = AppStyle.of(id);
-      View swatch = new View(this);
-      swatch.setBackground(option.backdrop());
-      GradientDrawable ring = new GradientDrawable();
-      ring.setStroke(dp(on ? 2 : 1), on ? option.accent : 0x33ffffff);
-      swatch.setForeground(ring);
-      cell.addView(swatch, new LinearLayout.LayoutParams(-1, dp(96)));
-      TextView name = text(AppStyle.name(id), 11, on ? ACCENT : INK, on);
-      name.setGravity(Gravity.CENTER_HORIZONTAL);
-      name.setPadding(0, dp(6), 0, dp(4));
-      cell.addView(name, new LinearLayout.LayoutParams(-1, -2));
-      cell.setContentDescription(AppStyle.name(id));
-      cell.setSelected(on);
-      cell.setFocusable(true);
-      cell.setOnClickListener(v -> {
-        settings.prefs.edit().putString("app_theme", id).apply();
-        scrollPosition = scroll.getScrollY();
-        build();
-      });
-      row.addView(cell, new LinearLayout.LayoutParams(0, -2, 1));
-    }
-  }
-
   private void look() {
     heading(getString(R.string.look), "");
-    appThemes();
-    themes(getString(R.string.theme_basic), KeyboardSettings.BASIC_THEMES);
-    themes(getString(R.string.theme_signature), KeyboardSettings.SIGNATURE_THEMES);
+    themes(getString(R.string.theme), KeyboardSettings.THEMES);
     section(getString(R.string.keyboard));
     row(getString(R.string.appearance_feedback), "", getString(R.string.appearance_summary),
         () -> open("appearance"), false);
@@ -547,7 +494,7 @@ public final class SettingsActivity extends Activity {
   private void keys() {
     heading(getString(R.string.typing), "");
     section(getString(R.string.typing));
-    row(getString(R.string.languages_layout), settings.current().name(), "",
+    row(getString(R.string.layout), settings.layout(), "",
         () -> open("language"), false);
     row(getString(R.string.correction), getString(R.string.offline),
         getString(R.string.correction_summary), () -> open("correction"), false);
@@ -569,93 +516,17 @@ public final class SettingsActivity extends Activity {
         () -> open("setup"), false);
     row(getString(R.string.privacy_title), "", getString(R.string.privacy_short),
         () -> startActivity(new Intent(this, PrivacyActivity.class)), false);
-    row(getString(R.string.development), "", getString(R.string.development_summary),
-        () -> open("pending"), false);
     row(getString(R.string.maintenance), "", getString(R.string.maintenance_summary),
         () -> open("maintenance"), false);
     note(getString(R.string.autosaved));
   }
 
   private void language() {
-    heading(getString(R.string.languages_layout), getString(R.string.language_intro));
-    section(getString(R.string.interface_language));
-    interfaceLanguage();
-    section(getString(R.string.language));
-    choice(getString(R.string.active_language), "language", languageNames(), languageCodes(),
-        settings.language(), true);
-    row(getString(R.string.enabled_languages), enabledLanguageNames(), "", this::enabledLanguages, false);
-    note(getString(R.string.language_cycle_note));
-    java.util.List<String> names = new java.util.ArrayList<>(), codes = new java.util.ArrayList<>();
-    names.add(getString(R.string.off));
-    codes.add("");
-    for (Languages.Language language : Languages.ALL)
-      if (language.hasWordList()) {
-        names.add(language.name());
-        codes.add(language.code());
-      }
-    choice(getString(R.string.second_language), "second_language", names.toArray(new String[0]),
-        codes.toArray(new String[0]), "", true);
-    note(getString(R.string.second_language_note));
+    heading(getString(R.string.layout), "");
     section(settings.current().name());
     String[] layouts = settings.current().layouts().toArray(new String[0]);
     choice(getString(R.string.layout), "layout_" + settings.language(), layouts, layouts,
         settings.layout(), false);
-    note(getString(R.string.dictionary_switch));
-  }
-
-  private String[] languageNames() {
-    return Languages.ALL.stream().map(Languages.Language::name).toArray(String[]::new);
-  }
-
-  private String[] languageCodes() {
-    return Languages.ALL.stream().map(Languages.Language::code).toArray(String[]::new);
-  }
-
-  private String enabledLanguageNames() {
-    return String.join(", ", settings.languages().stream().map(code -> Languages.get(code).name()).collect(java.util.stream.Collectors.toList()));
-  }
-
-  private void enabledLanguages() {
-    boolean[] checked = new boolean[Languages.ALL.size()];
-    for (int i = 0; i < checked.length; i++) checked[i] = settings.languages().contains(Languages.ALL.get(i).code());
-    AlertDialog dialog = new AlertDialog.Builder(this)
-        .setTitle(R.string.enabled_languages)
-        .setMultiChoiceItems(languageNames(), checked, (d, which, value) -> checked[which] = value)
-        .setNegativeButton(R.string.cancel, null)
-        .setPositiveButton(R.string.save, null).create();
-    dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-      java.util.List<String> codes = new java.util.ArrayList<>();
-      for (int i = 0; i < checked.length; i++) if (checked[i]) codes.add(Languages.ALL.get(i).code());
-      if (codes.isEmpty()) {
-        Toast.makeText(this, R.string.select_one_language, Toast.LENGTH_SHORT).show();
-        return;
-      }
-      settings.setLanguages(codes);
-      dialog.dismiss();
-      build();
-    }));
-    dialog.show();
-  }
-
-  private void interfaceLanguage() {
-    LocaleManager manager = getSystemService(LocaleManager.class);
-    android.os.LocaleList selected = manager.getApplicationLocales();
-    java.util.List<String> names = new java.util.ArrayList<>();
-    names.add(getString(R.string.follow_system));
-    names.addAll(Languages.INTERFACE.stream().map(Languages.Language::name).collect(java.util.stream.Collectors.toList()));
-    int current = 0;
-    if (!selected.isEmpty()) {
-      Languages.Language language = Languages.forLocale(selected.get(0).toLanguageTag());
-      if (Languages.INTERFACE.contains(language)) current = Languages.ALL.indexOf(language) + 1;
-    }
-    final int chosen = current;
-    row(getString(R.string.interface_language), names.get(current), "", () ->
-        new AlertDialog.Builder(this).setTitle(R.string.interface_language)
-            .setSingleChoiceItems(names.toArray(new String[0]), chosen, (dialog, which) -> {
-              dialog.dismiss();
-              String tag = which == 0 ? "" : Languages.ALL.get(which - 1).speech();
-              manager.setApplicationLocales(android.os.LocaleList.forLanguageTags(tag));
-            }).setNegativeButton(R.string.cancel, null).show(), false);
   }
 
   private void correction() {
@@ -816,7 +687,7 @@ public final class SettingsActivity extends Activity {
     heading(getString(R.string.appearance), getString(R.string.appearance_intro));
     section(getString(R.string.keyboard));
     timing(getString(R.string.height), "height", 100, 75, 115, "%", getString(R.string.height_note));
-    row(getString(R.string.theme), themeName(settings.text("theme", "system")), "",
+    row(getString(R.string.theme), themeName(settings.text("theme", "fenrir")), "",
         () -> show("look"), false);
     choice(getString(R.string.one_handed), "one_handed",
         new String[] {getString(R.string.off), getString(R.string.left), getString(R.string.right)},
@@ -829,10 +700,8 @@ public final class SettingsActivity extends Activity {
             getString(R.string.strength_medium), getString(R.string.strength_strong)},
         new String[] {"system", "light", "medium", "strong"}, "system", false);
     choice(getString(R.string.sound_profile), "sound_profile",
-        new String[] {getString(R.string.system_default), getString(R.string.sound_pop),
-            getString(R.string.sound_click), getString(R.string.sound_wood),
-            getString(R.string.sound_squeak)},
-        new String[] {"system", "pop", "click", "wood", "squeak"}, "system", false);
+        new String[] {"Fenrir", getString(R.string.system_default)},
+        new String[] {"fenrir", "system"}, "fenrir", false);
     toggle(getString(R.string.key_sound), "sound", false);
     note(getString(R.string.feedback_note));
   }
@@ -868,13 +737,6 @@ public final class SettingsActivity extends Activity {
         getString(R.string.import_font_note),
         this::fontOptions,
         false);
-  }
-
-  private void pending() {
-    heading(getString(R.string.development), getString(R.string.pending_intro));
-    section(getString(R.string.languages_layout));
-    row("日本語", "", getString(R.string.kanji_note), null, false);
-    row("Norsk · Suomi · Íslenska", "", getString(R.string.nordic_note), null, false);
   }
 
   private void maintenance() {

@@ -46,33 +46,18 @@ final class KeySounds {
     }
   }
 
+  /** The Fenrir click: a sharp tick over a short low knock. "snap" is its heavier form. */
   private static short[] samples(String profile) {
-    int length = RATE * (profile.equals("squeak") ? 110 : profile.equals("snap") ? 70
-        : profile.equals("pop") ? 40 : 18) / 1000;
-    short[] data = new short[length];
+    boolean heavy = profile.equals("snap");
+    short[] data = new short[RATE * (heavy ? 60 : 24) / 1000];
     java.util.Random noise = new java.util.Random(7);
     double phase = 0;
-    for (int i = 0; i < length; i++) {
-      double t = i / (double) length, value;
-      if (profile.equals("squeak")) {
-        // A squeezed toy: the pitch jumps up, wobbles and sags, with a reedy overtone and breath.
-        double hz = 900 + 1100 * Math.sin(Math.PI * Math.pow(t, .6))
-            + 90 * Math.sin(2 * Math.PI * 7 * t);
-        phase += 2 * Math.PI * hz / RATE;
-        value = (.62 * Math.sin(phase) + .25 * Math.sin(2 * phase) + .1 * Math.sin(3 * phase)
-            + .05 * (noise.nextDouble() * 2 - 1)) * Math.min(1, t * 12) * Math.min(1, (1 - t) * 4);
-      } else if (profile.equals("snap")) {
-        phase += 2 * Math.PI * (210 - 90 * t) / RATE;
-        value = .65 * Math.sin(phase) * Math.exp(-6 * t)
-            + .6 * (noise.nextDouble() * 2 - 1) * Math.exp(-45 * t);
-        value = Math.max(-1, Math.min(1, value));
-      } else if (profile.equals("click")) value = (noise.nextDouble() * 2 - 1) * Math.exp(-9 * t);
-      else {
-        double hz = profile.equals("pop") ? 620 - 320 * t : 1150;
-        phase += 2 * Math.PI * hz / RATE;
-        value = Math.sin(phase) * Math.exp(-5 * t);
-      }
-      data[i] = (short) (value * 22000 * Math.min(1, i / 20.0));
+    for (int i = 0; i < data.length; i++) {
+      double t = i / (double) data.length;
+      phase += 2 * Math.PI * (260 - 130 * t) / RATE;
+      double value = .7 * Math.sin(phase) * Math.exp(-5 * t)
+          + .55 * (noise.nextDouble() * 2 - 1) * Math.exp(-(heavy ? 40 : 28) * t);
+      data[i] = (short) (Math.max(-1, Math.min(1, value)) * 22000 * Math.min(1, i / 12.0));
     }
     return data;
   }

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //! JNI entry points for NativeCore.java. A panic or JNI error gives an empty answer.
 
-use crate::{arrange, correct, kana, memory};
+use crate::{arrange, correct, memory};
 use jni::objects::{JClass, JFloatArray, JObjectArray, JString};
-use jni::sys::{jboolean, jchar, jlong, jobjectArray, jstring};
+use jni::sys::{jboolean, jlong, jobjectArray, jstring};
 use jni::JNIEnv;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
@@ -89,27 +89,6 @@ entry!(Java_hu_keyboard_proof_NativeCore_arrange(env, rows: JString, side: JStri
 });
 
 // Takes {done, pending, spare} and returns {done, pending, spare, shown, result}.
-entry!(Java_hu_keyboard_proof_NativeCore_kana(env, state: JObjectArray, key: jchar) -> jobjectArray {
-    strings(&mut env, |env| {
-        let state = list(env, &state)?;
-        let [done, pending, spare] = &state[..] else { return Ok(Vec::new()) };
-        let mut k = kana::Kana {
-            done: done.clone(), pending: pending.clone(), spare: spare == "1" };
-        // Zero means delete.
-        match char::from_u32(key as u32) {
-            Some('\0') | None => k.delete(),
-            Some(c) => k.type_key(c),
-        }
-        let (shown, result) = (k.shown(), k.result());
-        let spare = if k.spare { "1" } else { "0" }.to_owned();
-        Ok(vec![k.done, k.pending, spare, shown, result])
-    })
-});
-
-entry!(Java_hu_keyboard_proof_NativeCore_katakana(env, value: JString) -> jstring {
-    string(&mut env, |env| Ok(Some(kana::katakana(&text(env, &value)?))))
-});
-
 entry!(Java_hu_keyboard_proof_NativeCore_learn(env, stored: JString, word: JString) -> jstring {
     string(&mut env, |env| Ok(Some(memory::learn(&text(env, &stored)?, &text(env, &word)?))))
 });

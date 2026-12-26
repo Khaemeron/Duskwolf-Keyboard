@@ -10,10 +10,6 @@ final class NativeCore {
   static native String arrange(
       String rows, String side, String mode, boolean split, boolean landscape, boolean address);
 
-  static native String[] kana(String[] state, char key);
-
-  static native String katakana(String hiragana);
-
   static native String learn(String stored, String word);
 
   static native String[] learned(String stored);

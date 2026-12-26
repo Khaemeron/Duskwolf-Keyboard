@@ -8,7 +8,6 @@ mod correct;
 mod dict_bridge;
 pub mod dictionary;
 pub mod fold;
-mod kana;
 mod memory;
 pub mod suggest;
 

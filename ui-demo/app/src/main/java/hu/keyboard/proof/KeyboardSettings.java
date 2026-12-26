@@ -32,78 +32,38 @@ public final class KeyboardSettings {
   }
 
   public String text(String key, String fallback) {
-    if (previewTheme != null && key.equals("theme")) return previewTheme;
-    return prefs.getString(key, fallback);
+    if (!key.equals("theme")) return prefs.getString(key, fallback);
+    String theme = previewTheme != null ? previewTheme : prefs.getString(key, THEMES[0]);
+    // Themes this build no longer has fall back to its own.
+    return java.util.Arrays.asList(THEMES).contains(theme) ? theme : THEMES[0];
   }
 
-  static final String[] BASIC_THEMES = {"system", "light", "dark", "oled", "glass", "material", "eink"};
-  static final String[] SIGNATURE_THEMES = {"duskwolf", "duskwolfglass", "femboy", "kawaii",
-      "crimson", "phosphor", "graffiti", "obsidian", "deadsignal"};
-  static final String[] THEMES =
-      java.util.stream.Stream.concat(java.util.Arrays.stream(BASIC_THEMES),
-          java.util.Arrays.stream(SIGNATURE_THEMES)).toArray(String[]::new);
+  static final String[] THEMES = {"fenrir", "dark", "light"};
 
   /** The illustrated theme in use, or null for the plain ones. */
   Skin skin() {
-    return Skin.of(text("theme", "system"));
+    return Skin.of(text("theme", "fenrir"));
   }
 
   /** Whether the chosen theme draws light ink on a dark board. */
   boolean dark() {
-    if (skin() != null) return skin().dark;
-    String theme = text("theme", "system");
-    if (theme.equals("dark") || theme.equals("oled") || theme.equals("glass")
-        || theme.equals("material")) return true;
-    if (theme.equals("light") || theme.equals("eink")) return false;
-    return (context.getResources().getConfiguration().uiMode
-            & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
-        == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+    return !text("theme", "fenrir").equals("light");
   }
 
-  /** The board behind the keys; more transparent while the system blurs what is behind it. */
+  /** The board behind the keys. */
   int boardColor(boolean blurred) {
-    if (text("theme", "system").equals("duskwolfglass")) return blurred ? 0x59101622 : 0xf0131a27;
     if (skin() != null) return skin().board;
-    switch (text("theme", "system")) {
-      case "oled":
-        return 0xff000000;
-      case "glass":
-        return blurred ? 0x4d1c1c22 : 0xe6202024;
-      case "eink":
-        return 0xffffffff;
-      case "material":
-        return context.getColor(
-            dark() ? android.R.color.system_neutral1_900 : android.R.color.system_neutral1_100);
-      default:
-        if (dark()) return blurred ? 0xcf333333 : 0xfc2c2c2c;
-        return blurred ? 0xa6e3e3e5 : 0xf2e3e3e5;
-    }
+    return dark() ? 0xfc2c2c2c : 0xf2e3e3e5;
   }
 
   /** A theme's own key cap colour, or 0 to keep the standard light and dark caps. */
   int keyColor(boolean down) {
-    if (skin() != null) return down ? skin().pressed : skin().key;
-    switch (text("theme", "system")) {
-      case "oled":
-        return down ? 0xff2c2c30 : 0xff0b0b0c;
-      case "glass":
-        return down ? 0x66ffffff : 0x26ffffff;
-      case "eink":
-        return down ? 0xffbbbbbb : 0xffffffff;
-      case "material":
-        if (dark())
-          return context.getColor(
-              down ? android.R.color.system_neutral1_500 : android.R.color.system_neutral1_700);
-        return context.getColor(
-            down ? android.R.color.system_neutral1_200 : android.R.color.system_neutral1_10);
-      default:
-        return 0;
-    }
+    if (skin() == null) return 0;
+    return down ? skin().pressed : skin().key;
   }
 
-  /** Animations are off on E-ink and when the user turns them off. */
   boolean animate() {
-    return enabled("animations", true) && !text("theme", "system").equals("eink");
+    return enabled("animations", true);
   }
 
   boolean landscape() {
@@ -111,24 +71,14 @@ public final class KeyboardSettings {
         == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
   }
 
-  /** Fine rim around each key for the themes that use one, or 0. */
+  /** Fine rim around each key for the theme that uses one, or 0. */
   int rimColor() {
-    if (skin() != null) return skin().rim;
-    switch (text("theme", "system")) {
-      case "oled":
-        return 0xff3a3a3c;
-      case "glass":
-        return 0x55ffffff;
-      case "eink":
-        return 0xff000000;
-      default:
-        return 0;
-    }
+    return skin() == null ? 0 : skin().rim;
   }
 
   /** Moves to the next theme and returns its name. */
   String nextTheme() {
-    int i = java.util.Arrays.asList(THEMES).indexOf(text("theme", "system"));
+    int i = java.util.Arrays.asList(THEMES).indexOf(text("theme", "fenrir"));
     String next = THEMES[(i + 1) % THEMES.length];
     prefs.edit().putString("theme", next).apply();
     return next;

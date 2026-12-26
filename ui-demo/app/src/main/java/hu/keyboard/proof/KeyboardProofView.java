@@ -200,7 +200,7 @@ public final class KeyboardProofView extends View {
     if (!predictions.equals(words)) {
       predictions = words;
       if (!words.isEmpty() && stripShown && !privateEditor) stripLatched = true;
-      invalidate();
+      redraw();
     }
   }
 
@@ -213,7 +213,7 @@ public final class KeyboardProofView extends View {
   public void setUndoable(boolean value) {
     if (undoable != value) {
       undoable = value;
-      invalidate();
+      redraw();
     }
   }
 
@@ -227,7 +227,7 @@ public final class KeyboardProofView extends View {
     if (!stripLatched) return false;
     boolean was = stripVisible();
     stripLatched = false;
-    invalidate();
+    redraw();
     return was != stripVisible();
   }
 
@@ -263,7 +263,7 @@ public final class KeyboardProofView extends View {
     suggestions = value == null ? CompositionSession.Suggestions.NONE : value;
     clipPreview = clip;
     if (!privateEditor && stripShown && (!suggestions.typed().isEmpty() || clip != null)) stripLatched = true;
-    invalidate();
+    redraw();
   }
 
   /** Applies the editor's capitalization mode unless Caps Lock or a gesture is active. */
@@ -276,6 +276,7 @@ public final class KeyboardProofView extends View {
   }
 
   public void setImeBoardPixels(float pixels) {
+    if (imeBoardPixels == pixels) return;
     imeBoardPixels = pixels;
     invalidate();
   }
@@ -481,14 +482,53 @@ public final class KeyboardProofView extends View {
   @Override
   protected void onDraw(Canvas c) {
     super.onDraw(c);
+    if (!imeMode || !c.isHardwareAccelerated() || getWidth() == 0 || getHeight() == 0) {
+      drawFrame(c, false);
+      drawFrame(c, true);
+      return;
+    }
+    boolean moving = slide() != 0 || pushing || spaceLabel != null;
+    if (boardDirty || moving || !board.hasDisplayList() || board.getWidth() != getWidth()
+        || board.getHeight() != getHeight() || boardStrip != stripVisible()) {
+      board.setPosition(0, 0, getWidth(), getHeight());
+      android.graphics.RecordingCanvas recording = board.beginRecording();
+      try {
+        drawFrame(recording, false);
+      } finally {
+        board.endRecording();
+      }
+      boardDirty = moving;
+      boardStrip = stripVisible();
+    }
+    c.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
+    c.drawRenderNode(board);
+    drawFrame(c, true);
+  }
+
+  private final android.graphics.RenderNode board = new android.graphics.RenderNode("keys");
+  private boolean boardDirty = true, boardStrip;
+
+  /** Anything that changes how the keys look comes through here and records them again. */
+  @Override
+  public void invalidate() {
+    boardDirty = true;
+    super.invalidate();
+  }
+
+  /** Repaints only what lies over the keys. */
+  private void redraw() {
+    super.invalidate();
+  }
+
+  /** One layer of the keyboard: the keys themselves, or what moves over them. */
+  private void drawFrame(Canvas c, boolean live) {
     scale = getWidth() / W;
     shiftY = getHeight() / scale - H;
     boardHeight = imeMode ? imeBoardPixels / (906f * scale) : settings.number("height", 100) / 100f;
-    if (imeMode) c.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
-    else c.drawColor(Color.rgb(252, 252, 252));
+    if (!live && !imeMode) c.drawColor(Color.rgb(252, 252, 252));
     c.save();
     c.scale(scale, scale);
-    if (!imeMode) drawHost(c);
+    if (!live && !imeMode) drawHost(c);
     String hand = imeMode && !emojiSearch ? settings.text("one_handed", "off") : "off";
     widthFactor = hand.equals("off") || settings.landscape() || split() ? 1 : ONE_HANDED;
     offsetX = widthFactor < 1 && hand.equals("right") ? W * (1 - widthFactor) : 0;
@@ -499,12 +539,15 @@ public final class KeyboardProofView extends View {
     c.scale(1, boardHeight);
     drawingBoard = true;
 
-    drawBackdrop(c);
-    if (widthFactor < 1) drawHandControls(c);
+    if (!live) {
+      drawBackdrop(c);
+      if (widthFactor < 1) drawHandControls(c);
+    }
     c.translate(offsetX, 0);
     c.scale(widthFactor, 1);
-    drawBoard(c);
-    if (popupKey != null) {
+    if (live) drawLive(c);
+    else drawBoard(c);
+    if (live && popupKey != null) {
       c.save();
       if (open != null) grow(c, popupShownAt, 110, open.rect.centerX(), open.rect.bottom);
       drawPopup(c);
@@ -796,7 +839,7 @@ public final class KeyboardProofView extends View {
     if (t >= 1 || !settings.animate()) return;
     float eased = 1 - (1 - t) * (1 - t);
     c.scale(0.8f + 0.2f * eased, 0.8f + 0.2f * eased, x, y);
-    postInvalidateOnAnimation();
+    postOnAnimation(this::redraw);
   }
 
   private void glyphs(Canvas c, float x, float y) {
@@ -859,7 +902,6 @@ public final class KeyboardProofView extends View {
 
   private void drawBoard(Canvas c) {
     boolean dark = isDark();
-    if (stripVisible()) drawStrip(c, dark);
     boolean arranged = arranged();
     float radius = !arranged ? 26 : settings.landscape() ? 17 : 24;
     radiusX = arranged ? radius * glyphX : radius;
@@ -868,8 +910,7 @@ public final class KeyboardProofView extends View {
     for (Key k : visibleKeys()) {
       c.save();
       c.translate(slideOffset(k.rect, slide), 0);
-      boolean down = pressed == k || (popupKey != null && k.label.equals(popupKey))
-          || (pairing && (k == pairKeys[0] || k == pairKeys[1]));
+      boolean down = false;
       int keyColor =
           dark
               ? (down ? 0x55ffffff : 0x2affffff)
@@ -975,6 +1016,26 @@ public final class KeyboardProofView extends View {
       c.restore();
     } else if (settings.enabled("emoji", true)) drawEmoji(c, emojiX, emojiY);
     if (!privateEditor && !emojiSearch) drawMicrophone(c, micX, micY);
+  }
+
+  /** The suggestion strip, the held keys, the swipe trail and the key preview. */
+  private void drawLive(Canvas c) {
+    boolean dark = isDark();
+    if (stripVisible()) drawStrip(c, dark);
+    if (pressed != null || popupKey != null || pairing) {
+      float slide = slide();
+      for (Key k : visibleKeys()) {
+        if (pressed != k && (popupKey == null || !k.label.equals(popupKey))
+            && !(pairing && (k == pairKeys[0] || k == pairKeys[1]))) continue;
+        paint.reset();
+        paint.setAntiAlias(true);
+        paint.setColor(settings.skin() != null ? 0x66ff5566 : dark ? 0x40ffffff : 0x26000000);
+        c.save();
+        c.translate(slideOffset(k.rect, slide), 0);
+        c.drawRoundRect(k.rect, radiusX, radiusY, paint);
+        c.restore();
+      }
+    }
     drawTrace(c);
     if (pressed != null && popupKey == null && !(imeMode && settings.landscape())) {
       c.save();
@@ -1493,9 +1554,8 @@ public final class KeyboardProofView extends View {
 
   private void playKeySound() {
     float volume = settings.number("sound_volume", 30) / 100f;
-    String profile = settings.text("sound_profile", "system");
-    if (!profile.equals("system")) {
-      KeySounds.play(profile, volume);
+    if (!settings.text("sound_profile", "fenrir").equals("system")) {
+      KeySounds.play("fenrir", volume);
       return;
     }
     ((android.media.AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE))
@@ -1565,6 +1625,8 @@ public final class KeyboardProofView extends View {
 
   private void commit(Key key) {
     toBaseGeometry(key);
+    String pageBefore = page;
+    boolean upperBefore = upper, capsBefore = caps;
     switch (key.label) {
       case "shift":
         {
@@ -1610,7 +1672,8 @@ public final class KeyboardProofView extends View {
         if (contraction) page = "letters";
     }
     updateDescription();
-    invalidate();
+    if (!page.equals(pageBefore) || upper != upperBefore || caps != capsBefore) invalidate();
+    else redraw();
   }
 
   // Hold or drag from 123, lift on a symbol, and the letters come back.
@@ -2045,7 +2108,7 @@ public final class KeyboardProofView extends View {
               },
               600);
         } else scheduleAccent(pressed);
-        invalidate();
+        redraw();
       }
       return true;
     }
@@ -2091,7 +2154,7 @@ public final class KeyboardProofView extends View {
           pressed = null;
         }
         if (swiping) {
-          invalidate();
+          redraw();
           return true;
         }
       }
@@ -2119,7 +2182,7 @@ public final class KeyboardProofView extends View {
             handler.removeCallbacksAndMessages(null);
             pressed = next;
             scheduleAccent(next);
-            invalidate();
+            redraw();
           }
         }
       } else if (pressed != null
@@ -2129,7 +2192,7 @@ public final class KeyboardProofView extends View {
               || y > pressed.rect.bottom + 35)) {
         handler.removeCallbacksAndMessages(null);
         pressed = null;
-        invalidate();
+        redraw();
       }
       return true;
     }
@@ -2180,7 +2243,7 @@ public final class KeyboardProofView extends View {
       activePointer = -1;
       if (imeMode && deleted) output.shiftCheck();
       performClick();
-      invalidate();
+      redraw();
       return true;
     }
     if (action == MotionEvent.ACTION_CANCEL) {

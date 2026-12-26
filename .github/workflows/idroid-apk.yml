@@ -40,7 +40,6 @@ jobs:
           cargo build --release
           rm -rf ../app/src/main/assets/fdict
           target/release/dictc ../../data/dictionaries ../app/src/main/assets/fdict
-          rm ../app/src/main/assets/fdict/{nb,fi}.fdict
           bin="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin"
           export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$bin/aarch64-linux-android33-clang"
           export CARGO_TARGET_ARMV7_LINUX_ANDROIDEABI_LINKER="$bin/armv7a-linux-androideabi33-clang"

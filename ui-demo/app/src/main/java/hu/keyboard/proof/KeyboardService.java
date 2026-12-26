@@ -119,7 +119,6 @@ public final class KeyboardService extends InputMethodService implements Keyboar
             });
     composition.setForeign(
         word -> {
-          SwipeDecoder other = secondWords();
           return other != null && other.contains(word);
         });
     composition.setLearner(
@@ -143,8 +142,6 @@ public final class KeyboardService extends InputMethodService implements Keyboar
                 && word.regionMatches(true, 0, prefix, 0, prefix.length())) found.add(word);
           SwipeDecoder words = SwipeDecoder.get(this, settings.language());
           if (words != null) found.addAll(words.complete(prefix, 2));
-          SwipeDecoder other = secondWords();
-          if (other != null) found.addAll(other.complete(prefix, 1));
           return found;
         });
     composition.setListener(
@@ -303,7 +300,6 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     endDictation();
     query = "";
     swiped = null;
-    kana.clear();
     forgetWiped();
     searching = false;
     popupVisible = false;
@@ -311,12 +307,17 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     clipboardOffer.clear();
     composition.forgetRejected();
     composition.reset(correctionAllowed(info));
-    secondWords(); // start loading before the first word needs it
   }
 
   @Override
   public void onStartInputView(EditorInfo info, boolean restarting) {
     super.onStartInputView(info, restarting);
+    // Load the dictionary and word list now, so the first word is as quick as the rest.
+    if (keyboard != null) {
+      correction.request(settings.language(), settings.layout(), keyboard.correctionLayout(), "", "",
+          new int[0], new int[0], result -> {});
+      SwipeDecoder.get(this, settings.language());
+    }
     inputViewActive = true;
     applyWindowTheme();
     hideSystemImeBar();
@@ -639,14 +640,6 @@ public final class KeyboardService extends InputMethodService implements Keyboar
       int oldStart, int oldEnd, int newStart, int newEnd, int candidatesStart, int candidatesEnd) {
     super.onUpdateSelection(oldStart, oldEnd, newStart, newEnd, candidatesStart, candidatesEnd);
     if (composition != null) composition.selectionChanged(newStart, newEnd, candidatesEnd);
-    // The cursor left the kana being composed, or the app dropped it: keep what is there.
-    if (kana.composing()
-        && (candidatesEnd < 0 || newStart != newEnd || newEnd != candidatesEnd)) {
-      InputConnection ic = getCurrentInputConnection();
-      if (ic != null) ic.finishComposingText();
-      kana.clear();
-      shown = CompositionSession.Suggestions.NONE;
-    }
     if (composition != null) updatePredictions(newStart == newEnd);
     updateShift();
     refreshStrip();
@@ -668,20 +661,6 @@ public final class KeyboardService extends InputMethodService implements Keyboar
       swiped = null;
     }
     if (!wiped.isEmpty()) forgetWiped();
-    if (kanaAllowed()) {
-      InputConnection ic = getCurrentInputConnection();
-      if (Kana.accepts(value)) {
-        kana.type(value);
-        showKana();
-        return;
-      }
-      // Space only confirms while composing; other punctuation follows the kana.
-      if (commitKana(null) && value.equals(" ")) return;
-      if (ic != null && (value.equals(".") || value.equals(","))) {
-        ic.commitText(value.equals(".") ? "。" : "、", 1);
-        return;
-      }
-    }
     if (!value.codePoints().allMatch(Character::isLetterOrDigit) && !value.equals("'")) replaceShortcut(value);
     if (value.equals(" ") && doubleSpacePeriod()) return;
     composition.type(value, x, y);
@@ -699,12 +678,6 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     return words;
   }
 
-  /** The second typing language's word list, or null when off or still loading. */
-  private SwipeDecoder secondWords() {
-    String code = settings.text("second_language", "");
-    return code.isEmpty() || code.equals(settings.language()) ? null : SwipeDecoder.get(this, code);
-  }
-
   private String learnedKey() {
     return "learned_" + settings.language();
   }
@@ -719,41 +692,6 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     for (String word : myWords()) words.add(word.toLowerCase(java.util.Locale.ROOT));
     for (String word : learnedWords()) words.add(word.toLowerCase(java.util.Locale.ROOT));
     return words;
-  }
-
-  private final Kana kana = new Kana();
-
-  /** Japanese composes in ordinary text fields only. */
-  private boolean kanaAllowed() {
-    EditorInfo info = getCurrentInputEditorInfo();
-    if (info == null || sensitive || searching || !settings.language().equals("ja")
-        || email(info) || (info.inputType & InputType.TYPE_MASK_CLASS) != InputType.TYPE_CLASS_TEXT)
-      return false;
-    return (info.inputType & InputType.TYPE_MASK_VARIATION) != InputType.TYPE_TEXT_VARIATION_URI;
-  }
-
-  private void showKana() {
-    InputConnection ic = getCurrentInputConnection();
-    if (ic == null) return;
-    ic.setComposingText(kana.shown(), 1);
-    if (!kana.composing()) ic.finishComposingText();
-    String result = kana.result();
-    shown = kana.composing()
-        ? new CompositionSession.Suggestions(result, null, java.util.List.of(Kana.katakana(result)))
-        : CompositionSession.Suggestions.NONE;
-    refreshStrip();
-  }
-
-  /** Puts the composed kana (or the chosen reading) into the field. */
-  private boolean commitKana(String chosen) {
-    if (!kana.composing()) return false;
-    String text = chosen != null ? chosen : kana.result();
-    kana.clear();
-    shown = CompositionSession.Suggestions.NONE;
-    InputConnection ic = getCurrentInputConnection();
-    if (ic != null) ic.commitText(text, 1);
-    refreshStrip();
-    return true;
   }
 
   private java.util.List<String> swipeOthers = java.util.List.of();
@@ -878,18 +816,14 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     attrs.flags &= ~WindowManager.LayoutParams.FLAG_BLUR_BEHIND;
     attrs.setBlurBehindRadius(0);
     window.setAttributes(attrs);
-    WindowManager wm = getSystemService(WindowManager.class);
-    boolean blur = wm != null && wm.isCrossWindowBlurEnabled() && !popupVisible;
     android.graphics.drawable.GradientDrawable shape =
         new android.graphics.drawable.GradientDrawable();
     shape.setColor(Color.TRANSPARENT);
     shape.setCornerRadius(settings.landscape() ? dp(settings.enabled("split", false) ? 24 : 4) : width() * 96f / 1179f);
     window.setBackgroundDrawable(shape);
-    float density = getResources().getDisplayMetrics().density;
-    boolean glass = settings.text("theme", "system").endsWith("glass");
-    blur = blur && !settings.text("theme", "system").equals("eink");
-    window.setBackgroundBlurRadius(blur ? Math.round((glass ? 72 : 36) * density) : 0);
-    if (keyboard != null) keyboard.setBlurred(blur);
+    // No blur behind the keyboard: it costs the graphics chip time on every frame.
+    window.setBackgroundBlurRadius(0);
+    if (keyboard != null) keyboard.setBlurred(false);
   }
 
   private int width() {
@@ -1021,7 +955,6 @@ public final class KeyboardService extends InputMethodService implements Keyboar
 
   @Override
   public void text(String value) {
-    commitKana(null);
     endDictation();
     if (searching) {
       query += value;
@@ -1045,11 +978,6 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     }
     InputConnection ic = getCurrentInputConnection();
     if (ic == null) return;
-    if (kana.composing()) {
-      kana.delete();
-      showKana();
-      return;
-    }
     CharSequence selected = ic.getSelectedText(0);
     if (selected != null && selected.length() > 0) {
       composition.finish();
@@ -1085,7 +1013,6 @@ public final class KeyboardService extends InputMethodService implements Keyboar
   @Override
   public void deleteWord() {
     endDictation();
-    commitKana(null);
     InputConnection ic = getCurrentInputConnection();
     if (searching || ic == null) {
       delete();
@@ -1304,7 +1231,6 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     endDictation();
     if (searching) return;
     if (value != null) {
-      if (commitKana(value)) return;
       composition.pick(value);
       return;
     }
@@ -1331,7 +1257,6 @@ public final class KeyboardService extends InputMethodService implements Keyboar
       showEmoji();
       return;
     }
-    if (commitKana(null)) return;
     composition.finish();
     InputConnection ic = getCurrentInputConnection();
     EditorInfo info = getCurrentInputEditorInfo();
@@ -1347,7 +1272,6 @@ public final class KeyboardService extends InputMethodService implements Keyboar
   @Override
   public void emoji() {
     endDictation();
-    commitKana(null);
     if (!sensitive) {
       composition.finish();
       query = "";

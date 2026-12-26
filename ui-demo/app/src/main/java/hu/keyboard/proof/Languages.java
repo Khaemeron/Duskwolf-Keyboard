@@ -27,44 +27,17 @@ final class Languages {
       return rows[row];
     }
 
-    /** Whether a frequency-ordered word list ships, for swipe and completion. */
-    boolean hasWordList() {
-      return !code.equals("is") && !code.equals("ja");
-    }
-
-    /** Whether an autocorrect dictionary ships for this language. */
-    boolean hasDictionary() {
-      return !List.of("nb", "fi", "is", "ja").contains(code);
-    }
-
     Locale locale() {
       return Locale.forLanguageTag(code);
     }
 
-    /** The typed word in the language's own quotation marks, as the iOS suggestion bar shows it. */
+    /** The typed word in quotation marks, as the suggestion bar shows it. */
     String quote(String word) {
-      switch (code) {
-        case "hu":
-        case "pl":
-          return "\u201e" + word + "\u201d";
-        case "de":
-          return "\u201e" + word + "\u201c";
-        case "fr":
-          return "\u00ab\u202f" + word + "\u202f\u00bb";
-        case "es":
-        case "it":
-          return "\u00ab" + word + "\u00bb";
-        default:
-          return "\u201c" + word + "\u201d";
-      }
+      return "\u201c" + word + "\u201d";
     }
 
     /** Visible order, including the base key; Hungarian O keeps Ó to its right. */
     List<String> popupLabels(String key, boolean rightward) {
-      if (code.equals("hu") && key.equals("O"))
-        return "ŌØŒÕÒÔŐÖOÓ".codePoints()
-            .mapToObj(cp -> new String(Character.toChars(cp)))
-            .collect(java.util.stream.Collectors.toList());
       List<String> labels = new java.util.ArrayList<>();
       labels.add(key);
       accentMap().getOrDefault(key, "").codePoints()
@@ -93,102 +66,7 @@ final class Languages {
               "en-US",
               List.of("QWERTY", "QWERTZ", "AZERTY"),
               null,
-              "A ÀÁÂÄÆÃÅĀ@|E ÈÉÊËĒĖĘ€£|I ÎÏÍĪĮÌ∞|O ÔÖÒÓŒØŌÕ°|U ÛÜÙÚŪμ|C ÇĆČ©¢|N ÑŃ≠≈|S ßŚŠ$§∑|Y ŸÝ|Z ŽŹŻ"),
-          new Language(
-              "hu",
-              "Magyar",
-              "hu-HU",
-              List.of("QWERTZ", "QWERTY"),
-              null,
-              "A ÁÀÂÄÆÃÅĀ|E ÉÈÊËĘĖĒ|I ÍÎÏÌĮĪ|O ÓÖŐÔÒÕŒØŌ|U ÜŰÚÙÛŪ"),
-          new Language(
-              "de",
-              "Deutsch",
-              "de-DE",
-              List.of("QWERTZ", "QWERTY"),
-              null,
-              "A ÄÀÁÂÆÃÅĀ|E ÉÈÊËĖ|I ÎÏÍĪÌ|O ÖÔÒÓŒØŌÕ|U ÜÛÙÚŪ|S ßŚŠ|C ÇĆČ|N ÑŃ|Y Ÿ"),
-          new Language(
-              "fr",
-              "Français",
-              "fr-FR",
-              List.of("AZERTY", "QWERTY"),
-              null,
-              "A ÀÂÆÁÄÃÅĀ|E ÉÈÊËĘĖĒ|I ÎÏÌÍĮĪ|O ÔŒÖÒÓØŌÕ|U ÙÛÜÚŪ|C ÇĆČ|Y ŸÝ|N ÑŃ"),
-          new Language(
-              "es",
-              "Español",
-              "es-ES",
-              List.of("QWERTY"),
-              "Ñ",
-              "A ÁÀÄÂÃÅĀÆ|E ÉÈËÊĘĖĒ|I ÍÏÌÎĮĪ|O ÓÒÖÔÕØŌŒ|U ÚÜÙÛŪ|N Ń|C ÇĆČ"),
-          new Language(
-              "it",
-              "Italiano",
-              "it-IT",
-              List.of("QWERTY"),
-              null,
-              "A ÀÁÂÄÆÃÅĀ|E ÈÉÊËĘĖĒ|I ÌÍÎÏĮĪ|O ÒÓÔÖŒØŌÕ|U ÙÚÛÜŪ"),
-          new Language(
-              "pt",
-              "Português (Brasil)",
-              "pt-BR",
-              List.of("QWERTY"),
-              null,
-              "A ÃÁÀÂÄÅÆĀ|E ÉÊÈËĘĖĒ|I ÍÎÌÏĮĪ|O ÕÓÔÒÖŒØŌ|U ÚÜÙÛŪ|C ÇĆČ"),
-          new Language(
-              "pl",
-              "Polski",
-              "pl-PL",
-              List.of("QWERTY", "QWERTZ"),
-              null,
-              "A Ą|C Ć|E Ę|L Ł|N Ń|O Ó|S Ś|Z ŻŹ"),
-          new Language(
-              "nl",
-              "Nederlands",
-              "nl-NL",
-              List.of("QWERTY", "AZERTY"),
-              null,
-              "A ÁÄÀÂÃÅĀÆ|E ËÉÈÊĘĖĒ|I ÏÍÌÎĮĪ|O ÖÓÒÔÕØŌŒ|U ÜÚÙÛŪ|C ÇĆČ|N ÑŃ"),
-          new Language(
-              "da",
-              "Dansk",
-              "da-DK",
-              List.of("QWERTY"),
-              "Å|ÆØ|",
-              "A ÁÀÂÄÃĀ|E ÉÈÊËĒ|I ÍÌÎÏ|O ÓÒÔÖÕ|U ÚÙÛÜ|Y ÝŸ"),
-          new Language(
-              "sv",
-              "Svenska",
-              "sv-SE",
-              List.of("QWERTY"),
-              "Å|ÖÄ|",
-              "A ÁÀÂÃĀÆ|E ÉÈÊËĒ|I ÍÌÎÏ|O ÓÒÔÕØŒ|U ÚÙÛÜ|Y ÝŸ"),
-          new Language(
-              "nb",
-              "Norsk",
-              "nb-NO",
-              List.of("QWERTY"),
-              "Å|ØÆ|",
-              "A ÁÀÂÄÃĀ|E ÉÈÊËĒ|I ÍÌÎÏ|O ÓÒÔÖÕ|U ÚÙÛÜ"),
-          new Language(
-              "fi",
-              "Suomi",
-              "fi-FI",
-              List.of("QWERTY"),
-              "Å|ÖÄ|",
-              "A ÁÀÂÃĀÆ|E ÉÈÊËĒ|O ÓÒÔÕØŒ|S ŠŚß|Z ŽŹŻ"),
-          new Language(
-              "is",
-              "Íslenska",
-              "is-IS",
-              List.of("QWERTY"),
-              "Ð|ÆÖ|Þ",
-              "A Á|E ÉË|I Í|O Ó|U Ú|Y Ý|D Ð"),
-          new Language("ja", "日本語 (ローマ字)", "ja-JP", List.of("QWERTY"), null, ""));
-
-  /** The first nine also have a translated interface. */
-  static final List<Language> INTERFACE = ALL.subList(0, 9);
+              "A ÀÁÂÄÆÃÅĀ@|E ÈÉÊËĒĖĘ€£|I ÎÏÍĪĮÌ∞|O ÔÖÒÓŒØŌÕ°|U ÛÜÙÚŪμ|C ÇĆČ©¢|N ÑŃ≠≈|S ßŚŠ$§∑|Y ŸÝ|Z ŽŹŻ"));
 
   private Languages() {}
 

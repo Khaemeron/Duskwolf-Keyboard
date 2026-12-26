@@ -85,5 +85,5 @@ android = "{http://schemas.android.com/apk/res/android}"
 permissions = {node.get(android + "name") for node in manifest.findall("uses-permission")}
 require("android.permission.INTERNET" not in permissions, "Unexpected keyboard network permission")
 require(manifest.find("application").get(android + "allowBackup") == "false", "Backup policy changed")
-print("Verified public-source boundary, 13 dictionary wordlists, font/Unicode provenance, "
+print("Verified public-source boundary, 1 dictionary wordlist, font/Unicode provenance, "
       "APK notices and generated key geometry.")

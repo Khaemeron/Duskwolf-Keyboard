@@ -7,24 +7,6 @@ import java.util.List;
 import org.junit.Test;
 
 public class TypingExtrasTest {
-  private static String kana(String romaji) {
-    Kana kana = new Kana();
-    for (char c : romaji.toCharArray()) kana.type(String.valueOf(c));
-    return kana.result();
-  }
-
-  @Test
-  public void romajiBecomesKana() {
-    assertEquals("こんにちは", kana("konnichiha"));
-    assertEquals("にほん", kana("nihon"));
-    assertEquals("おんな", kana("onna"));
-    assertEquals("ほん", kana("honn"));
-    assertEquals("がっこう", kana("gakkou"));
-    assertEquals("きょうと", kana("kyouto"));
-    assertEquals("しんぶん", kana("shinbun"));
-    assertEquals("コーヒー", Kana.katakana(kana("ko-hi-")));
-  }
-
   @Test
   public void wordsAreLearnedAfterThreeUses() {
     String stored = "";
