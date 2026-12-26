@@ -117,10 +117,6 @@ public final class KeyboardService extends InputMethodService implements Keyboar
                   y,
                   callback);
             });
-    composition.setForeign(
-        word -> {
-          return other != null && other.contains(word);
-        });
     composition.setLearner(
         word -> {
           if (!settings.enabled("learn_words", true)) return;
