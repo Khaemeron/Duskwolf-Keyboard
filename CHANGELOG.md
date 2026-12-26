@@ -1,6 +1,8 @@
 # Changelog
 
-## iDroid additions
+## Duskwolf Keyboard additions
+
+- Fenrir 7: all "iDroid" naming replaced with Duskwolf Keyboard.
 
 - Fenrir 6: release build (unused code removed), 64-bit only.
 - Fenrir 5: QWERTY is the only keyboard layout.
@@ -16,7 +18,7 @@
 - Bottom corners setting (fits the phone by default) and a Duskwolf app icon.
 - App themes (Duskwolf, TwilightFox, Aurora, Silvermoon, Lo-Fi); APK named after the version.
 - Alpha 1: first official work-in-progress version of Duskwolf Keyboard.
-- Renamed to iDroid Keyboard.
+- Renamed to Duskwolf Keyboard.
 - OLED black, Glass and Material You themes; hold 123 or ABC to change theme.
 - Extra long-press symbols for English letters, currency and dash keys.
 - Every accented form on long press; E-ink theme, frosted Glass, key shadows and a tapered swipe trail.
