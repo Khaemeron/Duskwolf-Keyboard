@@ -20,8 +20,9 @@ android {
         minSdk 33
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         targetSdk 36
-        versionCode 5
-        versionName 'Fenrir 5'
+        ndk { abiFilters 'arm64-v8a' }
+        versionCode 6
+        versionName 'Fenrir 6'
     }
     signingConfigs {
         if (signingPath != null) {
@@ -35,7 +36,12 @@ android {
     }
     buildTypes {
         release {
-            if (signingPath != null) signingConfig signingConfigs.publication
+            // R8 removes unused code and optimizes the rest.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Without a publication key, sign with the key CI keeps so builds update in place.
+            signingConfig signingPath != null ? signingConfigs.publication : signingConfigs.debug
         }
         debug {
             // Opt in only to update an existing installation signed with the same debug key.

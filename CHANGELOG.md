@@ -2,6 +2,7 @@
 
 ## iDroid additions
 
+- Fenrir 6: release build (unused code removed), 64-bit only.
 - Fenrir 5: QWERTY is the only keyboard layout.
 - Fenrir 4: English only; three themes (Fenrir Glass, Dark, Light); Fenrir or system key sound; no blur; keys are drawn once and reused while typing; dictionary loads when the keyboard opens.
 - Fenrir 3: the C++ LatinIME engine is replaced by a memory-mapped Rust dictionary for autocorrect and next-word guesses.
