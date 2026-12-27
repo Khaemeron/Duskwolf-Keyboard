@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package hu.keyboard.proof;
 
-/** The Rust side of {@link SwipeDecoder}. The library ships in every Fenrir APK. */
+/** The C++ side of {@link SwipeDecoder}. The library ships in the APK. */
 final class NativeSwipe {
   static {
-    System.loadLibrary("fenrir");
+    System.loadLibrary("delta");
   }
 
   static native long create(String words, int[] letters, int[] counts, int[] accented, int[] plain);

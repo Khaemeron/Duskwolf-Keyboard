@@ -17,7 +17,7 @@ final class CorrectionManager implements AutoCloseable {
   private final Handler main = new Handler(Looper.getMainLooper());
   private final ExecutorService worker = Executors.newSingleThreadExecutor();
   private final AtomicLong latest = new AtomicLong();
-  private RustDictionary engine;
+  private NativeDictionary engine;
   private String loadedLanguage = "", loadedLayout = "";
   private volatile boolean closed;
 
@@ -46,7 +46,7 @@ final class CorrectionManager implements AutoCloseable {
                 engine.close();
                 engine = null;
               }
-              engine = new RustDictionary(dictionary(language));
+              engine = new NativeDictionary(dictionary(language));
               loadedLanguage = language;
               loadedLayout = "";
             }
@@ -89,7 +89,7 @@ final class CorrectionManager implements AutoCloseable {
    * one can rank first. Offer the lowercase form when it is a word too; the session capitalises it
    * again where the typed word is capitalised. Names that exist only capitalised stay as they are.
    */
-  static String lowerVariant(RustDictionary engine, String text, String language) {
+  static String lowerVariant(NativeDictionary engine, String text, String language) {
     int first = text.isEmpty() ? 0 : text.codePointAt(0);
     if (text.codePointCount(0, text.length()) < 3 || !Character.isUpperCase(first)) return text;
     String rest = text.substring(Character.charCount(first));

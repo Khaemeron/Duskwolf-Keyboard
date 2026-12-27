@@ -23,7 +23,7 @@ final class SwipeDecoder {
 
   /** Most frequent first. */
   private final List<String> words;
-  /** The Rust copy of the word list, or 0 for an empty one. */
+  /** The C++ copy of the word list, or 0 for an empty one. */
   private final long nativeWords;
 
   SwipeDecoder(List<String> words) {

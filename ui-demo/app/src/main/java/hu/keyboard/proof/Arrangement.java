@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/** Key positions for the landscape and split layouts, computed in Rust (arrange.rs). */
+/** Key positions for the landscape and split layouts, computed in C++ (arrange.rs). */
 final class Arrangement {
   record Slot(String label, float left, float top, float right, float bottom) {}
 

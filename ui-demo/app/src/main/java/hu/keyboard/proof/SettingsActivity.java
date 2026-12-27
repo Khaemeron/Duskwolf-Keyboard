@@ -268,7 +268,7 @@ public final class SettingsActivity extends Activity {
     group.addView(row);
     LinearLayout labels = column();
     row.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
-    addText(labels, title, 16, destructive ? 0xffb4232b : INK, false, 0, 0);
+    addText(labels, title, 16, destructive ? 0xff2b4fb4 : INK, false, 0, 0);
     if (!description.isEmpty()) addText(labels, description, 13, SECONDARY, false, 6, 0);
     if (!value.isEmpty()) {
       TextView detail = text(value, 14, SECONDARY, false);
@@ -660,6 +660,7 @@ public final class SettingsActivity extends Activity {
     section(getString(R.string.feedback));
     timing(getString(R.string.sound_volume), "sound_volume", 3, 1, 100, "%", "");
     toggle(getString(R.string.vibration), "haptic", true);
+    toggle(getString(R.string.trackpad_dim), "trackpad_dim", true);
     note(getString(R.string.feedback_note));
   }
 

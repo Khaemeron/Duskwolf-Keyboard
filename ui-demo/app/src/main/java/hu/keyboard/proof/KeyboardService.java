@@ -1651,12 +1651,20 @@ public final class KeyboardService extends InputMethodService implements Keyboar
 
   @Override
   public void cursor(int direction) {
+    move(direction > 0 ? KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_LEFT);
+  }
+
+  @Override
+  public void cursorLine(int direction) {
+    move(direction > 0 ? KeyEvent.KEYCODE_DPAD_DOWN : KeyEvent.KEYCODE_DPAD_UP);
+  }
+
+  private void move(int key) {
     endDictation();
     if (searching) return;
     composition.finish();
     InputConnection ic = getCurrentInputConnection();
     if (ic != null) {
-      int key = direction > 0 ? KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_LEFT;
       ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key));
       ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, key));
     }

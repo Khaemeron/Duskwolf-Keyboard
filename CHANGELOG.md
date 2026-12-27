@@ -2,6 +2,7 @@
 
 ## Duskwolf Keyboard additions
 
+- Delta 1: new standalone app (`hu.keyboard.proof.delta`) copied from Fenrir 14, with the engine rewritten from Rust to C++ and a blue Fenrir palette. Hit boxes held in a C++ map; light and firm haptics chosen from what the motor supports; SoundPool key and snap clips; space-bar 2D cursor trackpad with optional label dimming; instant darkening on press with no grow animation.
 - Fenrir 14: rounded iOS-style card top restored; the dark sliver in its corners is fixed by drawing the card and theme picture with one outline.
 - Fenrir 13: square top corners in portrait; matching split space bars; new defaults (sound 3%, accent and Backspace delay 250 ms); vibration always uses the system effect; Key preview help text, Open emoji panel and custom emoji font removed.
 - Fenrir 12: External speech approval row removed from dictation settings (the microphone still asks before its first use).

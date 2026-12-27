@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Drives the keyboard on an emulator: prints any crash, and small screenshots as base64.
 # Run after layout, key, corner, card or panel changes; check the screenshots and crash sections.
-P=hu.keyboard.proof.fenrir
+P=hu.keyboard.proof.delta
 IME=$P/hu.keyboard.proof.KeyboardService
 shot() {
   sleep 3
@@ -25,6 +25,12 @@ for i in $(seq 1 20); do sleep 3; adb shell ime enable $IME | grep -q "cannot" |
 adb shell ime list -a -s; adb shell ime set $IME
 adb logcat -b all -c
 open_pad; shot portrait; crashes start
+# Type "hello", finishing with a tap in the gap between two keys, then drive the space-bar trackpad.
+tap() { adb shell input tap $1 $2; sleep 0.4; }
+tap 760 1368; tap 288 1220; tap 960 1368; tap 960 1368; tap 916 1220; tap 120 1220; shot typed; crashes typed
+adb shell input motionevent DOWN 540 1664; sleep 1; shot trackpad
+adb shell input motionevent MOVE 470 1664; adb shell input motionevent MOVE 400 1664
+adb shell input motionevent UP 400 1664; shot after-trackpad; crashes trackpad
 # Emoji key, bottom left of the board.
 adb shell input tap ${EMOJI_X:-124} ${EMOJI_Y:-1804}; shot emoji-tap; crashes emoji-tap
 open_pad; adb shell input swipe ${EMOJI_X:-124} ${EMOJI_Y:-1804} ${EMOJI_X:-124} ${EMOJI_Y:-1804} 1000; shot emoji-hold; crashes emoji-hold

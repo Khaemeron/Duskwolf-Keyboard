@@ -36,8 +36,8 @@ by the project owner on 2026-11-11. They show the keyboard inside Grok; no owner
 or GPL relicensing of Grok's interface is asserted. They document the private preview
 before the public renderer changes. They are documentation images, not app assets.
 
-## Rust libraries (Fenrir experimental builds)
+## Native code (Delta builds)
 
-The Fenrir APK statically links the Rust standard library and the `jni` crate (with `jni-sys`,
-`cesu8`, `combine`, `bytes`, `memchr`, `log` and `thiserror`), plus `base64` and `unicode-normalization` (with `tinyvec`) and `memmap2` (with `libc`). From Fenrir 4 only the English word list ships. From Fenrir 3 the APK contains no LatinIME engine code; its dictionaries are built from the same word lists, available under the MIT and/or
-Apache-2.0 licenses. Exact versions are pinned in `ui-demo/rust/Cargo.lock`.
+The Delta APK's C++ library statically links the Android NDK's libc++ (Apache-2.0 with LLVM
+exceptions) and uses the ICU library that is part of Android; no ICU code or tables are bundled.
+Only the English word list ships, and no LatinIME engine code is included.

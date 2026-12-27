@@ -4,12 +4,12 @@ package hu.keyboard.proof;
 import android.content.Context;
 import android.graphics.*;
 
-/** Fenrir Glass: red glass caps over a deep red board with the wolf behind the keys. */
+/** Fenrir in blue: glass caps over a deep blue board with the wolf behind the keys. */
 final class Skin {
   final String id = "fenrir";
   final boolean dark = true;
-  final int board = 0xff15070a, key = 0x2effc4ca, pressed = 0x70ff5566, function = 0x17ffb0b8,
-      rim = 0x70ff6a75, ink = 0xfffff5f5, popup = 0xf23a151b, glow = 0x22ff3b4e,
+  final int board = 0xff0a0b15, key = 0x2ecad6ff, pressed = 0x706688ff, function = 0x17b8c8ff,
+      rim = 0x707597ff, ink = 0xfffff5f5, popup = 0xf21b203a, glow = 0x224e76ff,
       textGlow = 0x50000000;
 
   private static final Skin FENRIR = new Skin();
@@ -36,7 +36,7 @@ final class Skin {
     Canvas c = new Canvas(picture);
     Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     c.drawColor(board);
-    gradient(c, p, 0, 0, width, height, 0x55ff3b4e, 0x0cff3b4e, 0x50a80f22);
+    gradient(c, p, 0, 0, width, height, 0x554e76ff, 0x0c4e76ff, 0x50223da8);
     return picture;
   }
 
@@ -45,7 +45,7 @@ final class Skin {
     float half = Math.min(width * .36f, 210), u = height / 130f;
     p.reset();
     p.setAntiAlias(true);
-    wave(c, p, half, u, 0x00ff2e45, 0xffff2e45, 0xffff9aa4, 0x00ff9aa4);
+    wave(c, p, half, u, 0x00456dff, 0xff456dff, 0xffa4b8ff, 0x00a4b8ff);
     p.setShader(null);
   }
 
@@ -73,7 +73,7 @@ final class Skin {
   // The wolf mark at size 1, built once: head outline, ears, brow and muzzle, mirrored.
   private static final Path MARK = mark();
   private static final Shader MARK_RED =
-      new LinearGradient(0, -1, 0, 1, 0xffffd0d4, 0xffff2e45, Shader.TileMode.CLAMP);
+      new LinearGradient(0, -1, 0, 1, 0xffd4deff, 0xff456dff, Shader.TileMode.CLAMP);
 
   private static Path mark() {
     float[][] lines = {
@@ -111,7 +111,7 @@ final class Skin {
     p.setStyle(Paint.Style.FILL);
   }
 
-  /** The mark as a key icon: heavier lines; with no colour given it takes the Fenrir red. */
+  /** The mark as a key icon: heavier lines; with no colour given it takes the Fenrir accent. */
   static void keyMark(Canvas c, Paint p, float s, int color) {
     p.setStyle(Paint.Style.STROKE);
     p.setStrokeJoin(Paint.Join.ROUND);

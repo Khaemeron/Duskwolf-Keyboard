@@ -35,7 +35,8 @@ public final class KeyboardSettings {
     if (!key.equals("theme")) return prefs.getString(key, fallback);
     String theme = previewTheme != null ? previewTheme : prefs.getString(key, THEMES[0]);
     // Themes this build no longer has fall back to its own.
-    return java.util.Arrays.asList(THEMES).contains(theme) ? theme : THEMES[0];
+    for (String known : THEMES) if (known.equals(theme)) return theme;
+    return THEMES[0];
   }
 
   static final String[] THEMES = {"fenrir", "system"};

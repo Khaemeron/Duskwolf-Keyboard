@@ -1,8 +1,8 @@
-name: Fenrir emulator test
+name: Delta emulator test
 on:
   push:
-    branches: [fenrir]
-    paths: [tools/emulator_smoke.sh, .github/workflows/fenrir-emulator.yml]
+    branches: [delta]
+    paths: [tools/emulator_smoke.sh, .github/workflows/delta-emulator.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,18 +21,14 @@ jobs:
         with:
           cmdline-tools-version: '15859902'
           log-accepted-android-sdk-licenses: false
-      - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.2.12479018'
+      - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
       - name: Build the release app for the emulator
         run: |
-          cd ui-demo/rust
-          rustup target add x86_64-linux-android
-          cargo build --release
-          target/release/dictc ../../data/dictionaries ../app/src/main/assets/fdict
-          export CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android33-clang"
-          cargo build --release --target x86_64-linux-android
-          mkdir -p ../app/src/main/jniLibs/x86_64
-          cp target/x86_64-linux-android/release/libfenrir.so ../app/src/main/jniLibs/x86_64/
-          cd ..
+          sudo apt-get update -qq && sudo apt-get install -y -qq libicu-dev zlib1g-dev
+          cd ui-demo
+          cmake -S app/src/main/cpp -B app/build/host
+          cmake --build app/build/host -j4
+          app/build/host/dictc ../data/dictionaries app/src/main/assets/fdict
           ./gradlew --no-daemon :app:assembleRelease -PtestAbi=x86_64
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
       - name: Allow hardware acceleration

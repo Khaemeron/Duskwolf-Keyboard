@@ -1,5 +1,13 @@
 # Validation
 
+## Delta 1, 2026-12-27
+
+C++ core tests pass on the build host. The compiled English dictionary is byte-identical to
+Fenrir's Rust one, and suggestions for 20,714 mistyped words matched with no differences.
+Correction ranking, swipe decoding, key arrangement and word memory were not compared
+against Rust output. Allocation-free touch handling is by code review only, not profiled.
+Haptics, sound and feel have not been checked on a physical device.
+
 ## iOS detail pass, 2026-11-19
 
 Compared on an iOS 27.2 Simulator (iPhone 18 Pro, stock keyboard; reference captures

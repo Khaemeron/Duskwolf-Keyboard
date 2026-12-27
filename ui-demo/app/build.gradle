@@ -16,14 +16,17 @@ android {
     compileSdk 36
     ndkVersion '27.2.12479018'
     defaultConfig {
-        applicationId 'hu.keyboard.proof.fenrir'
+        applicationId 'hu.keyboard.proof.delta'
         minSdk 33
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         targetSdk 36
         // Phones are arm64; the emulator test passes -PtestAbi=x86_64.
         ndk { abiFilters providers.gradleProperty('testAbi').getOrElse('arm64-v8a') }
-        versionCode 14
-        versionName 'Fenrir 14'
+        versionCode 1
+        versionName 'Delta 1'
+    }
+    externalNativeBuild {
+        cmake { path 'src/main/cpp/CMakeLists.txt' }
     }
     signingConfigs {
         if (signingPath != null) {
@@ -57,9 +60,10 @@ android {
     }
 }
 
-// Unit tests load the Rust library built for this computer (cargo build --release in ui-demo/rust).
+// Unit tests load the C++ library built for this computer:
+// cmake -S app/src/main/cpp -B app/build/host && cmake --build app/build/host
 tasks.withType(Test).configureEach {
-    systemProperty 'java.library.path', rootProject.file('rust/target/release').absolutePath
+    systemProperty 'java.library.path', file('build/host').absolutePath
 }
 
 dependencies { testImplementation 'junit:junit:4.13.2' }

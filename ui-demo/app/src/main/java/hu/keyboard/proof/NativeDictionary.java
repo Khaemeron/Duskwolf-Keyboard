@@ -5,10 +5,10 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-/** A memory-mapped Rust dictionary. Use on one background executor; no editor text is kept. */
-public final class RustDictionary implements AutoCloseable {
+/** A memory-mapped C++ dictionary. Use on one background executor; no editor text is kept. */
+public final class NativeDictionary implements AutoCloseable {
   static {
-    System.loadLibrary("fenrir");
+    System.loadLibrary("delta");
   }
 
   private static final int LIMIT = 24, LONGEST = 48;
@@ -16,7 +16,7 @@ public final class RustDictionary implements AutoCloseable {
 
   public record Candidate(String text, int score, float confidence) {}
 
-  public RustDictionary(File dictionary) {
+  public NativeDictionary(File dictionary) {
     handle = openNative(dictionary.getAbsolutePath());
     if (handle == 0) throw new IllegalStateException("Unable to open dictionary");
   }
