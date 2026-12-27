@@ -34,8 +34,6 @@ adb shell input motionevent UP 400 1664; shot after-trackpad; crashes trackpad
 # Emoji key, bottom left of the board.
 adb shell input tap ${EMOJI_X:-124} ${EMOJI_Y:-1804}; shot emoji-tap; crashes emoji-tap
 open_pad; adb shell input swipe ${EMOJI_X:-124} ${EMOJI_Y:-1804} ${EMOJI_X:-124} ${EMOJI_Y:-1804} 1000; shot emoji-hold; crashes emoji-hold
-# The settings Test screen with the keyboard switched on and selected.
-open_pad; adb shell input keyevent 4; adb shell am start -W -n $P/hu.keyboard.proof.SettingsActivity; shot settings-test; crashes settings-test
 # Split keyboard in landscape.
 adb shell am force-stop $P
 uid=$(adb shell stat -c %u /data/data/$P | tr -d '\r')
@@ -47,3 +45,5 @@ shot_split() { open_pad; shot $1; crashes $1; }
 shot_split portrait-split
 adb shell wm size 1920x1080
 FIELD_Y=500 shot_split landscape-split
+# The settings Test screen with the keyboard switched on and selected.
+adb shell wm size 1080x1920; open_pad; adb shell input keyevent 4; adb shell am start -W -n $P/hu.keyboard.proof.SettingsActivity; shot settings-test; crashes settings-test
