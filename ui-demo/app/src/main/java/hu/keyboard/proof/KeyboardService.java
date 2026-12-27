@@ -887,7 +887,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     int[] base = {panel.getPaddingLeft(), panel.getPaddingTop(), panel.getPaddingRight(),
         panel.getPaddingBottom(), height};
     panel.setTag(base);
-    addPanel(panel, height);
+    root.addView(panel, new LinearLayout.LayoutParams(-1, height));
     padPanel(panel, base);
   }
 

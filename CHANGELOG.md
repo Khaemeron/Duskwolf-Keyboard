@@ -2,6 +2,7 @@
 
 ## Duskwolf Keyboard additions
 
+- Fenrir 9: emoji and tools panels no longer crash; split keyboard centred with the emblem between the halves; no extra height with gesture navigation.
 - Fenrir 8: suggestions in address bars and private tabs; Backspace picks a word back up; themes are Fenrir and Follow system, each with its own sound; full-width backdrop with keys kept clear of screen edges; Bottom corners removed; landscape emoji panel redesigned.
 - Fenrir 7: project files renamed to Duskwolf Keyboard.
 
