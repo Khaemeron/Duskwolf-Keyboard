@@ -22,8 +22,8 @@ android {
         targetSdk 36
         // Phones are arm64; the emulator test passes -PtestAbi=x86_64.
         ndk { abiFilters providers.gradleProperty('testAbi').getOrElse('arm64-v8a') }
-        versionCode 1
-        versionName 'Delta 1'
+        versionCode 2
+        versionName 'Delta 2'
     }
     externalNativeBuild {
         cmake { path 'src/main/cpp/CMakeLists.txt' }
@@ -44,7 +44,7 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            // Without a publication key, sign with the key CI keeps so builds update in place.
+            // No key is stored: without a publication key each build gets a throwaway one.
             signingConfig signingPath != null ? signingConfigs.publication : signingConfigs.debug
         }
         debug {
