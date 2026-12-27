@@ -194,7 +194,6 @@ public final class EmojiPanel {
           cell.setGravity(Gravity.CENTER);
           cell.setTextSize(29);
           cell.setTextColor(Color.BLACK);
-          cell.setTypeface(EmojiCatalog.font(context));
           cell.setIncludeFontPadding(false);
           row.addView(cell, new LinearLayout.LayoutParams(0, -1, 1));
           if (index >= filtered.size()) continue;

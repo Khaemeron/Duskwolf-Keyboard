@@ -2,7 +2,6 @@
 package hu.keyboard.proof;
 
 import android.content.Context;
-import android.graphics.Typeface;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
@@ -185,40 +184,14 @@ public final class EmojiCatalog {
         .replaceAll("\\p{M}", "");
   }
 
-  // Keep the full catalog for other devices and imported fonts. Avoid empty boxes in the IME.
+  // Keep the full catalog for other devices. Avoid empty boxes in the IME.
   private final android.graphics.Paint glyphPaint = new android.graphics.Paint();
   private final Map<String, Boolean> supported = new HashMap<>();
 
   List<Entry> renderable(Context context, List<Entry> entries) {
-    Typeface face = font(context);
-    if (glyphPaint.getTypeface() != face) {
-      supported.clear();
-      glyphPaint.setTypeface(face);
-    }
     List<Entry> visible = new ArrayList<>();
     for (Entry entry : entries)
       if (supported.computeIfAbsent(entry.emoji, glyphPaint::hasGlyph)) visible.add(entry);
     return visible;
-  }
-
-  private static Typeface cachedFont;
-  private static long fontStamp;
-
-  public static synchronized Typeface font(Context context) {
-    File file = new File(context.getFilesDir(), "emoji-font.ttf");
-    if (!file.exists()) {
-      cachedFont = null;
-      fontStamp = 0;
-      return Typeface.DEFAULT;
-    }
-    try {
-      if (cachedFont == null || fontStamp != file.lastModified()) {
-        cachedFont = new Typeface.Builder(file).setFallback("sans-serif").build();
-        fontStamp = file.lastModified();
-      }
-      return cachedFont;
-    } catch (Exception ex) {
-      return Typeface.DEFAULT;
-    }
   }
 }

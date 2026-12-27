@@ -969,7 +969,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
       panel.setOrientation(LinearLayout.VERTICAL);
       panel.setPadding(dp(12), dp(10), dp(12), dp(4));
       var background = rounded(dark ? 0xcf333333 : 0xa6e3e3e5, 0);
-      float r = dp(26);
+      float r = settings.landscape() ? dp(26) : 0;
       background.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
       panel.setBackground(background);
       LinearLayout row = new LinearLayout(this);
@@ -1429,7 +1429,6 @@ public final class KeyboardService extends InputMethodService implements Keyboar
       result.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 28);
       result.setIncludeFontPadding(false);
       result.setSingleLine();
-      result.setTypeface(EmojiCatalog.font(this));
       result.setGravity(Gravity.CENTER);
       result.setContentDescription(item.keywords(settings.language()));
       result.setOnClickListener(v -> {

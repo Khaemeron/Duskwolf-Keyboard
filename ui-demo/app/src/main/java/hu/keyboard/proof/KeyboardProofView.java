@@ -191,12 +191,7 @@ public final class KeyboardProofView extends View {
 
   private void tap() {
     if (!settings.enabled("haptic", true)) return;
-    String strength = settings.text("haptic_strength", "system");
-    performHapticFeedback(
-        strength.equals("light") ? HapticFeedbackConstants.CLOCK_TICK
-            : strength.equals("medium") ? HapticFeedbackConstants.CONTEXT_CLICK
-            : strength.equals("strong") ? HapticFeedbackConstants.LONG_PRESS
-            : HapticFeedbackConstants.KEYBOARD_TAP);
+    performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
   }
 
   /** Reserves the strip area above the keys; accent popups and key previews draw inside it. */
@@ -814,25 +809,15 @@ public final class KeyboardProofView extends View {
   }
 
   // Coordinates use the same 1179-unit width on both the keyboard and the emoji panel.
+  /** The keyboard's sheet, square at the top so nothing dark shows in its corners. */
   static void drawSurface(Canvas c, float top, float bottom, int tint, boolean dark, boolean joined) {
-    Path outline = new Path();
-    float shoulder = joined ? 0 : 86;
-    outline.moveTo(shoulder, top);
-    outline.cubicTo(shoulder * .32f, top, 0, top + shoulder * .28f, 0, top + shoulder * 1.24f);
-    outline.lineTo(0, bottom);
-    outline.lineTo(W, bottom);
-    outline.lineTo(W, top + shoulder * 1.24f);
-    outline.cubicTo(W, top + shoulder * .28f, W - shoulder * .32f, top, W - shoulder, top);
-    outline.close();
     Paint surface = new Paint(Paint.ANTI_ALIAS_FLAG);
     surface.setColor(tint);
-    c.drawPath(outline, surface);
+    c.drawRect(0, top, W, bottom, surface);
     if (joined) return;
-    surface.setStyle(Paint.Style.STROKE);
-    surface.setStrokeWidth(2);
     surface.setShader(new LinearGradient(0, top, 0, top + 164,
         dark ? 0x21ffffff : 0x99ffffff, 0x00ffffff, Shader.TileMode.CLAMP));
-    c.drawPath(outline, surface);
+    c.drawRect(0, top, W, top + 2, surface);
   }
 
   /** Eases something from 80% to full size; costs nothing once finished. */
@@ -859,7 +844,7 @@ public final class KeyboardProofView extends View {
     float bottom = H + underBoard();
     int width = Math.round(W * scale), height = Math.round((bottom - top) * boardHeight * scale);
     if (width <= 0 || height <= 0) return;
-    float upper = arranged() ? (split() ? 64 : 10) : 96;
+    float upper = !settings.landscape() ? 0 : split() ? 64 : 10;
     float lower = 0;
     sceneryClip.rewind();
     sceneryClip.addRoundRect(new RectF(0, top, W, bottom),
@@ -898,7 +883,7 @@ public final class KeyboardProofView extends View {
     if (arranged()) {
       // A flat full-width sheet: the phone-shaped outline would stretch into a pill.
       paint.setStyle(Paint.Style.FILL);
-      float radius = split() ? 64 : 10;
+      float radius = !settings.landscape() ? 0 : split() ? 64 : 10;
       c.drawRoundRect(0, top, W, H + underBoard() + 120, radius * glyphX, radius * glyphY, paint);
     } else drawSurface(c, top, H + underBoard(), paint.getColor(), isDark(), emojiSearch);
   }
@@ -1506,7 +1491,7 @@ public final class KeyboardProofView extends View {
   }
 
   private long emojiHoldMs() {
-    return Math.max(450, settings.number("long_press", 360));
+    return Math.max(450, settings.number("long_press", 250));
   }
 
   /** Cover row gaps with deterministic nearest-key targets, independently of the drawn caps. */
@@ -1576,7 +1561,7 @@ public final class KeyboardProofView extends View {
 
   private void playKeySound() {
     if (!audible()) return;
-    float volume = settings.number("sound_volume", 30) / 100f;
+    float volume = settings.number("sound_volume", 3) / 100f;
     if (settings.skin() != null) {
       KeySounds.play("fenrir", volume);
       return;
@@ -1599,7 +1584,7 @@ public final class KeyboardProofView extends View {
           () -> {
             if (pressed == key && !longPressed) openPopup(key.label);
           },
-          settings.number("long_press", 360));
+          settings.number("long_press", 250));
   }
 
   private final Runnable repeatDelete =
@@ -1966,7 +1951,7 @@ public final class KeyboardProofView extends View {
 
   private void joinHalves() {
     toggleSplit();
-    if (settings.skin() != null && audible()) KeySounds.play("snap", Math.min(1f, settings.number("sound_volume", 30) * 1.5f / 100f));
+    if (settings.skin() != null && audible()) KeySounds.play("snap", Math.min(1f, settings.number("sound_volume", 3) * 1.5f / 100f));
     performHapticFeedback(HapticFeedbackConstants.CONFIRM);
   }
 
@@ -2120,7 +2105,7 @@ public final class KeyboardProofView extends View {
         if (pressed.label.equals("delete")) {
           deleteRepeats = 0;
           erase();
-          handler.postDelayed(repeatDelete, settings.number("delete_delay", 380));
+          handler.postDelayed(repeatDelete, settings.number("delete_delay", 250));
         } else if (imeMode && pressed.label.equals("space"))
           handler.postDelayed(
               () -> {
@@ -2129,7 +2114,7 @@ public final class KeyboardProofView extends View {
                   output.next();
                 }
               },
-              Math.max(450, settings.number("long_press", 360)));
+              Math.max(450, settings.number("long_press", 250)));
         else if (imeMode && pressed.label.equals("123") && page.equals("letters")) {
           symbolArmed = true;
           slideX = x;

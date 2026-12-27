@@ -2,6 +2,7 @@
 
 ## Duskwolf Keyboard additions
 
+- Fenrir 13: square top corners in portrait; matching split space bars; new defaults (sound 3%, accent and Backspace delay 250 ms); vibration always uses the system effect; Key preview help text, Open emoji panel and custom emoji font removed.
 - Fenrir 12: External speech approval row removed from dictation settings (the microphone still asks before its first use).
 - Fenrir 11: Theme card removed from the Test screen (themes stay under Look).
 - Fenrir 10: emoji key shows the wolf mark; plain dark-red backdrop with no image; sound and vibration on touch-down for emoji and microphone keys; fastest refresh only while the keyboard is open and Battery Saver is off; finished setup help hidden; High refresh rate switch and theme sound note removed.

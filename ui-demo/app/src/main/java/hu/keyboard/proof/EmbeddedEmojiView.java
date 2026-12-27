@@ -30,7 +30,6 @@ public final class EmbeddedEmojiView extends LinearLayout {
   private int ink;
   private final boolean dark;
   private EmojiCatalog.Entry choosing;
-  private final android.graphics.Typeface emojiFont;
   private final String[] names = {
     getContext().getString(R.string.emoji_recent),
     getContext().getString(R.string.emoji_people),
@@ -55,7 +54,6 @@ public final class EmbeddedEmojiView extends LinearLayout {
     super(context);
     settings = prefs;
     catalog = EmojiCatalog.get(context);
-    emojiFont = EmojiCatalog.font(context);
     query = text;
     insert = commit;
     erase = delete;
@@ -248,7 +246,6 @@ public final class EmbeddedEmojiView extends LinearLayout {
         for (int col = 0; col < columns; col++) {
           int index = (number * rows + r) * columns + col;
           TextView cell = text("", 29, Color.BLACK);
-          cell.setTypeface(emojiFont);
           cell.setSingleLine();
           cell.setAutoSizeTextTypeUniformWithConfiguration(10, 32, 1,
               android.util.TypedValue.COMPLEX_UNIT_DIP);

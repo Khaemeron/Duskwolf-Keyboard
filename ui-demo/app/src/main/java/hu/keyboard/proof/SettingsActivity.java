@@ -487,7 +487,7 @@ public final class SettingsActivity extends Activity {
         !settings.enabled("dictation", true) ? getString(R.string.off)
             : microphone() ? "Google" : getString(R.string.permission_needed),
         getString(R.string.dictation_summary), () -> open("dictation"), false);
-    row(getString(R.string.timings), settings.number("long_press", 360) + " ms",
+    row(getString(R.string.timings), settings.number("long_press", 250) + " ms",
         getString(R.string.timing_summary), () -> open("timing"), false);
   }
 
@@ -543,8 +543,6 @@ public final class SettingsActivity extends Activity {
     row(getString(R.string.replacements), "", getString(R.string.replacements_hint), this::editReplacements, false);
     section(getString(R.string.keys));
     toggle(getString(R.string.key_preview), "key_preview", true);
-    note(
-        getString(R.string.typing_note));
   }
 
   private boolean microphone() {
@@ -591,7 +589,7 @@ public final class SettingsActivity extends Activity {
     timing(
         getString(R.string.accent_picker),
         "long_press",
-        360,
+        250,
         150,
         1200,
         "ms",
@@ -599,7 +597,7 @@ public final class SettingsActivity extends Activity {
     timing(
         getString(R.string.delete_delay),
         "delete_delay",
-        380,
+        250,
         150,
         1500,
         "ms",
@@ -660,12 +658,8 @@ public final class SettingsActivity extends Activity {
         new String[] {getString(R.string.off), getString(R.string.left), getString(R.string.right)},
         new String[] {"off", "left", "right"}, "off", false);
     section(getString(R.string.feedback));
-    timing(getString(R.string.sound_volume), "sound_volume", 30, 1, 100, "%", "");
+    timing(getString(R.string.sound_volume), "sound_volume", 3, 1, 100, "%", "");
     toggle(getString(R.string.vibration), "haptic", true);
-    choice(getString(R.string.haptic_strength), "haptic_strength",
-        new String[] {getString(R.string.system_default), getString(R.string.strength_light),
-            getString(R.string.strength_medium), getString(R.string.strength_strong)},
-        new String[] {"system", "light", "medium", "strong"}, "system", false);
     note(getString(R.string.feedback_note));
   }
 
@@ -680,25 +674,6 @@ public final class SettingsActivity extends Activity {
         new String[] {getString(R.string.skin_default), getString(R.string.light), getString(R.string.medium_light), getString(R.string.medium), getString(R.string.medium_dark), getString(R.string.dark)},
         new String[] {"", "🏻", "🏼", "🏽", "🏾", "🏿"},
         "",
-        false);
-    section(getString(R.string.search));
-    row(
-        getString(R.string.open_emoji),
-        "",
-        getString(R.string.categories_recent),
-        () ->
-            EmojiPanel.show(
-                this,
-                settings,
-                value -> Toast.makeText(this, getString(R.string.selected_prefix) + value, Toast.LENGTH_SHORT).show()),
-        false);
-    note(getString(R.string.emoji_count, EmojiCatalog.get(this).count(), EmojiCatalog.get(this).version));
-    section(getString(R.string.emoji_display));
-    row(
-        getString(R.string.emoji_font),
-        new java.io.File(getFilesDir(), "emoji-font.ttf").exists() ? getString(R.string.custom) : getString(R.string.system),
-        getString(R.string.import_font_note),
-        this::fontOptions,
         false);
   }
 
@@ -790,62 +765,6 @@ public final class SettingsActivity extends Activity {
         false);
     note(
         getString(R.string.setup_note));
-  }
-
-  private void fontOptions() {
-    new AlertDialog.Builder(this)
-        .setTitle(getString(R.string.emoji_display))
-        .setItems(
-            new String[] {getString(R.string.import_font), getString(R.string.system_font)},
-            (d, which) -> {
-              if (which == 0) {
-                Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                pick.setType("*/*");
-                pick.addCategory(Intent.CATEGORY_OPENABLE);
-                startActivityForResult(pick, 24);
-              } else {
-                java.io.File file = new java.io.File(getFilesDir(), "emoji-font.ttf");
-                if (file.exists()) file.delete();
-                settings
-                    .prefs
-                    .edit()
-                    .putLong("emoji_font_changed", System.currentTimeMillis())
-                    .apply();
-                build();
-              }
-            })
-        .setNegativeButton(getString(R.string.cancel), null)
-        .show();
-  }
-
-  @Override
-  protected void onActivityResult(int request, int result, Intent data) {
-    super.onActivityResult(request, result, data);
-    if (request != 24 || result != RESULT_OK || data == null || data.getData() == null) return;
-    java.io.File temp = new java.io.File(getFilesDir(), "emoji-font-import.tmp");
-    try (java.io.InputStream in = getContentResolver().openInputStream(data.getData());
-        java.io.FileOutputStream out = new java.io.FileOutputStream(temp)) {
-      byte[] buffer = new byte[16384];
-      int count, total = 0;
-      while ((count = in.read(buffer)) != -1) {
-        total += count;
-        if (total > 64 * 1024 * 1024)
-          throw new java.io.IOException(getString(R.string.font_size_error));
-        out.write(buffer, 0, count);
-      }
-      out.flush();
-      new Typeface.Builder(temp).build();
-      java.nio.file.Files.move(
-          temp.toPath(),
-          new java.io.File(getFilesDir(), "emoji-font.ttf").toPath(),
-          java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-      settings.prefs.edit().putLong("emoji_font_changed", System.currentTimeMillis()).apply();
-      Toast.makeText(this, getString(R.string.font_imported), Toast.LENGTH_SHORT).show();
-      build();
-    } catch (Exception ex) {
-      temp.delete();
-      Toast.makeText(this, getString(R.string.font_failed), Toast.LENGTH_LONG).show();
-    }
   }
 
   private void confirm(String title, String message, Runnable action) {

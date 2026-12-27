@@ -116,7 +116,8 @@ pub fn split(
     let space = emoji + small + gap;
     a.add(mode, margin, wide);
     a.add("emoji", emoji, small);
-    let (right_start, enter) = (W - margin - 5.0 * pitch + gap, W - margin - wide);
+    // The right half starts where the left one ends, mirrored, so both space bars match.
+    let (right_start, enter) = (W - left_end, W - margin - wide);
     let mic = enter - gap - small;
     let right_end = mic - gap;
     if address {
@@ -131,4 +132,26 @@ pub fn split(
     a.add("mic", mic, small);
     a.add("return", enter, wide);
     a.slots
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn split_space_bars_match() {
+        let rows: Vec<Vec<String>> = ["qwertyuiop", "asdfghjkl", "zxcvbnm"]
+            .iter()
+            .map(|r| r.chars().map(String::from).collect())
+            .collect();
+        for (landscape, address) in [(false, false), (false, true), (true, false), (true, true)] {
+            let widths: Vec<f32> = split(&rows, "shift", "123", landscape, address)
+                .iter()
+                .filter(|s| s.label == "space")
+                .map(|s| s.rect[2] - s.rect[0])
+                .collect();
+            assert_eq!(widths.len(), 2);
+            assert!((widths[0] - widths[1]).abs() < 0.01, "{widths:?}");
+        }
+    }
 }

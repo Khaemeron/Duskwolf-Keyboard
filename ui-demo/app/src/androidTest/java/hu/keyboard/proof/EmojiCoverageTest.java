@@ -13,7 +13,6 @@ public final class EmojiCoverageTest {
     var catalog = EmojiCatalog.get(context);
     var settings = new KeyboardSettings(context);
     var paint = new Paint();
-    paint.setTypeface(EmojiCatalog.font(context));
     int reachable = 0, missing = 0;
     for (var entry : catalog.display(settings)) {
       assertTrue(entry.group >= 1 && entry.group <= 8);
