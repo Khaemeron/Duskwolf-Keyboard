@@ -193,3 +193,9 @@ The README's two owner-approved screenshots show the private preview before the
 public renderer changes. They are not new public-build device-validation evidence.
 Hosted GitHub Actions results are separate from these local results; inspect the
 repository's Actions page for the current run.
+
+## Fenrir 10 (emulator, API 35)
+
+Release build run on a hosted 1080x1920 emulator: emoji tap, emoji hold menu, settings Test screen and
+split keyboard in both orientations showed no crash in the crash log. Touch feedback, refresh rate and
+Battery Saver behaviour are not verified on a physical device.
