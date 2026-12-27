@@ -15,7 +15,7 @@ crashes() {
 open_pad() { adb shell am force-stop $P; sleep 2; adb shell ime enable $IME; adb shell ime set $IME; adb shell am start -W -n $P/hu.keyboard.proof.TypingActivity; sleep 4; adb shell input tap 540 ${FIELD_Y:-500}; sleep 2; echo "IME $(adb shell settings get secure default_input_method)"; }
 
 adb root; sleep 3
-adb shell wm size 1080x2340; adb shell wm density 420
+adb shell wm size 1080x1920; adb shell wm density 420
 adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural
 adb shell settings put system accelerometer_rotation 0
 adb install -r ui-demo/app/build/outputs/apk/release/app-release.apk
@@ -25,8 +25,8 @@ adb shell ime list -a -s; adb shell ime set $IME
 adb logcat -b all -c
 open_pad; shot portrait; crashes start
 # Emoji key, bottom left of the board.
-adb shell input tap ${EMOJI_X:-117} ${EMOJI_Y:-2230}; shot emoji-tap; crashes emoji-tap
-open_pad; adb shell input swipe ${EMOJI_X:-117} ${EMOJI_Y:-2230} ${EMOJI_X:-117} ${EMOJI_Y:-2230} 1000; shot emoji-hold; crashes emoji-hold
+adb shell input tap ${EMOJI_X:-117} ${EMOJI_Y:-1748}; shot emoji-tap; crashes emoji-tap
+open_pad; adb shell input swipe ${EMOJI_X:-117} ${EMOJI_Y:-1748} ${EMOJI_X:-117} ${EMOJI_Y:-1748} 1000; shot emoji-hold; crashes emoji-hold
 # Split keyboard in landscape.
 adb shell am force-stop $P
 uid=$(adb shell stat -c %u /data/data/$P | tr -d '\r')
@@ -36,5 +36,5 @@ adb push /tmp/p.xml /data/data/$P/shared_prefs/keyboard_settings_v1.xml
 adb shell chown -R $uid:$uid /data/data/$P/shared_prefs; adb shell restorecon -R /data/data/$P
 shot_split() { open_pad; shot $1; crashes $1; }
 shot_split portrait-split
-adb shell wm size 2340x1080
-FIELD_Y=250 shot_split landscape-split
+adb shell wm size 1920x1080
+FIELD_Y=500 shot_split landscape-split
