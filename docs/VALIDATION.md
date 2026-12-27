@@ -205,3 +205,8 @@ Battery Saver behaviour are not verified on a physical device.
 Screenshots show square top corners in portrait, matching split space bars in both orientations and the
 emoji panel opening; the crash log was clear. Vibration, key sound level and hold delays are not verified
 on a physical device.
+
+## Fenrir 14 (emulator, API 35)
+
+Zoomed screenshots over a white field show the rounded card top with no separate dark sliver in either
+upper corner; the crash log was clear. Not verified on a physical device.
