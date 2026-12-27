@@ -20,6 +20,15 @@ final class CompositionSession {
     default int cursor() {
       return -1;
     }
+
+    default String after(int length) {
+      return "";
+    }
+
+    /** Turns the last {@code length} characters before the cursor back into the composing word. */
+    default boolean recompose(int length) {
+      return false;
+    }
   }
 
   interface Engine {
@@ -47,6 +56,8 @@ final class CompositionSession {
   private Result ready;
   private int undoCursor = -1;
   private boolean enabled, blocked, autocorrect = true;
+  // A word picked back up with Backspace is only replaced once another letter is typed.
+  private boolean resumed;
   private long generation;
   private Listener listener = value -> {};
   private java.util.function.Function<String, List<String>> completer = prefix -> List.of();
@@ -110,6 +121,7 @@ final class CompositionSession {
     previous = "";
     ready = null;
     blocked = false;
+    resumed = false;
     clearUndo();
     listener.suggestions(Suggestions.NONE);
   }
@@ -151,6 +163,7 @@ final class CompositionSession {
       editor.commit(value);
       return;
     }
+    resumed = false;
     word.append(value);
     value
         .codePoints()
@@ -193,7 +206,7 @@ final class CompositionSession {
       listener.suggestions(Suggestions.NONE);
       return;
     }
-    String best = bestCorrection(), correction = autocorrect ? best : null;
+    String best = bestCorrection(), correction = autocorrect && !resumed ? best : null;
     List<String> others = new ArrayList<>();
     Set<String> seen = new HashSet<>();
     seen.add(typed.toLowerCase(Locale.ROOT));
@@ -228,7 +241,7 @@ final class CompositionSession {
 
   /** The replacement that the next boundary would apply, or null to keep the typed word. */
   private String correction() {
-    return autocorrect ? bestCorrection() : null;
+    return autocorrect && !resumed ? bestCorrection() : null;
   }
 
   /** Engine scores this high come from the dictionary's own whitelist of corrections. */
@@ -266,7 +279,7 @@ final class CompositionSession {
   private void boundary(String separator) {
     String original = word.toString(), correction = correction();
     String replacement = correction == null ? original : correction;
-    if (correction == null && !separator.isEmpty() && ready != null && !ready.originalKnown())
+    if (correction == null && !resumed && !separator.isEmpty() && ready != null && !ready.originalKnown())
       learner.accept(original);
     editor.commit(replacement + separator);
     editor.finish();
@@ -311,6 +324,37 @@ final class CompositionSession {
     return false;
   }
 
+  /**
+   * After Backspace leaves the cursor at the end of a word, picks that word back up so it gets
+   * suggestions again. {@code locate} gives the key centre of a letter.
+   */
+  void resume(java.util.function.IntFunction<int[]> locate) {
+    if (!enabled || composing()) return;
+    String before = editor.before(128);
+    int start = before.length();
+    while (start > 0 && Character.isLetter(before.codePointBefore(start)))
+      start = before.offsetByCodePoints(start, -1);
+    String found = before.substring(start);
+    if (found.isEmpty() || found.codePointCount(0, found.length()) >= 48) return;
+    // Only a whole word: not the tail of an address, a number or a contraction.
+    if (start > 0 && !Character.isWhitespace(before.charAt(start - 1))
+        && "(\"\u201c".indexOf(before.charAt(start - 1)) < 0) return;
+    String after = editor.after(1);
+    if (!after.isEmpty() && Character.isLetterOrDigit(after.codePointAt(0))) return;
+    if (!editor.recompose(found.length())) return;
+    clearUndo();
+    blocked = false;
+    resumed = true;
+    previous = lastWord(before.substring(0, start));
+    word.append(found);
+    found.codePoints().forEach(cp -> {
+      int[] at = locate.apply(cp);
+      xs.add(at[0]);
+      ys.add(at[1]);
+    });
+    request();
+  }
+
   void selectionChanged(int start, int end, int candidatesEnd) {
     if (composing() && (start != end || end != candidatesEnd)) finish();
     else if (candidatesEnd < 0
@@ -325,6 +369,7 @@ final class CompositionSession {
     ys.clear();
     previous = "";
     ready = null;
+    resumed = false;
     listener.suggestions(Suggestions.NONE);
   }
 

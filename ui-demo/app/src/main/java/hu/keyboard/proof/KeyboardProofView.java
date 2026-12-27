@@ -80,6 +80,17 @@ public final class KeyboardProofView extends View {
   }
 
   private Output output;
+  private boolean privateStrip;
+
+  /** Private tabs still show suggestions; passwords never do. */
+  void setPrivateStrip(boolean value) {
+    privateStrip = value;
+  }
+
+  private boolean noStrip() {
+    return privateEditor && !privateStrip;
+  }
+
   private boolean imeMode, privateEditor, numericEditor, stripShown, addressKeys, emojiSearch;
   private String enterLabel = "";
   // Search, Go, Send and Done draw as a blue key with a white label, as on iOS.
@@ -199,7 +210,7 @@ public final class KeyboardProofView extends View {
   public void setPredictions(List<String> words) {
     if (!predictions.equals(words)) {
       predictions = words;
-      if (!words.isEmpty() && stripShown && !privateEditor) stripLatched = true;
+      if (!words.isEmpty() && stripShown && !noStrip()) stripLatched = true;
       redraw();
     }
   }
@@ -233,7 +244,7 @@ public final class KeyboardProofView extends View {
 
   /** Only reserve space when there is content to draw, or while the field has shown it. */
   public boolean stripVisible() {
-    if (!imeMode || privateEditor) return false;
+    if (!imeMode || noStrip()) return false;
     return dictation != null
         || stripShown
             && (stripLatched || undoable || !suggestions.typed().isEmpty() || clipPreview != null
@@ -262,7 +273,7 @@ public final class KeyboardProofView extends View {
   public void showSuggestions(CompositionSession.Suggestions value, String clip) {
     suggestions = value == null ? CompositionSession.Suggestions.NONE : value;
     clipPreview = clip;
-    if (!privateEditor && stripShown && (!suggestions.typed().isEmpty() || clip != null)) stripLatched = true;
+    if (!noStrip() && stripShown && (!suggestions.typed().isEmpty() || clip != null)) stripLatched = true;
     redraw();
   }
 
@@ -523,15 +534,18 @@ public final class KeyboardProofView extends View {
   /** One layer of the keyboard: the keys themselves, or what moves over them. */
   private void drawFrame(Canvas c, boolean live) {
     scale = getWidth() / W;
-    shiftY = getHeight() / scale - H;
+    shiftY = (getHeight() - insetBottom) / scale - H;
     boardHeight = imeMode ? imeBoardPixels / (906f * scale) : settings.number("height", 100) / 100f;
     if (!live && !imeMode) c.drawColor(Color.rgb(252, 252, 252));
     c.save();
     c.scale(scale, scale);
     if (!live && !imeMode) drawHost(c);
     String hand = imeMode && !emojiSearch ? settings.text("one_handed", "off") : "off";
-    widthFactor = hand.equals("off") || settings.landscape() || split() ? 1 : ONE_HANDED;
-    offsetX = widthFactor < 1 && hand.equals("right") ? W * (1 - widthFactor) : 0;
+    handFactor = hand.equals("off") || settings.landscape() || split() ? 1 : ONE_HANDED;
+    sideLeft = insetLeft / scale;
+    float usable = W - sideLeft - insetRight / scale;
+    widthFactor = handFactor * usable / W;
+    offsetX = sideLeft + (handFactor < 1 && hand.equals("right") ? usable * (1 - handFactor) : 0);
     float sx = scale * widthFactor, sy = scale * boardHeight, unit = Math.min(sx, sy * (imeMode && settings.landscape() ? 1.6f : 1.3f));
     glyphX = unit / sx;
     glyphY = unit / sy;
@@ -541,7 +555,7 @@ public final class KeyboardProofView extends View {
 
     if (!live) {
       drawBackdrop(c);
-      if (widthFactor < 1) drawHandControls(c);
+      if (handFactor < 1) drawHandControls(c);
     }
     c.translate(offsetX, 0);
     c.scale(widthFactor, 1);
@@ -796,27 +810,14 @@ public final class KeyboardProofView extends View {
     return new String[] {"A", "E", "O", "U"}[i - 3];
   }
 
-  /**
-   * How much of the designed bottom curve to draw. 0 runs the board into the corners, so each
-   * phone's own screen shape rounds it and no gap can show, whatever the bezels are like.
-   */
-  static float cornerScale(String choice) {
-    return "round".equals(choice) ? 1 : "slight".equals(choice) ? .45f : 0;
-  }
-
-  static float bottomCorners;
-
   // Coordinates use the same 1179-unit width on both the keyboard and the emoji panel.
   static void drawSurface(Canvas c, float top, float bottom, int tint, boolean dark, boolean joined) {
     Path outline = new Path();
     float shoulder = joined ? 0 : 86;
     outline.moveTo(shoulder, top);
     outline.cubicTo(shoulder * .32f, top, 0, top + shoulder * .28f, 0, top + shoulder * 1.24f);
-    float k = bottomCorners;
-    outline.lineTo(0, bottom - 208 * k);
-    outline.cubicTo(0, bottom - 67 * k, 37 * k, bottom, 144 * k, bottom);
-    outline.lineTo(W - 144 * k, bottom);
-    outline.cubicTo(W - 37 * k, bottom, W, bottom - 67 * k, W, bottom - 208 * k);
+    outline.lineTo(0, bottom);
+    outline.lineTo(W, bottom);
     outline.lineTo(W, top + shoulder * 1.24f);
     outline.cubicTo(W, top + shoulder * .28f, W - shoulder * .32f, top, W - shoulder, top);
     outline.close();
@@ -851,21 +852,37 @@ public final class KeyboardProofView extends View {
   private void drawScenery(Canvas c, float top) {
     Skin skin = settings.skin();
     if (skin == null) return;
-    int width = Math.round(W * scale), height = Math.round((H - top) * boardHeight * scale);
+    float bottom = H + underBoard();
+    int width = Math.round(W * scale), height = Math.round((bottom - top) * boardHeight * scale);
     if (width <= 0 || height <= 0) return;
     float upper = arranged() ? (split() ? 64 : 10) : 96;
-    float lower = arranged() ? 0 : 130 * bottomCorners;
+    float lower = 0;
     sceneryClip.rewind();
-    sceneryClip.addRoundRect(new RectF(0, top, W, H),
+    sceneryClip.addRoundRect(new RectF(0, top, W, bottom),
         new float[] {upper, upper, upper, upper, lower, lower, lower, lower}, Path.Direction.CW);
     c.save();
     c.clipPath(sceneryClip);
-    c.drawBitmap(skin.scenery(getContext(), width, height), null, new RectF(0, top, W, H), null);
+    c.drawBitmap(skin.scenery(getContext(), width, height), null, new RectF(0, top, W, bottom), null);
     c.restore();
   }
 
+  // System bars, cutout and home gesture area: the backdrop fills them, the keys stay clear.
+  private int insetLeft, insetRight, insetBottom;
+  private float sideLeft, handFactor = 1;
+
+  void setInsets(int left, int right, int bottom) {
+    if (left == insetLeft && right == insetRight && bottom == insetBottom) return;
+    insetLeft = left;
+    insetRight = right;
+    insetBottom = bottom;
+    invalidate();
+  }
+
+  private float underBoard() {
+    return insetBottom / (scale * boardHeight);
+  }
+
   private void drawBackdrop(Canvas c) {
-    bottomCorners = cornerScale(settings.text("bottom_corners", "fit"));
     drawSheet(c);
     drawScenery(c, emojiSearch ? PANEL_TOP : 1652 - topRoom());
   }
@@ -877,13 +894,14 @@ public final class KeyboardProofView extends View {
       // A flat full-width sheet: the phone-shaped outline would stretch into a pill.
       paint.setStyle(Paint.Style.FILL);
       float radius = split() ? 64 : 10;
-      c.drawRoundRect(0, top, W, H + 120, radius * glyphX, radius * glyphY, paint);
-    } else drawSurface(c, top, H, paint.getColor(), isDark(), emojiSearch);
+      c.drawRoundRect(0, top, W, H + underBoard() + 120, radius * glyphX, radius * glyphY, paint);
+    } else drawSurface(c, top, H + underBoard(), paint.getColor(), isDark(), emojiSearch);
   }
 
   /** The free side in one-handed mode: full width again, or move to the other side. */
   private void drawHandControls(Canvas c) {
-    float x = offsetX > 0 ? offsetX / 2 : W - W * (1 - widthFactor) / 2;
+    float usable = W - sideLeft - insetRight / scale, free = usable * (1 - handFactor);
+    float x = offsetX > sideLeft ? sideLeft + free / 2 : sideLeft + usable - free / 2;
     int ink = isDark() ? 0xffffffff : 0xff000000;
     paint.setTypeface(font);
     paint.setTextAlign(Paint.Align.CENTER);
@@ -893,7 +911,7 @@ public final class KeyboardProofView extends View {
       glyphs(c, x, y);
       paint.setStyle(Paint.Style.FILL);
       paint.setColor(ink);
-      c.drawText(i == 0 ? "\u2922" : offsetX > 0 ? "\u2039" : "\u203a", x, y + 32, paint);
+      c.drawText(i == 0 ? "\u2922" : offsetX > sideLeft ? "\u2039" : "\u203a", x, y + 32, paint);
       c.restore();
     }
   }
@@ -1127,7 +1145,7 @@ public final class KeyboardProofView extends View {
   }
 
   private String[] stripSlots() {
-    if (privateEditor) return new String[3];
+    if (noStrip()) return new String[3];
     if (dictation != null) return new String[] {null, dictation, null};
     if (showingPredictions())
       return new String[] {predictions.get(0),
@@ -1550,19 +1568,39 @@ public final class KeyboardProofView extends View {
     return nearest;
   }
 
+  private long ringerCheckedAt;
+  private boolean ringerOn;
+
+  /** False in silent and vibrate modes; re-read at most twice a second. */
+  private boolean audible() {
+    long now = android.os.SystemClock.uptimeMillis();
+    if (ringerCheckedAt == 0 || now - ringerCheckedAt > 500) {
+      ringerCheckedAt = now;
+      ringerOn = audio().getRingerMode() == android.media.AudioManager.RINGER_MODE_NORMAL;
+    }
+    return ringerOn;
+  }
+
+  private android.media.AudioManager audio() {
+    return (android.media.AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+  }
+
   private void playKeySound() {
+    if (!audible()) return;
     float volume = settings.number("sound_volume", 30) / 100f;
-    if (!settings.text("sound_profile", "fenrir").equals("system")) {
+    if (settings.skin() != null) {
       KeySounds.play("fenrir", volume);
       return;
     }
-    ((android.media.AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE))
-        .playSoundEffect(
-            pressed.label.equals("delete") ? android.media.AudioManager.FX_KEYPRESS_DELETE
-                : pressed.label.equals("space") ? android.media.AudioManager.FX_KEYPRESS_SPACEBAR
-                : pressed.label.equals("return") ? android.media.AudioManager.FX_KEYPRESS_RETURN
-                : android.media.AudioManager.FX_KEYPRESS_STANDARD,
-            volume);
+    // Follow system: the phone's own sound, only if its touch sounds are on.
+    if (android.provider.Settings.System.getInt(getContext().getContentResolver(),
+        android.provider.Settings.System.SOUND_EFFECTS_ENABLED, 1) == 0) return;
+    audio().playSoundEffect(
+        pressed.label.equals("delete") ? android.media.AudioManager.FX_KEYPRESS_DELETE
+            : pressed.label.equals("space") ? android.media.AudioManager.FX_KEYPRESS_SPACEBAR
+            : pressed.label.equals("return") ? android.media.AudioManager.FX_KEYPRESS_RETURN
+            : android.media.AudioManager.FX_KEYPRESS_STANDARD,
+        volume);
   }
 
   private void scheduleAccent(Key key) {
@@ -1938,7 +1976,7 @@ public final class KeyboardProofView extends View {
 
   private void joinHalves() {
     toggleSplit();
-    KeySounds.play("snap", Math.min(1f, settings.number("sound_volume", 30) * 1.5f / 100f));
+    if (settings.skin() != null && audible()) KeySounds.play("snap", Math.min(1f, settings.number("sound_volume", 30) * 1.5f / 100f));
     performHapticFeedback(HapticFeedbackConstants.CONFIRM);
   }
 
@@ -1998,8 +2036,8 @@ public final class KeyboardProofView extends View {
         invalidate();
         return true;
       }
-      if (widthFactor < 1 && (x < 0 || x > W) && y >= 1696) {
-        String side = offsetX > 0 ? "right" : "left";
+      if (handFactor < 1 && (x < 0 || x > W) && y >= 1696) {
+        String side = offsetX > sideLeft ? "right" : "left";
         settings.prefs.edit().putString("one_handed",
             y < 2020 ? "off" : side.equals("left") ? "right" : "left").apply();
         activePointer = -1;
@@ -2073,7 +2111,7 @@ public final class KeyboardProofView extends View {
       }
       if (pressed != null) {
         tap();
-        if (settings.enabled("sound", false)) playKeySound();
+        playKeySound();
         if (pressed.label.equals("delete")) {
           deleteRepeats = 0;
           erase();
@@ -2099,8 +2137,10 @@ public final class KeyboardProofView extends View {
                 if (pressed == held && !longPressed) {
                   longPressed = true;
                   performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
-                  String name = settings.nextTheme();
-                  Toast.makeText(getContext(), getContext().getString(R.string.theme) + ": " + name,
+                  String name = getContext().getString(R.string.theme);
+                  String next = settings.nextTheme().equals("system")
+                      ? getContext().getString(R.string.follow_system) : "Fenrir";
+                  Toast.makeText(getContext(), name + ": " + next,
                       Toast.LENGTH_SHORT).show();
                 }
               },

@@ -35,6 +35,11 @@ public final class CompositionSessionTest {
       return text.length();
     }
 
+    public boolean recompose(int n) {
+      start = text.length() - n;
+      return true;
+    }
+
     public boolean deleteBefore(int n) {
       text = text.substring(0, text.length() - n);
       return true;
@@ -60,6 +65,44 @@ public final class CompositionSessionTest {
               new CompositionSession.Result(
                   false, List.of(new CompositionSession.Candidate(text, 0.9f, true))));
     }
+  }
+
+  @Test
+  public void backspaceIntoAWordPicksItUpWithoutReplacingIt() {
+    Editor e = new Editor();
+    Pending p = new Pending();
+    var s = new CompositionSession(e, p);
+    s.reset(true);
+    e.text = "a helo";
+    s.resume(letter -> new int[] {1, 2});
+    assertTrue(s.composing());
+    p.answer(0, "hello");
+    s.type(" ", 1, 2);
+    assertEquals("a helo ", e.text);
+  }
+
+  @Test
+  public void typingOnAResumedWordCorrectsAgain() {
+    Editor e = new Editor();
+    Pending p = new Pending();
+    var s = new CompositionSession(e, p);
+    s.reset(true);
+    e.text = "hog";
+    s.resume(letter -> new int[] {1, 2});
+    s.type("z", 1, 2);
+    p.answer(1, "hogy");
+    s.type(" ", 1, 2);
+    assertEquals("hogy ", e.text);
+  }
+
+  @Test
+  public void endOfAnAddressIsNotPickedUp() {
+    Editor e = new Editor();
+    var s = new CompositionSession(e, new Pending());
+    s.reset(true);
+    e.text = "www.example";
+    s.resume(letter -> new int[] {1, 2});
+    assertFalse(s.composing());
   }
 
   @Test

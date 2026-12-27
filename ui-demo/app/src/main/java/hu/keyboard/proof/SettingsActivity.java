@@ -324,8 +324,7 @@ public final class SettingsActivity extends Activity {
   }
 
   private String themeName(String id) {
-    return id.equals("light") ? getString(R.string.light)
-        : id.equals("dark") ? getString(R.string.dark) : "Fenrir Glass";
+    return id.equals("system") ? getString(R.string.follow_system) : "Fenrir";
   }
 
   private LinearLayout card(LinearLayout parent, int bottom) {
@@ -471,13 +470,10 @@ public final class SettingsActivity extends Activity {
   private void look() {
     heading(getString(R.string.look), "");
     themes(getString(R.string.theme), KeyboardSettings.THEMES);
+    note(getString(R.string.theme_sound_note));
     section(getString(R.string.keyboard));
     row(getString(R.string.appearance_feedback), "", getString(R.string.appearance_summary),
         () -> open("appearance"), false);
-    choice(getString(R.string.bottom_corners), "bottom_corners",
-        new String[] {getString(R.string.corners_fit), getString(R.string.corners_slight),
-            getString(R.string.corners_round)},
-        new String[] {"fit", "slight", "round"}, "fit", true);
     toggle(getString(R.string.key_shadows), "shadows", true);
     toggle(getString(R.string.animations), "animations", true);
     toggle(getString(R.string.key_hints), "key_hints", false);
@@ -677,16 +673,12 @@ public final class SettingsActivity extends Activity {
         new String[] {getString(R.string.off), getString(R.string.left), getString(R.string.right)},
         new String[] {"off", "left", "right"}, "off", false);
     section(getString(R.string.feedback));
-    timing(getString(R.string.sound_volume), "sound_volume", 30, 1, 100, "%", getString(R.string.key_sound));
+    timing(getString(R.string.sound_volume), "sound_volume", 30, 1, 100, "%", getString(R.string.theme_sound_note));
     toggle(getString(R.string.vibration), "haptic", true);
     choice(getString(R.string.haptic_strength), "haptic_strength",
         new String[] {getString(R.string.system_default), getString(R.string.strength_light),
             getString(R.string.strength_medium), getString(R.string.strength_strong)},
         new String[] {"system", "light", "medium", "strong"}, "system", false);
-    choice(getString(R.string.sound_profile), "sound_profile",
-        new String[] {"Fenrir", getString(R.string.system_default)},
-        new String[] {"fenrir", "system"}, "fenrir", false);
-    toggle(getString(R.string.key_sound), "sound", false);
     note(getString(R.string.feedback_note));
   }
 

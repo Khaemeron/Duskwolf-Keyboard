@@ -103,7 +103,7 @@
     <string name="feedback">"Feedback"</string>
     <string name="vibration">"Vibration"</string>
     <string name="key_sound">"Key sound"</string>
-    <string name="feedback_note">"Vibration and sound also follow the phone’s system settings"</string>
+    <string name="feedback_note">"Vibration has its own switch. Silent and vibrate modes mute key sounds"</string>
     <string name="emoji_intro">"Uses your phone’s emoji rendering"</string>
     <string name="emoji_return">"Return to letters after insertion"</string>
     <string name="skin_tone">"Skin tone"</string>
@@ -256,7 +256,6 @@
     <string name="pinned_hint">"Hold a pinned item to remove it"</string>
     <string name="clear_sensitive">"Clear sensitive copies after 1 minute"</string>
     <string name="haptic_strength">"Vibration strength"</string>
-    <string name="sound_profile">"Sound style"</string>
     <string name="strength_light">"Light"</string>
     <string name="strength_medium">"Medium"</string>
     <string name="strength_strong">"Strong"</string>
@@ -287,10 +286,6 @@
     <string name="look">"Look"</string>
     <string name="theme_duskwolfglass" translatable="false">Duskwolf Glass</string>
     <string name="app_theme">"App theme"</string>
-    <string name="bottom_corners">"Bottom corners"</string>
-    <string name="corners_fit">"Fit my phone"</string>
-    <string name="corners_slight">"Slightly rounded"</string>
-    <string name="corners_round">"Rounded"</string>
     <string name="learn_words">"Learn new words"</string>
     <string name="forget_learned">"Forget learned words"</string>
     <string name="learned_forgotten">"Learned words forgotten"</string>
@@ -303,4 +298,6 @@
     <string name="second_language_note">"Its common words are left uncorrected and offered as completions. Swipe and autocorrect still follow the active language."</string>
     <string name="offline_dictation">"On-device dictation only"</string>
     <string name="offline_dictation_note">"Audio stays on this phone. The language may need to be downloaded in Android settings."</string>
+    <string name="follow_system">"Follow system"</string>
+    <string name="theme_sound_note">"Sound comes with the theme: Fenrir plays the Fenrir click, Follow system plays your phone’s touch sound"</string>
 </resources>

@@ -38,7 +38,7 @@ public final class KeyboardSettings {
     return java.util.Arrays.asList(THEMES).contains(theme) ? theme : THEMES[0];
   }
 
-  static final String[] THEMES = {"fenrir", "dark", "light"};
+  static final String[] THEMES = {"fenrir", "system"};
 
   /** The illustrated theme in use, or null for the plain ones. */
   Skin skin() {
@@ -47,7 +47,10 @@ public final class KeyboardSettings {
 
   /** Whether the chosen theme draws light ink on a dark board. */
   boolean dark() {
-    return !text("theme", "fenrir").equals("light");
+    return skin() != null
+        || (context.getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+            == android.content.res.Configuration.UI_MODE_NIGHT_YES;
   }
 
   /** The board behind the keys. */

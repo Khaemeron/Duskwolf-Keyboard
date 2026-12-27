@@ -16,6 +16,8 @@ public final class EmbeddedEmojiView extends LinearLayout {
   private final Consumer<String> insert;
   private final Runnable erase, letters, search;
   private String query;
+  private boolean wide;
+  private int rows, columns;
   private TextView findView;
   private final FrameLayout grid;
   private final LinearLayout categories;
@@ -82,7 +84,13 @@ public final class EmbeddedEmojiView extends LinearLayout {
     findView.setOnClickListener(v -> search.run());
     searchBar.setOnClickListener(v -> search.run());
     searchBar.addView(findView, new LayoutParams(0, -1, 1));
-    addView(searchBar, new LayoutParams(-1, dp(38)));
+    wide = settings.landscape();
+    float across = getResources().getDisplayMetrics().widthPixels
+        / getResources().getDisplayMetrics().density;
+    rows = wide ? 3 : 4;
+    columns = wide ? Math.max(9, Math.min(14, (int) ((across - 80) / 56))) : 7;
+    if (wide) setPadding(dp(8), dp(4), dp(8), dp(2));
+    else addView(searchBar, new LayoutParams(-1, dp(38)));
     grid = new FrameLayout(context) {
       private float startX, startY;
       private boolean swiping;
@@ -139,7 +147,7 @@ public final class EmbeddedEmojiView extends LinearLayout {
       }
     };
     LayoutParams gl = new LayoutParams(-1, 0, 1);
-    gl.setMargins(0, dp(8), 0, 0);
+    gl.setMargins(0, wide ? 0 : dp(8), 0, 0);
     addView(grid, gl);
     categories = new LinearLayout(context);
     categories.setGravity(Gravity.CENTER_VERTICAL);
@@ -147,7 +155,7 @@ public final class EmbeddedEmojiView extends LinearLayout {
     LinearLayout bottom = new LinearLayout(context);
     bottom.setGravity(Gravity.CENTER_VERTICAL);
     bottom.setPadding(dp(12), 0, dp(12), 0);
-    addView(bottom, new LayoutParams(-1, dp(56)));
+    if (!wide) addView(bottom, new LayoutParams(-1, dp(56)));
     TextView abc = text("ABC", 17, ink);
     abc.setGravity(Gravity.CENTER_VERTICAL);
     abc.setMinWidth(dp(56));
@@ -208,7 +216,7 @@ public final class EmbeddedEmojiView extends LinearLayout {
   }
 
   private int pagesIn(int set) {
-    return Math.max(1, (items(set).size() + 27) / 28);
+    return Math.max(1, (items(set).size() + rows * columns - 1) / (rows * columns));
   }
 
   /** The {category, page} one step away, running on into the next set; null at either end. */
@@ -234,11 +242,11 @@ public final class EmbeddedEmojiView extends LinearLayout {
       empty.setGravity(Gravity.CENTER);
       sheet.addView(empty, new LayoutParams(-1, -1));
     } else
-      for (int r = 0; r < 4; r++) {
+      for (int r = 0; r < rows; r++) {
         LinearLayout row = new LinearLayout(getContext());
         sheet.addView(row, new LayoutParams(-1, 0, 1));
-        for (int col = 0; col < 7; col++) {
-          int index = number * 28 + r * 7 + col;
+        for (int col = 0; col < columns; col++) {
+          int index = (number * rows + r) * columns + col;
           TextView cell = text("", 29, Color.BLACK);
           cell.setTypeface(emojiFont);
           cell.setSingleLine();
@@ -356,6 +364,16 @@ public final class EmbeddedEmojiView extends LinearLayout {
 
   private void renderBar() {
     categories.removeAllViews();
+    if (wide) {
+      TextView back = text("ABC", 15, ink);
+      back.setGravity(Gravity.CENTER);
+      back.setOnClickListener(v -> letters.run());
+      categories.addView(back, new LayoutParams(dp(56), dp(44)));
+      EmojiPanel.CategoryIcon find = new EmojiPanel.CategoryIcon(getContext(), "search", ink);
+      find.setContentDescription(getContext().getString(R.string.search_emoji));
+      find.setOnClickListener(v -> search.run());
+      categories.addView(find, new LayoutParams(dp(44), dp(44)));
+    }
     for (int i = 0; i < names.length; i++) {
       final int selected = i;
       EmojiPanel.CategoryIcon icon = new EmojiPanel.CategoryIcon(getContext(), "category" + i, ink);
