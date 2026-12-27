@@ -2,7 +2,6 @@
 # Drives the keyboard on an emulator: prints any crash, and small screenshots as base64.
 P=hu.keyboard.proof.fenrir
 IME=$P/hu.keyboard.proof.KeyboardService
-command -v convert >/dev/null || sudo apt-get install -y -qq imagemagick >/dev/null
 shot() {
   sleep 3
   adb exec-out screencap -p > /tmp/s.png
