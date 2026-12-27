@@ -1662,8 +1662,11 @@ public final class KeyboardProofView extends View {
         volume);
   }
 
-  private final Runnable loadSwipe =
-      () -> SwipeDecoder.get(getContext(), this.settings.language());
+  private final Runnable loadSwipe = this::loadSwipeNow;
+
+  private void loadSwipeNow() {
+    SwipeDecoder.get(getContext(), settings.language());
+  }
 
   private Key accentKey, themeKey;
   private final Runnable accentHold = () -> {
@@ -1674,16 +1677,18 @@ public final class KeyboardProofView extends View {
     if (emojiDown) performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
   };
   private final Runnable symbolHoldOpen = this::openSymbolSlide;
-  private final Runnable themeHold = () -> {
+  private final Runnable themeHold = this::cycleTheme;
+
+  private void cycleTheme() {
     if (pressed == themeKey && !longPressed) {
       longPressed = true;
       performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
       String name = getContext().getString(R.string.theme);
-      String next = this.settings.nextTheme().equals("system")
+      String next = settings.nextTheme().equals("system")
           ? getContext().getString(R.string.follow_system) : "Fenrir";
       Toast.makeText(getContext(), name + ": " + next, Toast.LENGTH_SHORT).show();
     }
-  };
+  }
 
   /** Held space bar: the whole keyboard becomes a trackpad until the finger lifts. */
   private static final int TRACKPAD_HOLD_MS = 350;
