@@ -14,6 +14,7 @@ final class Skin {
 
   private static final Skin FENRIR = new Skin();
   private Bitmap scenery;
+  private float sceneryWolf;
 
   static Skin of(String id) {
     return id.equals("fenrir") ? FENRIR : null;
@@ -24,20 +25,27 @@ final class Skin {
   }
 
   /** The background at the board's pixel size, painted once and then reused. */
-  Bitmap scenery(Context context, int width, int height) {
-    if (scenery == null || scenery.getWidth() != width || scenery.getHeight() != height)
-      scenery = render(context, width, height);
+  Bitmap scenery(Context context, int width, int height, float widestWolf) {
+    if (scenery == null || scenery.getWidth() != width || scenery.getHeight() != height
+        || sceneryWolf != widestWolf) {
+      scenery = render(context, width, height, widestWolf);
+      sceneryWolf = widestWolf;
+    }
     return scenery;
   }
 
   /** Paints a new background; previews use this so they do not disturb the keyboard's copy. */
   Bitmap render(Context context, int width, int height) {
+    return render(context, width, height, Float.MAX_VALUE);
+  }
+
+  private Bitmap render(Context context, int width, int height, float widestWolf) {
     Bitmap picture = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
     Canvas c = new Canvas(picture);
     Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     c.drawColor(board);
     gradient(c, p, 0, 0, width, height, 0x55ff3b4e, 0x0cff3b4e, 0x50a80f22);
-    wolf(c, p, width / 2f, height * .47f, Math.min(width * .2f, height * .34f));
+    wolf(c, p, width / 2f, height * .47f, Math.min(widestWolf, Math.min(width * .2f, height * .34f)));
     return picture;
   }
 

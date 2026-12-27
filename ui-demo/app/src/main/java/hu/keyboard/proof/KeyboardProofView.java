@@ -849,6 +849,17 @@ public final class KeyboardProofView extends View {
   private final Path sceneryClip = new Path();
   private Skin sceneryOwner;
 
+  /** Half the width of the emblem that fits between the split halves, clear of both. */
+  private float widestWolf() {
+    if (!split()) return Float.MAX_VALUE;
+    float left = 0, right = W;
+    for (Key k : visibleKeys()) {
+      if (k.rect.centerX() < W / 2) left = Math.max(left, k.rect.right);
+      else right = Math.min(right, k.rect.left);
+    }
+    return Math.max(1, Math.min(W / 2 - left, right - W / 2) * widthFactor * scale * .8f);
+  }
+
   private void drawScenery(Canvas c, float top) {
     Skin skin = settings.skin();
     if (skin == null) return;
@@ -862,7 +873,7 @@ public final class KeyboardProofView extends View {
         new float[] {upper, upper, upper, upper, lower, lower, lower, lower}, Path.Direction.CW);
     c.save();
     c.clipPath(sceneryClip);
-    c.drawBitmap(skin.scenery(getContext(), width, height), null, new RectF(0, top, W, bottom), null);
+    c.drawBitmap(skin.scenery(getContext(), width, height, widestWolf()), null, new RectF(0, top, W, bottom), null);
     c.restore();
   }
 

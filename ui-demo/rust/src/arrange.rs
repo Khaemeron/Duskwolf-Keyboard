@@ -80,7 +80,8 @@ pub fn split(
 ) -> Vec<Slot> {
     let mut a = Board::default();
     let margin = if landscape { 100.0f32 } else { 10.0 };
-    let pitch = if landscape { 72.0f32 } else { 100.0 };
+    // Upright keys are a little narrower, so the middle stays free for the emblem.
+    let pitch = if landscape { 72.0f32 } else { 90.0 };
     let gap = if landscape { 10.0f32 } else { 9.0 };
     let (key, wide) = (pitch - gap, 1.35 * pitch);
     for (r, labels) in rows.iter().enumerate().take(3) {

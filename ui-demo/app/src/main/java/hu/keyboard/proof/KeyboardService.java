@@ -860,9 +860,14 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     if (insets == null || root == null) return;
     android.graphics.Insets sides = insets.getInsets(
         WindowInsets.Type.navigationBars() | WindowInsets.Type.displayCutout());
-    int left = sides.left, right = sides.right;
-    int bottom = Math.max(sides.bottom,
-        insets.getInsets(WindowInsets.Type.mandatorySystemGestures()).bottom);
+    // The same padding on both sides keeps the keyboard centred when only one edge has a cutout.
+    int left = Math.max(sides.left, sides.right), right = left;
+    // Only navigation buttons are tappable along the bottom; the gesture handle is not. With
+    // gestures the upright board already has room for it under the emoji and microphone keys.
+    int buttons = insets.getInsets(WindowInsets.Type.tappableElement()).bottom;
+    int bottom = buttons > 0 ? Math.max(buttons, sides.bottom)
+        : settings.landscape()
+            ? insets.getInsets(WindowInsets.Type.mandatorySystemGestures()).bottom : 0;
     if (left == insetLeft && right == insetRight && bottom == insetBottom) return;
     insetLeft = left;
     insetRight = right;
