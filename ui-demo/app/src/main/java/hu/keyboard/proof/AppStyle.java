@@ -12,8 +12,10 @@ final class AppStyle {
 
   private AppStyle() {}
 
-  /** A little see-through, so the wallpaper still tints it. */
+  /** Plain graded dark red, no picture behind it. */
   static Drawable backdrop() {
-    return new android.graphics.drawable.ColorDrawable(GROUND & 0x00ffffff | 0xec000000);
+    return new android.graphics.drawable.GradientDrawable(
+        android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+        new int[] {0xff25090f, GROUND, 0xff1b070c});
   }
 }

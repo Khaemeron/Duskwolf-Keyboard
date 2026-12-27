@@ -145,9 +145,7 @@ public final class SettingsActivity extends Activity {
 
   private void build() {
     palette();
-    getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER);
-    getWindow().setFormat(PixelFormat.TRANSLUCENT);
-    getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+    getWindow().setBackgroundDrawable(AppStyle.backdrop());
     LinearLayout shell = column();
     shell.setBackground(AppStyle.backdrop());
     setContentView(shell);
@@ -427,11 +425,13 @@ public final class SettingsActivity extends Activity {
     });
     heightTile.addView(slider, new LinearLayout.LayoutParams(-1, dp(40)));
 
-    section(getString(R.string.usage));
-    row(getString(R.string.enable_keyboard),
-        selected() ? getString(R.string.active) : getString(R.string.setup), "",
-        () -> open("setup"), false);
-    note(selected() ? getString(R.string.keyboard_active) : getString(R.string.keyboard_activate));
+    // Setup help only while there is something left to set up.
+    if (!enabled() || !selected()) {
+      section(getString(R.string.usage));
+      row(getString(R.string.enable_keyboard), getString(R.string.setup), "",
+          () -> open("setup"), false);
+      note(getString(R.string.keyboard_activate));
+    }
   }
 
   private void themes(String title, String[] ids) {
@@ -470,14 +470,12 @@ public final class SettingsActivity extends Activity {
   private void look() {
     heading(getString(R.string.look), "");
     themes(getString(R.string.theme), KeyboardSettings.THEMES);
-    note(getString(R.string.theme_sound_note));
     section(getString(R.string.keyboard));
     row(getString(R.string.appearance_feedback), "", getString(R.string.appearance_summary),
         () -> open("appearance"), false);
     toggle(getString(R.string.key_shadows), "shadows", true);
     toggle(getString(R.string.animations), "animations", true);
     toggle(getString(R.string.key_hints), "key_hints", false);
-    toggle(getString(R.string.high_refresh), "high_refresh", true);
     row("Emoji", "", getString(R.string.emoji_summary), () -> open("emoji"), false);
   }
 
@@ -536,7 +534,6 @@ public final class SettingsActivity extends Activity {
     toggle(getString(R.string.strong_correct), "strong_correct", true);
     toggle(getString(R.string.symbol_hold), "symbol_hold", true);
     toggle(getString(R.string.key_hints), "key_hints", false);
-    toggle(getString(R.string.high_refresh), "high_refresh", true);
     row(getString(R.string.my_words), "", getString(R.string.my_words_hint), this::editWords, false);
     toggle(getString(R.string.learn_words), "learn_words", true);
     row(getString(R.string.forget_learned), "", "", this::forgetLearned, false);
@@ -673,7 +670,7 @@ public final class SettingsActivity extends Activity {
         new String[] {getString(R.string.off), getString(R.string.left), getString(R.string.right)},
         new String[] {"off", "left", "right"}, "off", false);
     section(getString(R.string.feedback));
-    timing(getString(R.string.sound_volume), "sound_volume", 30, 1, 100, "%", getString(R.string.theme_sound_note));
+    timing(getString(R.string.sound_volume), "sound_volume", 30, 1, 100, "%", "");
     toggle(getString(R.string.vibration), "haptic", true);
     choice(getString(R.string.haptic_strength), "haptic_strength",
         new String[] {getString(R.string.system_default), getString(R.string.strength_light),
@@ -751,6 +748,14 @@ public final class SettingsActivity extends Activity {
         true);
     note(
         getString(R.string.version_privacy, versionName()));
+  }
+
+  private boolean enabled() {
+    android.view.inputmethod.InputMethodManager manager =
+        getSystemService(android.view.inputmethod.InputMethodManager.class);
+    for (android.view.inputmethod.InputMethodInfo info : manager.getEnabledInputMethodList())
+      if (info.getPackageName().equals(getPackageName())) return true;
+    return false;
   }
 
   private boolean selected() {
@@ -943,7 +948,7 @@ public final class SettingsActivity extends Activity {
     TextView suffix = text(unit, 13, SECONDARY, false);
     suffix.setPadding(dp(8), 0, 0, 0);
     header.addView(suffix, new LinearLayout.LayoutParams(dp(32), -2));
-    addText(block, description, 13, SECONDARY, false, 8, 12);
+    if (!description.isEmpty()) addText(block, description, 13, SECONDARY, false, 8, 12);
     SeekBar slider = new SeekBar(this);
     slider.setMin(min);
     slider.setMax(max);

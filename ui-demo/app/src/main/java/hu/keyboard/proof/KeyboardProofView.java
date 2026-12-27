@@ -144,6 +144,7 @@ public final class KeyboardProofView extends View {
   private String arrangedFor = "";
   private final List<Key> arrangedKeys = new ArrayList<>();
   private RectF emojiSlot = new RectF(), micSlot = new RectF();
+  private final RectF utilityDown = new RectF();
 
   private List<Key> pageKeys(String name) {
     if (!arranged()) return keys(name);
@@ -320,6 +321,7 @@ public final class KeyboardProofView extends View {
       boolean capitals, boolean numbers, boolean sensitive, String action, boolean primary) {
     primaryEnter = primary;
     emojiDown = false;
+    utilityDown.setEmpty();
     handler.removeCallbacksAndMessages(null);
     endSwipe();
     pressed = null;
@@ -574,6 +576,7 @@ public final class KeyboardProofView extends View {
   public void refreshSettings() {
     handler.removeCallbacksAndMessages(null);
     emojiDown = false;
+    utilityDown.setEmpty();
     pressed = null;
     popupKey = null;
     invalidate();
@@ -848,17 +851,7 @@ public final class KeyboardProofView extends View {
 
   private final Path sceneryClip = new Path();
   private Skin sceneryOwner;
-
-  /** Half the width of the emblem that fits between the split halves, clear of both. */
-  private float widestWolf() {
-    if (!split()) return Float.MAX_VALUE;
-    float left = 0, right = W;
-    for (Key k : visibleKeys()) {
-      if (k.rect.centerX() < W / 2) left = Math.max(left, k.rect.right);
-      else right = Math.min(right, k.rect.left);
-    }
-    return Math.max(1, Math.min(W / 2 - left, right - W / 2) * widthFactor * scale * .8f);
-  }
+  private final RectF sceneryBounds = new RectF();
 
   private void drawScenery(Canvas c, float top) {
     Skin skin = settings.skin();
@@ -871,9 +864,10 @@ public final class KeyboardProofView extends View {
     sceneryClip.rewind();
     sceneryClip.addRoundRect(new RectF(0, top, W, bottom),
         new float[] {upper, upper, upper, upper, lower, lower, lower, lower}, Path.Direction.CW);
+    sceneryBounds.set(0, top, W, bottom);
     c.save();
     c.clipPath(sceneryClip);
-    c.drawBitmap(skin.scenery(getContext(), width, height, widestWolf()), null, new RectF(0, top, W, bottom), null);
+    c.drawBitmap(skin.scenery(getContext(), width, height), null, sceneryBounds, null);
     c.restore();
   }
 
@@ -1049,6 +1043,12 @@ public final class KeyboardProofView extends View {
   private void drawLive(Canvas c) {
     boolean dark = isDark();
     if (stripVisible()) drawStrip(c, dark);
+    if (!utilityDown.isEmpty()) {
+      paint.reset();
+      paint.setAntiAlias(true);
+      paint.setColor(settings.skin() != null ? 0x66ff5566 : dark ? 0x40ffffff : 0x26000000);
+      c.drawRoundRect(utilityDown, 60, 60, paint);
+    }
     if (pressed != null || popupKey != null || pairing) {
       float slide = slide();
       for (Key k : visibleKeys()) {
@@ -1184,10 +1184,9 @@ public final class KeyboardProofView extends View {
     boolean idleClip = (dictation != null || suggestions.typed().isEmpty()) && slots[1] != null && slots[0] == null;
     for (int i = 0; i < 3; i++) {
       if (slots[i] == null) continue;
-      RectF cell =
-          idleClip
-              ? new RectF(150, top + 8, W - 150, bottom - 8)
-              : new RectF(i * slot + 12, top + 8, (i + 1) * slot - 12, bottom - 8);
+      RectF cell = scratch;
+      if (idleClip) cell.set(150, top + 8, W - 150, bottom - 8);
+      else cell.set(i * slot + 12, top + 8, (i + 1) * slot - 12, bottom - 8);
       boolean highlight =
           i == stripSlot || (i == 1 && (dictation != null || suggestions.correction() != null));
       if (highlight) {
@@ -1256,6 +1255,9 @@ public final class KeyboardProofView extends View {
     }
   }
 
+  private final Path previewHead = new Path(), previewNeck = new Path();
+  private final RectF scratch = new RectF();
+
   /** iPhone-style callout above a pressed character key. */
   private void drawKeyPreview(Canvas c, Key k, boolean dark) {
     if (privateEditor || !settings.enabled("key_preview", true)) return;
@@ -1271,9 +1273,11 @@ public final class KeyboardProofView extends View {
     float left = Math.max(4, k.rect.centerX() - half), right = Math.min(W - 4, left + 2 * half);
     left = right - 2 * half;
     float headBottom = k.rect.top + keyHeight * 0.06f;
-    Path p = new Path();
-    p.addRoundRect(new RectF(left, headTop, right, headBottom), 34, 34, Path.Direction.CW);
-    Path neck = new Path();
+    Path p = previewHead, neck = previewNeck;
+    p.rewind();
+    neck.rewind();
+    scratch.set(left, headTop, right, headBottom);
+    p.addRoundRect(scratch, 34, 34, Path.Direction.CW);
     neck.moveTo(left + 6, headBottom - 30);
     neck.lineTo(right - 6, headBottom - 30);
     neck.cubicTo(
@@ -1412,39 +1416,13 @@ public final class KeyboardProofView extends View {
     c.restore();
   }
 
-  /**
-   * A grinning face drawn in code with iOS-like proportions: a firm outline, small round eyes and
-   * a wide half-moon mouth whose lower part is filled, without a separate teeth arc.
-   */
+  /** The emoji key carries the wolf mark, red in Fenrir and ink-coloured when following the system. */
   private void drawEmoji(Canvas c, float x, float y) {
     c.save();
     c.translate(x, y);
     c.scale(glyphX, glyphY);
     fill(Color.BLACK);
-    c.drawCircle(0, 0, 39, paint);
-    fill(Color.TRANSPARENT);
-    paint.setColor(settings.boardColor(false) | 0xff000000);
-    c.drawOval(new RectF(-15, -15.5f, -6, -4.5f), paint);
-    c.drawOval(new RectF(6, -15.5f, 15, -4.5f), paint);
-    Path mouth = new Path();
-    mouth.moveTo(-24, 4);
-    mouth.quadTo(0, 10, 24, 4);
-    mouth.cubicTo(23.5f, 19, 13, 24.5f, 0, 24.5f);
-    mouth.cubicTo(-13, 24.5f, -23.5f, 19, -24, 4);
-    mouth.close();
-    c.save();
-    c.clipPath(mouth);
-    Path lower = new Path();
-    lower.moveTo(-30, 10.5f);
-    lower.quadTo(0, 15.5f, 30, 10.5f);
-    lower.lineTo(30, 30);
-    lower.lineTo(-30, 30);
-    lower.close();
-    c.drawPath(lower, paint);
-    c.restore();
-    paint.setStyle(Paint.Style.STROKE);
-    paint.setStrokeWidth(4.2f);
-    c.drawPath(mouth, paint);
+    Skin.keyMark(c, paint, 40, settings.skin() != null ? 0 : paint.getColor());
     c.restore();
   }
 
@@ -1606,10 +1584,11 @@ public final class KeyboardProofView extends View {
     // Follow system: the phone's own sound, only if its touch sounds are on.
     if (android.provider.Settings.System.getInt(getContext().getContentResolver(),
         android.provider.Settings.System.SOUND_EFFECTS_ENABLED, 1) == 0) return;
+    String label = pressed == null ? "" : pressed.label;
     audio().playSoundEffect(
-        pressed.label.equals("delete") ? android.media.AudioManager.FX_KEYPRESS_DELETE
-            : pressed.label.equals("space") ? android.media.AudioManager.FX_KEYPRESS_SPACEBAR
-            : pressed.label.equals("return") ? android.media.AudioManager.FX_KEYPRESS_RETURN
+        label.equals("delete") ? android.media.AudioManager.FX_KEYPRESS_DELETE
+            : label.equals("space") ? android.media.AudioManager.FX_KEYPRESS_SPACEBAR
+            : label.equals("return") ? android.media.AudioManager.FX_KEYPRESS_RETURN
             : android.media.AudioManager.FX_KEYPRESS_STANDARD,
         volume);
   }
@@ -2001,6 +1980,7 @@ public final class KeyboardProofView extends View {
     }
     if (action == MotionEvent.ACTION_POINTER_DOWN) {
       if (popupKey != null) return true;
+      clearUtility();
       handler.removeCallbacksAndMessages(null);
       symbolArmed = false;
       if (symbolSliding) finishSymbolSlide();
@@ -2068,6 +2048,20 @@ public final class KeyboardProofView extends View {
       boolean micKey = arranged ? micSlot.contains(x, y) : y >= 2370 && x > 970;
       boolean emojiKey = arranged ? emojiSlot.contains(x, y) : y >= 2370 && x < 220;
       if (arranged ? micKey || emojiKey : y >= 2370) {
+        boolean micShown = micKey && !privateEditor && !emojiSearch;
+        boolean emojiShown = emojiKey && (privateEditor ? imeMode : settings.enabled("emoji", true));
+        if (micShown || emojiShown) {
+          pressed = null;
+          tap();
+          playKeySound();
+          if (micShown) utilityDown.set(micSlot);
+          else utilityDown.set(emojiSlot);
+          if (!arranged) {
+            float cx = micShown ? 1051 : 127.5f;
+            utilityDown.set(cx - 70, 2365, cx + 70, 2505);
+          }
+          redraw();
+        }
         if (micKey && imeMode) {
           if (!privateEditor && !emojiSearch) output.dictate();
         }
@@ -2247,6 +2241,7 @@ public final class KeyboardProofView extends View {
     }
     if (action == MotionEvent.ACTION_UP) {
       handler.removeCallbacksAndMessages(null);
+      clearUtility();
       if (emojiDown) {
         emojiDown = false;
         activePointer = -1;
@@ -2297,6 +2292,7 @@ public final class KeyboardProofView extends View {
     }
     if (action == MotionEvent.ACTION_CANCEL) {
       handler.removeCallbacksAndMessages(null);
+      clearUtility();
       resetSymbolSlide();
       endSwipe();
       emojiDown = false;
@@ -2309,6 +2305,12 @@ public final class KeyboardProofView extends View {
       return true;
     }
     return true;
+  }
+
+  private void clearUtility() {
+    if (utilityDown.isEmpty()) return;
+    utilityDown.setEmpty();
+    redraw();
   }
 
   private void updatePopupSelection(float x, float y) {

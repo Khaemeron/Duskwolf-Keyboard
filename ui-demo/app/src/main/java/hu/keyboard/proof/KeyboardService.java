@@ -349,8 +349,11 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     clipChanged();
   }
 
-  /** Asks for the panel's fastest refresh rate while the keyboard is up; the system may refuse. */
-  private void requestHighRefresh() {
+  /**
+   * Asks for the panel's fastest refresh rate while the keyboard is up, except under Battery Saver,
+   * and gives the request back when it closes. The system may refuse.
+   */
+  private void requestHighRefresh(boolean shown) {
     if (getWindow() == null || getWindow().getWindow() == null) return;
     Window window = getWindow().getWindow();
     android.hardware.display.DisplayManager displays =
@@ -363,7 +366,8 @@ public final class KeyboardService extends InputMethodService implements Keyboar
       if (mode.getPhysicalWidth() == now.getPhysicalWidth()
           && mode.getPhysicalHeight() == now.getPhysicalHeight()
           && mode.getRefreshRate() > best.getRefreshRate()) best = mode;
-    boolean wanted = settings.enabled("high_refresh", true);
+    android.os.PowerManager power = getSystemService(android.os.PowerManager.class);
+    boolean wanted = shown && (power == null || !power.isPowerSaveMode());
     WindowManager.LayoutParams attrs = window.getAttributes();
     attrs.preferredDisplayModeId = wanted ? best.getModeId() : 0;
     attrs.preferredRefreshRate = wanted ? best.getRefreshRate() : 0;
@@ -380,7 +384,13 @@ public final class KeyboardService extends InputMethodService implements Keyboar
   public void onWindowShown() {
     super.onWindowShown();
     hideSystemImeBar();
-    requestHighRefresh();
+    requestHighRefresh(true);
+  }
+
+  @Override
+  public void onWindowHidden() {
+    requestHighRefresh(false);
+    super.onWindowHidden();
   }
 
   /**

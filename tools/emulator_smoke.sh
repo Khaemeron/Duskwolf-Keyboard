@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Drives the keyboard on an emulator: prints any crash, and small screenshots as base64.
-# Run after layout or panel changes; check the screenshots and crash sections.
+# Run after layout, key or panel changes; check the screenshots and crash sections.
 P=hu.keyboard.proof.fenrir
 IME=$P/hu.keyboard.proof.KeyboardService
 shot() {
@@ -28,6 +28,8 @@ open_pad; shot portrait; crashes start
 # Emoji key, bottom left of the board.
 adb shell input tap ${EMOJI_X:-117} ${EMOJI_Y:-1748}; shot emoji-tap; crashes emoji-tap
 open_pad; adb shell input swipe ${EMOJI_X:-117} ${EMOJI_Y:-1748} ${EMOJI_X:-117} ${EMOJI_Y:-1748} 1000; shot emoji-hold; crashes emoji-hold
+# The settings Test screen with the keyboard switched on and selected.
+open_pad; adb shell input keyevent 4; adb shell am start -W -n $P/hu.keyboard.proof.SettingsActivity; shot settings-test; crashes settings-test
 # Split keyboard in landscape.
 adb shell am force-stop $P
 uid=$(adb shell stat -c %u /data/data/$P | tr -d '\r')

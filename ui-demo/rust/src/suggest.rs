@@ -78,8 +78,14 @@ fn near<B: Deref<Target = [u8]>>(
         3 | 4 => 1.7,
         _ => 2.2,
     };
-    // rows[d] holds the cost of matching the first d letters of a word with each typed prefix.
-    let mut rows: Vec<Vec<f32>> = vec![(0..=n).map(|i| i as f32 * 1.3).collect()];
+    // Row d holds the cost of matching the first d letters of a word with each typed prefix.
+    // All rows share one buffer, sized for the deepest branch, so the walk never allocates.
+    let w = n + 1;
+    let mut rows = vec![0.0f32; w * (n + 4)];
+    for (i, cell) in rows[..w].iter_mut().enumerate() {
+        *cell = i as f32 * 1.3;
+    }
+    let mut used = 1;
     let mut letters: Vec<char> = Vec::new();
     // The depth at which the current branch became hopeless.
     let mut dead = usize::MAX;
@@ -90,32 +96,34 @@ fn near<B: Deref<Target = [u8]>>(
         }
         let entry = dictionary.entry(i);
         dead = usize::MAX;
-        let keep = shared.min(rows.len() - 1);
-        rows.truncate(keep + 1);
+        let keep = shared.min(used - 1);
+        used = keep + 1;
         letters.truncate(keep);
         for c in entry.key.chars().skip(keep) {
-            let depth = rows.len();
+            let depth = used;
             if depth > n + 3 {
                 dead = depth - 1;
                 break;
             }
-            let above = &rows[depth - 1];
+            let (filled, rest) = rows.split_at_mut(depth * w);
+            let above = &filled[(depth - 1) * w..];
             let repeated = letters.last() == Some(&c);
             // A letter the typist left out; a missed double letter is the likeliest.
             let skipped = if repeated { 0.7 } else { 1.0 };
-            let mut row = vec![above[0] + skipped; n + 1];
+            let row = &mut rest[..w];
+            row[0] = above[0] + skipped;
             for k in 1..=n {
                 let substitute = above[k - 1] + keys.miss(typed[k - 1], c, touches[k - 1]);
                 let doubled = k > 1 && typed[k - 2] == typed[k - 1];
                 let extra = row[k - 1] + if doubled { 0.7 } else { 1.1 };
                 let mut best = substitute.min(extra).min(above[k] + skipped);
                 if k > 1 && depth > 1 && c == typed[k - 2] && letters[depth - 2] == typed[k - 1] {
-                    best = best.min(rows[depth - 2][k - 2] + 0.7);
+                    best = best.min(filled[(depth - 2) * w + k - 2] + 0.7);
                 }
                 row[k] = best;
             }
             let hopeless = row.iter().all(|&v| v > budget);
-            rows.push(row);
+            used += 1;
             letters.push(c);
             if hopeless {
                 dead = depth;
@@ -125,7 +133,7 @@ fn near<B: Deref<Target = [u8]>>(
         if dead != usize::MAX {
             continue;
         }
-        let cost = rows[rows.len() - 1][n];
+        let cost = rows[(used - 1) * w + n];
         if cost <= budget {
             found(i, cost);
         }

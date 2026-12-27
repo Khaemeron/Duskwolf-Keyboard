@@ -14,7 +14,6 @@ final class Skin {
 
   private static final Skin FENRIR = new Skin();
   private Bitmap scenery;
-  private float sceneryWolf;
 
   static Skin of(String id) {
     return id.equals("fenrir") ? FENRIR : null;
@@ -25,27 +24,19 @@ final class Skin {
   }
 
   /** The background at the board's pixel size, painted once and then reused. */
-  Bitmap scenery(Context context, int width, int height, float widestWolf) {
-    if (scenery == null || scenery.getWidth() != width || scenery.getHeight() != height
-        || sceneryWolf != widestWolf) {
-      scenery = render(context, width, height, widestWolf);
-      sceneryWolf = widestWolf;
-    }
+  Bitmap scenery(Context context, int width, int height) {
+    if (scenery == null || scenery.getWidth() != width || scenery.getHeight() != height)
+      scenery = render(context, width, height);
     return scenery;
   }
 
   /** Paints a new background; previews use this so they do not disturb the keyboard's copy. */
   Bitmap render(Context context, int width, int height) {
-    return render(context, width, height, Float.MAX_VALUE);
-  }
-
-  private Bitmap render(Context context, int width, int height, float widestWolf) {
     Bitmap picture = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
     Canvas c = new Canvas(picture);
     Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     c.drawColor(board);
     gradient(c, p, 0, 0, width, height, 0x55ff3b4e, 0x0cff3b4e, 0x50a80f22);
-    wolf(c, p, width / 2f, height * .47f, Math.min(widestWolf, Math.min(width * .2f, height * .34f)));
     return picture;
   }
 
@@ -79,34 +70,60 @@ final class Skin {
     c.drawPath(wave, p);
   }
 
-  static void wolf(Canvas c, Paint p, float x, float y, float s) {
+  // The wolf mark at size 1, built once: head outline, ears, brow and muzzle, mirrored.
+  private static final Path MARK = mark();
+  private static final Shader MARK_RED =
+      new LinearGradient(0, -1, 0, 1, 0xffffd0d4, 0xffff2e45, Shader.TileMode.CLAMP);
+
+  private static Path mark() {
     float[][] lines = {
-      // head outline, ears, brow and muzzle of one side, mirrored below
       {0, -.45f, -.35f, -.5f, -.8f, -1, -.72f, -.3f, -1, .15f, -.55f, .35f, 0, 1},
       {-.72f, -.3f, -.35f, -.5f},
       {-.72f, -.3f, -.3f, .05f, 0, -.45f},
       {-.55f, .35f, -.3f, .05f, -.14f, .62f, 0, 1},
       {-1, .15f, -.55f, .1f, -.3f, .05f},
     };
+    Path path = new Path();
+    for (float[] line : lines)
+      for (int side = -1; side <= 1; side += 2) {
+        path.moveTo(side * line[0], line[1]);
+        for (int i = 2; i < line.length; i += 2) path.lineTo(side * line[i], line[i + 1]);
+      }
+    return path;
+  }
+
+  static void wolf(Canvas c, Paint p, float x, float y, float s) {
     p.setStyle(Paint.Style.STROKE);
     p.setStrokeJoin(Paint.Join.ROUND);
-    p.setShader(new LinearGradient(x, y - s, x, y + s, 0xffffd0d4, 0xffff2e45,
-        Shader.TileMode.CLAMP));
-    for (int pass = 0; pass < 2; pass++) {
-      p.setStrokeWidth(pass == 0 ? s * .11f : s * .032f);
-      p.setAlpha(pass == 0 ? 55 : 230);
-      for (float[] line : lines)
-        for (int side = -1; side <= 1; side += 2) {
-          Path path = new Path();
-          path.moveTo(x + side * line[0] * s, y + line[1] * s);
-          for (int i = 2; i < line.length; i += 2)
-            path.lineTo(x + side * line[i] * s, y + line[i + 1] * s);
-          c.drawPath(path, p);
-        }
-    }
+    p.setShader(MARK_RED);
+    c.save();
+    c.translate(x, y);
+    c.scale(s, s);
+    p.setStrokeWidth(.11f);
+    p.setAlpha(55);
+    c.drawPath(MARK, p);
+    p.setStrokeWidth(.032f);
+    p.setAlpha(230);
+    c.drawPath(MARK, p);
+    c.restore();
     p.setShader(null);
     p.setAlpha(255);
     p.setStyle(Paint.Style.FILL);
   }
 
+  /** The mark as a key icon: heavier lines; with no colour given it takes the Fenrir red. */
+  static void keyMark(Canvas c, Paint p, float s, int color) {
+    p.setStyle(Paint.Style.STROKE);
+    p.setStrokeJoin(Paint.Join.ROUND);
+    p.setStrokeCap(Paint.Cap.ROUND);
+    p.setShader(color == 0 ? MARK_RED : null);
+    p.setColor(color == 0 ? 0xffffffff : color);
+    p.setStrokeWidth(.1f);
+    c.save();
+    c.scale(s, s);
+    c.drawPath(MARK, p);
+    c.restore();
+    p.setShader(null);
+    p.setStyle(Paint.Style.FILL);
+  }
 }
