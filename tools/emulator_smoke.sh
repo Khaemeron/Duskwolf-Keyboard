@@ -26,8 +26,8 @@ adb shell ime list -a -s; adb shell ime set $IME
 adb logcat -b all -c
 open_pad; shot portrait; crashes start
 # Emoji key, bottom left of the board.
-adb shell input tap ${EMOJI_X:-117} ${EMOJI_Y:-1748}; shot emoji-tap; crashes emoji-tap
-open_pad; adb shell input swipe ${EMOJI_X:-117} ${EMOJI_Y:-1748} ${EMOJI_X:-117} ${EMOJI_Y:-1748} 1000; shot emoji-hold; crashes emoji-hold
+adb shell input tap ${EMOJI_X:-124} ${EMOJI_Y:-1804}; shot emoji-tap; crashes emoji-tap
+open_pad; adb shell input swipe ${EMOJI_X:-124} ${EMOJI_Y:-1804} ${EMOJI_X:-124} ${EMOJI_Y:-1804} 1000; shot emoji-hold; crashes emoji-hold
 # The settings Test screen with the keyboard switched on and selected.
 open_pad; adb shell input keyevent 4; adb shell am start -W -n $P/hu.keyboard.proof.SettingsActivity; shot settings-test; crashes settings-test
 # Split keyboard in landscape.
