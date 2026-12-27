@@ -201,7 +201,6 @@
     <string name="granted">"Granted"</string>
     <string name="language">"Language"</string>
     <string name="interface_language">"Interface language"</string>
-    <string name="follow_system">"Follow system"</string>
     <string name="enabled_languages">"Languages for space bar switching"</string>
     <string name="language_cycle_note">"Hold the space bar to cycle through selected languages in this order. Keep at least one selected."</string>
     <string name="select_one_language">"Select at least one language"</string>
