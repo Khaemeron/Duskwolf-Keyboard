@@ -808,16 +808,33 @@ public final class KeyboardProofView extends View {
     return new String[] {"A", "E", "O", "U"}[i - 3];
   }
 
+  private static final float SHOULDER = 86;
+
+  /** The iOS-style card: soft continuous corners at the top, straight down the sides. */
+  private static void cardOutline(Path outline, float top, float bottom, float shoulder) {
+    outline.rewind();
+    outline.moveTo(shoulder, top);
+    outline.cubicTo(shoulder * .32f, top, 0, top + shoulder * .28f, 0, top + shoulder * 1.24f);
+    outline.lineTo(0, bottom);
+    outline.lineTo(W, bottom);
+    outline.lineTo(W, top + shoulder * 1.24f);
+    outline.cubicTo(W, top + shoulder * .28f, W - shoulder * .32f, top, W - shoulder, top);
+    outline.close();
+  }
+
   // Coordinates use the same 1179-unit width on both the keyboard and the emoji panel.
-  /** The keyboard's sheet, square at the top so nothing dark shows in its corners. */
   static void drawSurface(Canvas c, float top, float bottom, int tint, boolean dark, boolean joined) {
+    Path outline = new Path();
+    cardOutline(outline, top, bottom, joined ? 0 : SHOULDER);
     Paint surface = new Paint(Paint.ANTI_ALIAS_FLAG);
     surface.setColor(tint);
-    c.drawRect(0, top, W, bottom, surface);
+    c.drawPath(outline, surface);
     if (joined) return;
+    surface.setStyle(Paint.Style.STROKE);
+    surface.setStrokeWidth(2);
     surface.setShader(new LinearGradient(0, top, 0, top + 164,
         dark ? 0x21ffffff : 0x99ffffff, 0x00ffffff, Shader.TileMode.CLAMP));
-    c.drawRect(0, top, W, top + 2, surface);
+    c.drawPath(outline, surface);
   }
 
   /** Eases something from 80% to full size; costs nothing once finished. */
@@ -835,8 +852,11 @@ public final class KeyboardProofView extends View {
   }
 
   private final Path sceneryClip = new Path();
-  private Skin sceneryOwner;
-  private final RectF sceneryBounds = new RectF();
+  private final Paint sceneryPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+  private final android.graphics.Matrix sceneryMatrix = new android.graphics.Matrix();
+  private final RectF sheet = new RectF();
+  private Bitmap sceneryBitmap;
+  private BitmapShader sceneryShader;
 
   private void drawScenery(Canvas c, float top) {
     Skin skin = settings.skin();
@@ -844,16 +864,30 @@ public final class KeyboardProofView extends View {
     float bottom = H + underBoard();
     int width = Math.round(W * scale), height = Math.round((bottom - top) * boardHeight * scale);
     if (width <= 0 || height <= 0) return;
-    float upper = !settings.landscape() ? 0 : split() ? 64 : 10;
-    float lower = 0;
+    Bitmap picture = skin.scenery(getContext(), width, height);
+    if (picture != sceneryBitmap) {
+      sceneryBitmap = picture;
+      sceneryShader = new BitmapShader(picture, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+    }
+    sceneryMatrix.setScale(W / width, (bottom - top) / height);
+    sceneryMatrix.postTranslate(0, top);
+    sceneryShader.setLocalMatrix(sceneryMatrix);
+    // Filling the outline with the picture, rather than clipping to it, keeps the curve smooth.
+    sheetOutline(top);
+    sceneryPaint.setShader(sceneryShader);
+    c.drawPath(sceneryClip, sceneryPaint);
+  }
+
+  private void sheetOutline(float top) {
+    float bottom = H + underBoard();
+    if (!arranged()) {
+      cardOutline(sceneryClip, top, bottom, emojiSearch ? 0 : SHOULDER);
+      return;
+    }
+    float radius = split() ? 64 : 10;
     sceneryClip.rewind();
-    sceneryClip.addRoundRect(new RectF(0, top, W, bottom),
-        new float[] {upper, upper, upper, upper, lower, lower, lower, lower}, Path.Direction.CW);
-    sceneryBounds.set(0, top, W, bottom);
-    c.save();
-    c.clipPath(sceneryClip);
-    c.drawBitmap(skin.scenery(getContext(), width, height), null, sceneryBounds, null);
-    c.restore();
+    sheet.set(0, top, W, bottom + 120);
+    sceneryClip.addRoundRect(sheet, radius * glyphX, radius * glyphY, Path.Direction.CW);
   }
 
   // System bars, cutout and home gesture area: the backdrop fills them, the keys stay clear.
@@ -873,7 +907,8 @@ public final class KeyboardProofView extends View {
   }
 
   private void drawBackdrop(Canvas c) {
-    drawSheet(c);
+    // A theme's picture is opaque and is the whole sheet; painting under it would tint the edge.
+    if (settings.skin() == null) drawSheet(c);
     drawScenery(c, emojiSearch ? PANEL_TOP : 1652 - topRoom());
   }
 
@@ -883,7 +918,7 @@ public final class KeyboardProofView extends View {
     if (arranged()) {
       // A flat full-width sheet: the phone-shaped outline would stretch into a pill.
       paint.setStyle(Paint.Style.FILL);
-      float radius = !settings.landscape() ? 0 : split() ? 64 : 10;
+      float radius = split() ? 64 : 10;
       c.drawRoundRect(0, top, W, H + underBoard() + 120, radius * glyphX, radius * glyphY, paint);
     } else drawSurface(c, top, H + underBoard(), paint.getColor(), isDark(), emojiSearch);
   }

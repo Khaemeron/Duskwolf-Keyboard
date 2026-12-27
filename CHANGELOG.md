@@ -2,6 +2,7 @@
 
 ## Duskwolf Keyboard additions
 
+- Fenrir 14: rounded iOS-style card top restored; the dark sliver in its corners is fixed by drawing the card and theme picture with one outline.
 - Fenrir 13: square top corners in portrait; matching split space bars; new defaults (sound 3%, accent and Backspace delay 250 ms); vibration always uses the system effect; Key preview help text, Open emoji panel and custom emoji font removed.
 - Fenrir 12: External speech approval row removed from dictation settings (the microphone still asks before its first use).
 - Fenrir 11: Theme card removed from the Test screen (themes stay under Look).
