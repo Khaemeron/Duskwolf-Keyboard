@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Drives the keyboard on an emulator: prints any crash, and small screenshots as base64.
-# Run after layout, key or panel changes; check the screenshots and crash sections.
+# Run after layout, key, corner or panel changes; check the screenshots and crash sections.
 P=hu.keyboard.proof.fenrir
 IME=$P/hu.keyboard.proof.KeyboardService
 shot() {
