@@ -199,3 +199,9 @@ repository's Actions page for the current run.
 Release build run on a hosted 1080x1920 emulator: emoji tap, emoji hold menu, settings Test screen and
 split keyboard in both orientations showed no crash in the crash log. Touch feedback, refresh rate and
 Battery Saver behaviour are not verified on a physical device.
+
+## Fenrir 13 (emulator, API 35)
+
+Screenshots show square top corners in portrait, matching split space bars in both orientations and the
+emoji panel opening; the crash log was clear. Vibration, key sound level and hold delays are not verified
+on a physical device.
