@@ -385,9 +385,6 @@ public final class SettingsActivity extends Activity {
     addText(sandbox, (selected() ? "\u2713 " + getString(R.string.active) + " \u00b7 " : "")
         + settings.current().name() + " \u00b7 " + settings.layout(), 12, SECONDARY, false, 0, 0);
 
-    LinearLayout first = pair();
-    LinearLayout themeTile = tile(first, getString(R.string.theme), themeName(theme), () -> show("look"));
-    themeTile.addView(new ThemePreview(this, theme), new LinearLayout.LayoutParams(-1, dp(48)));
     LinearLayout second = pair();
     boolean haptic = settings.enabled("haptic", true);
     LinearLayout hapticTile = tile(second, getString(R.string.vibration),
