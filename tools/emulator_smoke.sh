@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Drives the keyboard on an emulator: prints any crash, and small screenshots as base64.
-# Run after layout, key, corner, card or panel changes; check the screenshots and crash sections.
+# Run after layout, key, corner, card or panel changes; check the screenshots and crash sections. Delta 1.
 P=hu.keyboard.proof.delta
 IME=$P/hu.keyboard.proof.KeyboardService
 shot() {
