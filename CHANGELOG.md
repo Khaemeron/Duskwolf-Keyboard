@@ -2,7 +2,7 @@
 
 ## Duskwolf Keyboard additions
 
-- Alpha 7: all "iDroid" naming replaced with Duskwolf Keyboard.
+- Alpha 7: project files renamed to Duskwolf Keyboard.
 
 - Alpha 6: autofill suggestions from password managers, a second typing language, optional on-device dictation, and no dictation in no-learning fields.
 - Alpha 5: hold or drag from 123 to pick a symbol in one slide. Holding 123 no longer changes the theme.
