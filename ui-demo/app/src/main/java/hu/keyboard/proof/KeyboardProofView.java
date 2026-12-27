@@ -1663,7 +1663,7 @@ public final class KeyboardProofView extends View {
   }
 
   private final Runnable loadSwipe =
-      () -> SwipeDecoder.get(getContext(), settings.language());
+      () -> SwipeDecoder.get(getContext(), this.settings.language());
 
   private Key accentKey, themeKey;
   private final Runnable accentHold = () -> {
@@ -1679,7 +1679,7 @@ public final class KeyboardProofView extends View {
       longPressed = true;
       performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
       String name = getContext().getString(R.string.theme);
-      String next = settings.nextTheme().equals("system")
+      String next = this.settings.nextTheme().equals("system")
           ? getContext().getString(R.string.follow_system) : "Fenrir";
       Toast.makeText(getContext(), name + ": " + next, Toast.LENGTH_SHORT).show();
     }
@@ -1898,7 +1898,7 @@ public final class KeyboardProofView extends View {
       if (k.label.length() == 1 && Character.isLetter(k.label.charAt(0)))
         centers.put((int) Character.toLowerCase(k.label.charAt(0)),
             new float[] {k.rect.centerX(), k.rect.centerY()});
-    SwipeDecoder decoder = SwipeDecoder.get(getContext(), settings.language());
+    SwipeDecoder decoder = SwipeDecoder.get(getContext(), this.settings.language());
     List<float[]> path = new ArrayList<>(traced);
     for (int i = 0; i < traced; i++) path.add(new float[] {traceX[i], traceY[i]});
     List<String> found = decoder == null ? List.of() : decoder.decode(path, centers, KEY_WIDTH, 4);

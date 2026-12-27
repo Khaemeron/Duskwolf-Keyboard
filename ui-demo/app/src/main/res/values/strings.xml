@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <resources>
-    <string name="ime_name" translatable="false">Duskwolf Fenrir</string>
+    <string name="ime_name" translatable="false">Duskwolf Delta</string>
+    <string name="trackpad_dim">Dim keys in trackpad mode</string>
     <string name="language_en" translatable="false">English</string>
     <string name="language_da" translatable="false">Dansk</string>
     <string name="language_sv" translatable="false">Svenska</string>
