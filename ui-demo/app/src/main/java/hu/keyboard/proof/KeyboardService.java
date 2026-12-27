@@ -575,7 +575,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     if (keyboard == null || keyboard.getParent() != root) return;
     int base = boardHeight();
     android.view.ViewGroup.LayoutParams lp = keyboard.getLayoutParams();
-    if (lp.height != base + extraHeight(base)) {
+    if (lp.height != base + extraHeight(base) + insetBottom) {
       lp.height = base + extraHeight(base) + insetBottom;
       keyboard.setLayoutParams(lp);
     }
