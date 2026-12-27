@@ -2,6 +2,7 @@
 
 ## Duskwolf Keyboard additions
 
+- Fenrir 12: External speech approval row removed from dictation settings (the microphone still asks before its first use).
 - Fenrir 11: Theme card removed from the Test screen (themes stay under Look).
 - Fenrir 10: emoji key shows the wolf mark; plain dark-red backdrop with no image; sound and vibration on touch-down for emoji and microphone keys; fastest refresh only while the keyboard is open and Battery Saver is off; finished setup help hidden; High refresh rate switch and theme sound note removed.
 - Fenrir 9: emoji and tools panels no longer crash; split keyboard centred with the emblem between the halves; no extra height with gesture navigation.

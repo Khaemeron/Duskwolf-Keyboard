@@ -72,10 +72,6 @@
     <string name="microphone_dictation">"Dictation with microphone button"</string>
     <string name="microphone_permission">"Microphone permission"</string>
     <string name="grant">"Grant"</string>
-    <string name="speech_approval">"External speech approval"</string>
-    <string name="approved">"Approved"</string>
-    <string name="unapproved">"Not approved"</string>
-    <string name="revoke_approval">"Tap to revoke approval; local typing keeps working"</string>
     <string name="recognizer">"Recognizer"</string>
     <string name="system_default">"System default"</string>
     <string name="not_installed">"Not installed"</string>

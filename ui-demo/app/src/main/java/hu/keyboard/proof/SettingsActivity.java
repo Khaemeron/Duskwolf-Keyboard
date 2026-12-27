@@ -567,13 +567,6 @@ public final class SettingsActivity extends Activity {
         microphone() ? null : () -> requestPermissions(
             new String[] {android.Manifest.permission.RECORD_AUDIO}, 31),
         false);
-    row(getString(R.string.speech_approval),
-        settings.enabled(MicPermissionActivity.CONSENT_KEY, false) ? getString(R.string.approved) : getString(R.string.unapproved),
-        getString(R.string.revoke_approval),
-        () -> {
-          settings.prefs.edit().remove(MicPermissionActivity.CONSENT_KEY).apply();
-          build();
-        }, false);
     row(
         getString(R.string.recognizer),
         Dictation.available(this)
