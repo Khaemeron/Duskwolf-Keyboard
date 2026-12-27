@@ -2,7 +2,7 @@
 
 ## Duskwolf Keyboard additions
 
-- Fenrir 7: all "iDroid" naming replaced with Duskwolf Keyboard.
+- Fenrir 7: project files renamed to Duskwolf Keyboard.
 
 - Fenrir 6: release build (unused code removed), 64-bit only.
 - Fenrir 5: QWERTY is the only keyboard layout.
