@@ -2,6 +2,7 @@
 # Drives the keyboard on an emulator: prints any crash, and small screenshots as base64.
 P=hu.keyboard.proof.fenrir
 IME=$P/hu.keyboard.proof.KeyboardService
+command -v convert >/dev/null || sudo apt-get install -y -qq imagemagick >/dev/null
 shot() {
   sleep 3
   adb exec-out screencap -p > /tmp/s.png
@@ -18,7 +19,9 @@ adb shell wm size 1080x2340; adb shell wm density 420
 adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural
 adb shell settings put system accelerometer_rotation 0
 adb install -r ui-demo/app/build/outputs/apk/release/app-release.apk
-adb shell ime enable $IME; adb shell ime set $IME
+# The system takes a moment to notice a newly installed keyboard.
+for i in $(seq 1 20); do sleep 3; adb shell ime enable $IME | grep -q "cannot" || break; done
+adb shell ime list -a -s; adb shell ime set $IME
 adb logcat -b all -c
 open_pad; shot portrait; crashes start
 # Emoji key, bottom left of the board.
