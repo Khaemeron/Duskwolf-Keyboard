@@ -867,7 +867,11 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     int buttons = insets.getInsets(WindowInsets.Type.tappableElement()).bottom;
     int bottom = buttons > 0 ? Math.max(buttons, sides.bottom)
         : settings.landscape()
-            ? insets.getInsets(WindowInsets.Type.mandatorySystemGestures()).bottom : 0;
+            ? Math.max(sides.bottom,
+                insets.getInsets(WindowInsets.Type.mandatorySystemGestures()).bottom)
+            : 0;
+    // The window may report nothing here; sideways, keep the bottom row off the gesture handle.
+    if (buttons == 0 && settings.landscape()) bottom = Math.max(bottom, dp(16));
     if (left == insetLeft && right == insetRight && bottom == insetBottom) return;
     insetLeft = left;
     insetRight = right;
