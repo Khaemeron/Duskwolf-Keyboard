@@ -1,6 +1,6 @@
 # Privacy and data handling
 
-**Typing is local. Optional dictation uses an external service.** This distinction
+**Typing and dictation are local.** This distinction
 applies to the reviewed source version; it is not a promise that every APK using
 the project name is trustworthy or that the software has no bugs.
 
@@ -9,7 +9,7 @@ the project name is trustworthy or that the software has no bugs.
 | Typing, accent choices, correction and emoji search | On the device; text is committed to the app in which you are typing |
 | Settings, recent emoji, copied dictionaries, optional imported font | Private application storage |
 | Optional clipboard suggestion | Reads the Android clipboard locally; off by default |
-| Optional dictation | Installed speech-recognition provider, usually Google; audio may be uploaded after separate approval |
+| Optional dictation | Android's on-device recognizer only; needs the microphone permission |
 | GitHub repository | Hosts source code and project documentation; it is not a keyboard backend |
 
 There is no developer-operated API, login, analytics service, advertising SDK,
@@ -48,7 +48,7 @@ Compatibility with every editor has not been established.
 
 Autofill suggestions (passwords, passkeys, codes) are drawn by the chosen autofill
 service; the keyboard cannot read them. Dictation is refused in password and
-no-learning fields, and can be limited to Android's on-device recognizer.
+no-learning fields, and uses only Android's on-device recognizer.
 
 ## Stored on the device
 
@@ -76,20 +76,10 @@ removes the application's private files and preferences.
 
 ## Optional speech recognition
 
-Tapping the microphone invokes an installed Android speech recognizer, preferring
-Google Speech Services or the Google application and otherwise using the system
-default. Microphone permission and a separate first-use approval are required.
-The first-use screen explains this before requesting microphone permission; accepting
-the screen does not start a recording automatically. Tap the microphone again to
-start. **The recognizer may record and upload
-audio for processing.** The absence of `INTERNET` on the keyboard does not prevent
-another application or service from sending audio. The recognizer provider's
-privacy policy applies. Disable dictation in settings to avoid invoking it.
-Approval can also be revoked in dictation settings, which stops an active
-recognition session. If approval is declined, ordinary typing continues locally.
-No offline speech recognition guarantee is made. See the Android
-[SpeechRecognizer documentation](https://developer.android.com/reference/android/speech/SpeechRecognizer),
-which explicitly describes remote audio processing as a possible implementation.
+Tapping the microphone uses only Android's on-device speech recognizer. There is no online
+fallback: if the phone has none, dictation does not start. The keyboard stores no recording.
+The recognizer is part of the phone's software, not of this project. See the Android
+[SpeechRecognizer documentation](https://developer.android.com/reference/android/speech/SpeechRecognizer).
 
 ## Development and reports
 

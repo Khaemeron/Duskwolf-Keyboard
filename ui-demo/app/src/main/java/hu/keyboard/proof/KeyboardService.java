@@ -49,9 +49,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
         if (!"emoji_recent".equals(k) && !"emoji_category".equals(k) && root != null)
           root.post(
               () -> {
-                if (!settings.enabled("dictation", true)
-                    || !settings.enabled(MicPermissionActivity.CONSENT_KEY, false))
-                  endDictation();
+                if (!settings.enabled("dictation", true)) endDictation();
                 if (k == null || "clipboard_suggest".equals(k)) clipChanged();
                 applyWindowTheme();
                 if (composition != null) {
@@ -396,7 +394,6 @@ public final class KeyboardService extends InputMethodService implements Keyboar
       panel.add(getString(R.string.switch_input), this::keyboardPicker);
       panel.add(getString(R.string.tools), () -> showPanel(true));
     } else {
-      panel.add(getString(R.string.translate), this::translate);
       panel.add(getString(R.string.clipboard), () -> showClipboard(pinned()));
       panel.add(mark(getString(R.string.number_row_app), appFlag("number_row", false)),
           () -> toggleForApp("number_row", false));
@@ -436,24 +433,6 @@ public final class KeyboardService extends InputMethodService implements Keyboar
   private void edit(int action) {
     InputConnection ic = getCurrentInputConnection();
     if (ic != null) ic.performContextMenuAction(action);
-  }
-
-  /** Hands the text to a translator app on request; the keyboard itself stays offline. */
-  private void translate() {
-    InputConnection ic = getCurrentInputConnection();
-    if (ic == null || privateEditor(getCurrentInputEditorInfo())) return;
-    CharSequence text = ic.getSelectedText(0);
-    if (text == null || text.length() == 0) text = ic.getTextBeforeCursor(2000, 0);
-    if (text == null || text.length() == 0) {
-      Toast.makeText(this, R.string.type_here, Toast.LENGTH_SHORT).show();
-      return;
-    }
-    Intent send = new Intent(Intent.ACTION_PROCESS_TEXT)
-        .setType("text/plain")
-        .putExtra(Intent.EXTRA_PROCESS_TEXT, text)
-        .putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true);
-    startActivity(Intent.createChooser(send, getString(R.string.translate))
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
   }
 
   private boolean stripEnabled() {
@@ -1483,15 +1462,9 @@ public final class KeyboardService extends InputMethodService implements Keyboar
           .show();
       return;
     }
-    if (!settings.enabled(MicPermissionActivity.CONSENT_KEY, false)
-        || checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+    if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
         != PackageManager.PERMISSION_GRANTED) {
       askMicrophone();
-      return;
-    }
-    if (!settings.enabled("offline_dictation", false) && Dictation.needsSetup(this)) {
-      Toast.makeText(this, R.string.recognizer_setup, Toast.LENGTH_LONG).show();
-      Dictation.openSettings(this);
       return;
     }
     composition.finish();

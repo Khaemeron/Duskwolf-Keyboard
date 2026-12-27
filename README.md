@@ -1,10 +1,15 @@
 # iOS Keyboard for Android
 
+**Downloads:** each version is on the [Releases](../../releases) page. Uninstall the old version before installing a new one.
+
+> Release builds use on-device dictation only and have no Translate tool. Older notes below about an external recognizer no longer apply.
+
+
 <img src="docs/images/app-icon.svg" width="88" height="88" alt="iOS Keyboard for Android app icon" />
 
 An open-source, iPhone-style keyboard for Android 13+, with an iOS-inspired layout,
 offline autocorrection, nine typing languages, long-press accents and emoji search.
-Optional dictation uses an external Android speech recognizer.
+Optional dictation uses only Android's on-device speech recognizer.
 
 Many of us find Android keyboards hard to get used to after using an iPhone. I started
 this project to make that transition easier, with a familiar layout and typing experience

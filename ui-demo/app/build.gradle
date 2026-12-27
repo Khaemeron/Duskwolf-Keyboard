@@ -21,8 +21,8 @@ android {
         minSdk 33
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         targetSdk 36
-        versionCode 32
-        versionName 'Alpha 7'
+        versionCode 33
+        versionName 'Alpha 8'
     }
     signingConfigs {
         if (signingPath != null) {
@@ -36,7 +36,8 @@ android {
     }
     buildTypes {
         release {
-            if (signingPath != null) signingConfig signingConfigs.publication
+            // No key is stored: without a publication key each build gets a throwaway one.
+            signingConfig signingPath != null ? signingConfigs.publication : signingConfigs.debug
         }
         debug {
             // Opt in only to update an existing installation signed with the same debug key.

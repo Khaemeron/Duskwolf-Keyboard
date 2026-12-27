@@ -27,7 +27,7 @@
     <string name="emoji_summary">"Recherche, récents et couleur de peau"</string>
     <string name="application">"Application"</string>
     <string name="privacy_title">"Confidentialité et avertissements Android"</string>
-    <string name="privacy_short">"Saisie locale, dictée externe et autorisations"</string>
+    <string name="privacy_short">"Saisie locale, dictée et autorisations"</string>
     <string name="development">"En développement"</string>
     <string name="development_summary">"Kanji et correction nordique"</string>
     <string name="maintenance">"Maintenance"</string>
@@ -57,15 +57,8 @@
     <string name="microphone_dictation">"Dictée avec le bouton micro"</string>
     <string name="microphone_permission">"Autorisation du micro"</string>
     <string name="grant">"Accorder"</string>
-    <string name="speech_approval">"Accord pour la reconnaissance externe"</string>
-    <string name="approved">"Autorisé"</string>
-    <string name="unapproved">"Non autorisé"</string>
-    <string name="revoke_approval">"Touchez pour retirer l’accord ; la saisie locale reste disponible"</string>
-    <string name="recognizer">"Service de reconnaissance"</string>
     <string name="system_default">"Valeur système"</string>
-    <string name="not_installed">"Non installé"</string>
-    <string name="external_service">"Service externe de reconnaissance vocale"</string>
-    <string name="dictation_note">"Touchez le micro pour dicter ; retouchez ou faites une pause pour arrêter. Le service, souvent Google, peut envoyer l’audio. Le clavier ne conserve ni audio ni texte reconnu. La dictée est bloquée dans les mots de passe."</string>
+    <string name="dictation_note">"Touchez le micro pour dicter ; retouchez ou faites une pause pour arrêter. L’audio reste sur ce téléphone. Le clavier ne conserve ni audio ni texte reconnu. La dictée est bloquée dans les mots de passe."</string>
     <string name="timing_intro">"Réglez la réaction aux appuis prolongés"</string>
     <string name="hold">"Appui long"</string>
     <string name="accent_picker">"Choix des accents"</string>
@@ -117,9 +110,9 @@
     <string name="reset_all_note">"Dispositions, délais et historique"</string>
     <string name="reset_all_title">"Réinitialiser tous les réglages ?"</string>
     <string name="reset_all_message">"Les réglages personnalisés et emojis récents seront supprimés. La langue de l’interface suivra à nouveau le système."</string>
-    <string name="version_privacy">"Duskwolf Keyboard · %1$s\nLa saisie est locale. La reconnaissance vocale externe facultative peut envoyer l’audio."</string>
+    <string name="version_privacy">"Duskwolf Keyboard · %1$s\nL’audio reste sur ce téléphone."</string>
     <string name="setup_intro">"Configuration initiale dans Android"</string>
-    <string name="setup_warning">"Android avertit qu’un clavier tiers peut recevoir le texte saisi. La saisie et la correction restent locales. La dictée facultative peut utiliser un service externe."</string>
+    <string name="setup_warning">"Android avertit qu’un clavier tiers peut recevoir le texte saisi. La saisie et la correction restent locales. L’audio reste sur ce téléphone."</string>
     <string name="privacy_link_note">"Traitement local, dictée et avertissements Android"</string>
     <string name="setup_step_enable">"1. Activer le clavier"</string>
     <string name="setup_step_note">"Dans les paramètres de saisie Android"</string>
@@ -153,7 +146,7 @@
     <string name="go">"Aller"</string>
     <string name="no_dictation_field">"La dictée est indisponible dans ce champ"</string>
     <string name="dictation_disabled">"La dictée est désactivée dans les réglages"</string>
-    <string name="recognizer_missing">"Aucun service de reconnaissance vocale installé"</string>
+    <string name="recognizer_missing">"Aucun service de reconnaissance vocale installé. Il faut parfois télécharger la langue dans les réglages Android."</string>
     <string name="recognizer_connection">"Connexion au service vocal impossible"</string>
     <string name="recognizer_busy">"Le service vocal est occupé ; réessayez"</string>
     <string name="speech_language_unavailable">"Cette langue est indisponible pour la dictée actuellement"</string>
@@ -204,18 +197,12 @@
     <string name="paste_preview">"Coller : %1$s"</string>
     <string name="preview_input_description">"Clavier. Texte saisi : %1$s"</string>
     <string name="settings_preview">"Réglages · appui long %1$s ms · micro : dictée · espace maintenu : changer de langue"</string>
-    <string name="speech_consent_title">"Autoriser la dictée ?"</string>
-    <string name="speech_consent_message">"La dictée utilise la reconnaissance vocale du téléphone, généralement Google, qui peut envoyer le son du micro. Le clavier n’a pas accès à Internet et la saisie reste sur ce téléphone. Vous pouvez la désactiver dans les réglages de dictée."</string>
-    <string name="speech_consent_allow">"Autoriser"</string>
-    <string name="speech_consent_decline">"Plus tard"</string>
     <string name="speech_ready">"Accord enregistré. Touchez à nouveau le micro pour dicter."</string>
-    <string name="privacy_summary">"Saisie locale\nLa saisie, la correction et la recherche emoji fonctionnent sur cet appareil. Aucun accès Internet, compte, analyse, serveur du développeur ou connexion GitHub en arrière-plan. GitHub héberge le code, pas un service de saisie.\n\nDictée facultative\nUn service externe, généralement Google, peut enregistrer et envoyer l’audio après accord distinct et autorisation du micro. L’accord peut être retiré dans les réglages de dictée.\n\nAvertissements Android\nUn clavier peut recevoir vos saisies. L’avertissement Android décrit cette capacité ; il ne prouve pas à lui seul un logiciel malveillant. L’open source ne garantit pas un APK sûr. Examinez séparément les alertes Play Protect, de signature ou de modification. Cet aperçu n’a ni signature de production de confiance ni garantie de sécurité indépendante.\n\nStockage local\nRéglages, emojis récents, dictionnaires et police facultative restent dans le stockage privé. Les propositions du presse-papiers sont désactivées par défaut. Aucun historique de saisie n’est conservé. L’application recevant le texte a sa propre politique de confidentialité. Les extraits épinglés et les choix de clavier par application y sont aussi stockés."</string>
+    <string name="privacy_summary">"Saisie locale\nLa saisie, la correction et la recherche emoji fonctionnent sur cet appareil. Aucun accès Internet, compte, analyse, serveur du développeur ou connexion GitHub en arrière-plan. GitHub héberge le code, pas un service de saisie.\n\nDictée facultative\nL’audio reste sur ce téléphone. Il faut parfois télécharger la langue dans les réglages Android.\n\nAvertissements Android\nUn clavier peut recevoir vos saisies. L’avertissement Android décrit cette capacité ; il ne prouve pas à lui seul un logiciel malveillant. L’open source ne garantit pas un APK sûr. Examinez séparément les alertes Play Protect, de signature ou de modification. Cet aperçu n’a ni signature de production de confiance ni garantie de sécurité indépendante.\n\nStockage local\nRéglages, emojis récents, dictionnaires et police facultative restent dans le stockage privé. Les propositions du presse-papiers sont désactivées par défaut. Aucun historique de saisie n’est conservé. L’application recevant le texte a sa propre politique de confidentialité. Les extraits épinglés et les choix de clavier par application y sont aussi stockés."</string>
     <string name="emoji_panel">Panneau</string>
-    <string name="recognizer_setup">"Choisissez un service de reconnaissance vocale par défaut dans les paramètres de saisie vocale Android, puis touchez à nouveau le micro."</string>
     <string name="swipe_typing">"Saisie par glissement"</string>
     <string name="switch_input">"Changer de clavier"</string>
     <string name="tools">"Outils"</string>
-    <string name="translate">"Traduire"</string>
     <string name="undo">"Annuler"</string>
     <string name="key_shadows">"Ombres des touches"</string>
     <string name="one_handed">"Mode une main"</string>
@@ -272,6 +259,4 @@
     <string name="nordic_note">"Correction automatique (les dispositions fonctionnent déjà)"</string>
     <string name="second_language">"Deuxième langue de saisie"</string>
     <string name="second_language_note">"Ses mots courants ne sont pas corrigés et sont proposés pour compléter. Le balayage et la correction suivent la langue active."</string>
-    <string name="offline_dictation">"Dictée sur l’appareil uniquement"</string>
-    <string name="offline_dictation_note">"L’audio reste sur ce téléphone. Il faut parfois télécharger la langue dans les réglages Android."</string>
 </resources>

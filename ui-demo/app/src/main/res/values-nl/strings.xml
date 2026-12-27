@@ -27,7 +27,7 @@
     <string name="emoji_summary">"Zoeken, recent en huidskleur"</string>
     <string name="application">"App"</string>
     <string name="privacy_title">"Privacy en Android-waarschuwingen"</string>
-    <string name="privacy_short">"Lokaal typen, extern dicteren en machtigingen"</string>
+    <string name="privacy_short">"Lokaal typen, dicteren en machtigingen"</string>
     <string name="development">"In ontwikkeling"</string>
     <string name="development_summary">"Kanji en meer Noordse autocorrectie"</string>
     <string name="maintenance">"Onderhoud"</string>
@@ -57,15 +57,8 @@
     <string name="microphone_dictation">"Dicteren met microfoonknop"</string>
     <string name="microphone_permission">"Microfoontoestemming"</string>
     <string name="grant">"Toestaan"</string>
-    <string name="speech_approval">"Toestemming voor externe spraak"</string>
-    <string name="approved">"Goedgekeurd"</string>
-    <string name="unapproved">"Niet goedgekeurd"</string>
-    <string name="revoke_approval">"Tik om toestemming in te trekken; lokaal typen blijft werken"</string>
-    <string name="recognizer">"Herkenner"</string>
     <string name="system_default">"Systeemstandaard"</string>
-    <string name="not_installed">"Niet geïnstalleerd"</string>
-    <string name="external_service">"Externe spraakherkenningsdienst"</string>
-    <string name="dictation_note">"Tik op de microfoon om te dicteren; tik opnieuw of pauzeer om te stoppen. De herkenner, vaak Google, kan audio uploaden. Het toetsenbord bewaart geen audio of herkende tekst. Dicteren is geblokkeerd in wachtwoordvelden."</string>
+    <string name="dictation_note">"Tik op de microfoon om te dicteren; tik opnieuw of pauzeer om te stoppen. Audio blijft op deze telefoon. Het toetsenbord bewaart geen audio of herkende tekst. Dicteren is geblokkeerd in wachtwoordvelden."</string>
     <string name="timing_intro">"Pas de reactie op ingedrukte toetsen aan"</string>
     <string name="hold">"Lang indrukken"</string>
     <string name="accent_picker">"Accentkiezer"</string>
@@ -117,9 +110,9 @@
     <string name="reset_all_note">"Indelingen, timing en geschiedenis"</string>
     <string name="reset_all_title">"Alle instellingen herstellen?"</string>
     <string name="reset_all_message">"Aangepaste instellingen en recente emoji worden verwijderd. De interfacetaal volgt weer het systeem."</string>
-    <string name="version_privacy">"Duskwolf Keyboard · %1$s\nTypen is lokaal. Optionele externe spraakherkenning kan audio uploaden."</string>
+    <string name="version_privacy">"Duskwolf Keyboard · %1$s\nAudio blijft op deze telefoon."</string>
     <string name="setup_intro">"Eenmalig instellen in Android"</string>
-    <string name="setup_warning">"Android waarschuwt dat toetsenborden van derden getypte tekst kunnen ontvangen. Typen en correctie blijven lokaal. Optioneel dicteren kan een externe spraakherkenner gebruiken."</string>
+    <string name="setup_warning">"Android waarschuwt dat toetsenborden van derden getypte tekst kunnen ontvangen. Typen en correctie blijven lokaal. Audio blijft op deze telefoon."</string>
     <string name="privacy_link_note">"Lokale verwerking, dicteren en Android-waarschuwingen"</string>
     <string name="setup_step_enable">"1. Toetsenbord inschakelen"</string>
     <string name="setup_step_note">"In de invoerinstellingen van Android"</string>
@@ -153,7 +146,7 @@
     <string name="go">"Ga"</string>
     <string name="no_dictation_field">"Dicteren is niet beschikbaar in dit veld"</string>
     <string name="dictation_disabled">"Dicteren is uitgeschakeld in de instellingen"</string>
-    <string name="recognizer_missing">"Er is geen spraakherkenner geïnstalleerd"</string>
+    <string name="recognizer_missing">"Er is geen spraakherkenner geïnstalleerd. Mogelijk moet de taal in de Android-instellingen worden gedownload."</string>
     <string name="recognizer_connection">"Verbinding met de spraakherkenner mislukt"</string>
     <string name="recognizer_busy">"Spraakherkenner is bezet; probeer opnieuw"</string>
     <string name="speech_language_unavailable">"Deze taal is momenteel niet beschikbaar voor dicteren"</string>
@@ -204,18 +197,12 @@
     <string name="paste_preview">"Plakken: %1$s"</string>
     <string name="preview_input_description">"Toetsenbord. Ingevoerde tekst: %1$s"</string>
     <string name="settings_preview">"Instellingen · lang indrukken %1$s ms · microfoon: dicteren · spatie vasthouden: taal wisselen"</string>
-    <string name="speech_consent_title">"Dicteren toestaan?"</string>
-    <string name="speech_consent_message">"Dicteren gebruikt de spraakherkenning van je telefoon, meestal Google, die microfoonaudio kan uploaden. Het toetsenbord heeft geen internettoegang en typen blijft op deze telefoon. Je kunt dit uitzetten in de dicteerinstellingen."</string>
-    <string name="speech_consent_allow">"Toestaan"</string>
-    <string name="speech_consent_decline">"Niet nu"</string>
     <string name="speech_ready">"Toestemming opgeslagen. Tik opnieuw op de microfoon om te dicteren."</string>
-    <string name="privacy_summary">"Lokaal typen\nTypen, correctie en emoji zoeken werken op dit apparaat. Geen internetmachtiging, account, analyse, ontwikkelaarsserver of GitHub-verbinding op de achtergrond. GitHub bevat de broncode, geen typedienst.\n\nOptioneel dicteren\nEen externe herkenner, meestal Google, kan na aparte toestemming en microfoonmachtiging audio opnemen en uploaden. Je kunt toestemming intrekken in de dicteerinstellingen.\n\nAndroid-waarschuwingen\nEen toetsenbord kan ontvangen wat je typt. De Android-waarschuwing beschrijft deze mogelijkheid; op zichzelf is dit geen malwaremelding. Open source garandeert geen veilige APK. Beoordeel Play Protect-, handtekening- en manipulatiemeldingen afzonderlijk. Deze preview heeft geen vertrouwde productiehandtekening of onafhankelijke veiligheidsgarantie.\n\nLokale opslag\nInstellingen, recente emoji, woordenboeken en een optioneel lettertype blijven in privéopslag. Klembordsuggesties staan standaard uit. Er is geen typgeschiedenis. De app die je tekst ontvangt heeft een eigen privacybeleid. Vastgezette tekstfragmenten en toetsenbordkeuzes per app worden daar ook bewaard."</string>
+    <string name="privacy_summary">"Lokaal typen\nTypen, correctie en emoji zoeken werken op dit apparaat. Geen internetmachtiging, account, analyse, ontwikkelaarsserver of GitHub-verbinding op de achtergrond. GitHub bevat de broncode, geen typedienst.\n\nOptioneel dicteren\nAudio blijft op deze telefoon. Mogelijk moet de taal in de Android-instellingen worden gedownload.\n\nAndroid-waarschuwingen\nEen toetsenbord kan ontvangen wat je typt. De Android-waarschuwing beschrijft deze mogelijkheid; op zichzelf is dit geen malwaremelding. Open source garandeert geen veilige APK. Beoordeel Play Protect-, handtekening- en manipulatiemeldingen afzonderlijk. Deze preview heeft geen vertrouwde productiehandtekening of onafhankelijke veiligheidsgarantie.\n\nLokale opslag\nInstellingen, recente emoji, woordenboeken en een optioneel lettertype blijven in privéopslag. Klembordsuggesties staan standaard uit. Er is geen typgeschiedenis. De app die je tekst ontvangt heeft een eigen privacybeleid. Vastgezette tekstfragmenten en toetsenbordkeuzes per app worden daar ook bewaard."</string>
     <string name="emoji_panel">Paneel</string>
-    <string name="recognizer_setup">"Kies een standaard spraakherkenner in de Android-instellingen voor spraakinvoer en tik opnieuw op de microfoon."</string>
     <string name="swipe_typing">"Typen met vegen"</string>
     <string name="switch_input">"Toetsenbord wisselen"</string>
     <string name="tools">"Hulpmiddelen"</string>
-    <string name="translate">"Vertalen"</string>
     <string name="undo">"Ongedaan maken"</string>
     <string name="key_shadows">"Toetsschaduwen"</string>
     <string name="one_handed">"Eenhandige modus"</string>
@@ -272,6 +259,4 @@
     <string name="nordic_note">"Autocorrectie (indelingen werken al)"</string>
     <string name="second_language">"Tweede typtaal"</string>
     <string name="second_language_note">"Veelgebruikte woorden worden niet gecorrigeerd en als aanvulling aangeboden. Vegen en autocorrectie volgen de actieve taal."</string>
-    <string name="offline_dictation">"Dicteren alleen op het apparaat"</string>
-    <string name="offline_dictation_note">"Audio blijft op deze telefoon. Mogelijk moet de taal in de Android-instellingen worden gedownload."</string>
 </resources>

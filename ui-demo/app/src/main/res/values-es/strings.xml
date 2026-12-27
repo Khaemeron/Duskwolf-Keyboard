@@ -27,7 +27,7 @@
     <string name="emoji_summary">"Búsqueda, recientes y tono de piel"</string>
     <string name="application">"Aplicación"</string>
     <string name="privacy_title">"Privacidad y advertencias de Android"</string>
-    <string name="privacy_short">"Escritura local, dictado externo y permisos"</string>
+    <string name="privacy_short">"Escritura local, dictado y permisos"</string>
     <string name="development">"En desarrollo"</string>
     <string name="development_summary">"Kanji y más autocorrección nórdica"</string>
     <string name="maintenance">"Mantenimiento"</string>
@@ -57,15 +57,8 @@
     <string name="microphone_dictation">"Dictado con el botón del micrófono"</string>
     <string name="microphone_permission">"Permiso del micrófono"</string>
     <string name="grant">"Conceder"</string>
-    <string name="speech_approval">"Aprobación de voz externa"</string>
-    <string name="approved">"Aprobado"</string>
-    <string name="unapproved">"Sin aprobar"</string>
-    <string name="revoke_approval">"Toca para revocar; la escritura local sigue funcionando"</string>
-    <string name="recognizer">"Servicio de reconocimiento"</string>
     <string name="system_default">"Predeterminado del sistema"</string>
-    <string name="not_installed">"No instalado"</string>
-    <string name="external_service">"Servicio externo de reconocimiento de voz"</string>
-    <string name="dictation_note">"Toca el micrófono para dictar; vuelve a tocar o pausa para detener. El servicio, a menudo Google, puede subir audio. El teclado no guarda audio ni texto reconocido. El dictado se bloquea en contraseñas."</string>
+    <string name="dictation_note">"Toca el micrófono para dictar; vuelve a tocar o pausa para detener. El audio no sale de este teléfono. El teclado no guarda audio ni texto reconocido. El dictado se bloquea en contraseñas."</string>
     <string name="timing_intro">"Ajusta la respuesta al mantener pulsada una tecla"</string>
     <string name="hold">"Pulsación larga"</string>
     <string name="accent_picker">"Selector de acentos"</string>
@@ -117,9 +110,9 @@
     <string name="reset_all_note">"Distribuciones, tiempos e historial"</string>
     <string name="reset_all_title">"¿Restablecer todos los ajustes?"</string>
     <string name="reset_all_message">"Se borrarán los ajustes personalizados y emojis recientes. El idioma de la interfaz volverá a seguir al sistema."</string>
-    <string name="version_privacy">"Duskwolf Keyboard · %1$s\nLa escritura es local. El reconocimiento de voz externo opcional puede subir audio."</string>
+    <string name="version_privacy">"Duskwolf Keyboard · %1$s\nEl audio no sale de este teléfono."</string>
     <string name="setup_intro">"Configuración inicial en Android"</string>
-    <string name="setup_warning">"Android advierte que los teclados externos pueden recibir el texto escrito. La escritura y corrección son locales. El dictado opcional puede usar un servicio externo."</string>
+    <string name="setup_warning">"Android advierte que los teclados externos pueden recibir el texto escrito. La escritura y corrección son locales. El audio no sale de este teléfono."</string>
     <string name="privacy_link_note">"Procesamiento local, dictado y avisos de Android"</string>
     <string name="setup_step_enable">"1. Activar el teclado"</string>
     <string name="setup_step_note">"En los ajustes de entrada de Android"</string>
@@ -153,7 +146,7 @@
     <string name="go">"Ir"</string>
     <string name="no_dictation_field">"El dictado no está disponible en este campo"</string>
     <string name="dictation_disabled">"El dictado está desactivado en ajustes"</string>
-    <string name="recognizer_missing">"No hay servicio de reconocimiento de voz instalado"</string>
+    <string name="recognizer_missing">"No hay servicio de reconocimiento de voz instalado. Puede que haya que descargar el idioma en los ajustes de Android."</string>
     <string name="recognizer_connection">"No se pudo conectar al servicio de voz"</string>
     <string name="recognizer_busy">"El servicio de voz está ocupado; inténtalo de nuevo"</string>
     <string name="speech_language_unavailable">"Este idioma no está disponible para dictado ahora"</string>
@@ -204,18 +197,12 @@
     <string name="paste_preview">"Pegar: %1$s"</string>
     <string name="preview_input_description">"Teclado. Texto escrito: %1$s"</string>
     <string name="settings_preview">"Ajustes · pulsación larga %1$s ms · micrófono: dictado · mantener espacio: cambiar idioma"</string>
-    <string name="speech_consent_title">"¿Permitir el dictado?"</string>
-    <string name="speech_consent_message">"El dictado usa el reconocedor de voz del teléfono, normalmente Google, que puede subir el audio del micrófono. El teclado no tiene acceso a Internet y la escritura se queda en este teléfono. Puedes desactivarlo en los ajustes de dictado."</string>
-    <string name="speech_consent_allow">"Permitir"</string>
-    <string name="speech_consent_decline">"Ahora no"</string>
     <string name="speech_ready">"Aprobación guardada. Toca otra vez el micrófono para dictar."</string>
-    <string name="privacy_summary">"Escritura local\nLa escritura, corrección y búsqueda de emojis se ejecutan en este dispositivo. Sin permiso de Internet, cuenta, analítica, servidor del desarrollador ni conexión a GitHub en segundo plano. GitHub aloja el código, no un servicio de escritura.\n\nDictado opcional\nUn servicio externo, normalmente Google, puede grabar y subir audio tras una aprobación independiente y permiso del micrófono. Puedes revocar la aprobación en los ajustes de dictado.\n\nAvisos de Android\nUn teclado puede recibir lo que escribes. El aviso de Android describe esta capacidad; por sí solo no indica malware. El código abierto no garantiza un APK seguro. Revisa por separado las alertas de Play Protect, firma y manipulación. Esta versión previa no tiene firma de producción de confianza ni garantía de seguridad independiente.\n\nAlmacenamiento local\nAjustes, emojis recientes, diccionarios y fuente opcional quedan en almacenamiento privado. Las sugerencias del portapapeles están desactivadas de forma predeterminada. No hay historial de escritura. La aplicación que recibe el texto tiene su propia política de privacidad. Los fragmentos fijados y las preferencias del teclado por app también se guardan ahí."</string>
+    <string name="privacy_summary">"Escritura local\nLa escritura, corrección y búsqueda de emojis se ejecutan en este dispositivo. Sin permiso de Internet, cuenta, analítica, servidor del desarrollador ni conexión a GitHub en segundo plano. GitHub aloja el código, no un servicio de escritura.\n\nDictado opcional\nEl audio no sale de este teléfono. Puede que haya que descargar el idioma en los ajustes de Android.\n\nAvisos de Android\nUn teclado puede recibir lo que escribes. El aviso de Android describe esta capacidad; por sí solo no indica malware. El código abierto no garantiza un APK seguro. Revisa por separado las alertas de Play Protect, firma y manipulación. Esta versión previa no tiene firma de producción de confianza ni garantía de seguridad independiente.\n\nAlmacenamiento local\nAjustes, emojis recientes, diccionarios y fuente opcional quedan en almacenamiento privado. Las sugerencias del portapapeles están desactivadas de forma predeterminada. No hay historial de escritura. La aplicación que recibe el texto tiene su propia política de privacidad. Los fragmentos fijados y las preferencias del teclado por app también se guardan ahí."</string>
     <string name="emoji_panel">Panel</string>
-    <string name="recognizer_setup">"Selecciona un reconocedor de voz predeterminado en los ajustes de entrada de voz de Android y vuelve a tocar el micrófono."</string>
     <string name="swipe_typing">"Escritura deslizando"</string>
     <string name="switch_input">"Cambiar teclado"</string>
     <string name="tools">"Herramientas"</string>
-    <string name="translate">"Traducir"</string>
     <string name="undo">"Deshacer"</string>
     <string name="key_shadows">"Sombras de teclas"</string>
     <string name="one_handed">"Modo a una mano"</string>
@@ -272,6 +259,4 @@
     <string name="nordic_note">"Autocorrección (los diseños ya funcionan)"</string>
     <string name="second_language">"Segundo idioma de escritura"</string>
     <string name="second_language_note">"Sus palabras comunes no se corrigen y se ofrecen para completar. El deslizamiento y la autocorrección siguen al idioma activo."</string>
-    <string name="offline_dictation">"Dictado solo en el dispositivo"</string>
-    <string name="offline_dictation_note">"El audio no sale de este teléfono. Puede que haya que descargar el idioma en los ajustes de Android."</string>
 </resources>

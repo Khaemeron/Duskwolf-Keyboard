@@ -43,7 +43,7 @@
     <string name="emoji_summary">"Search, recent emoji and skin tone"</string>
     <string name="application">"Application"</string>
     <string name="privacy_title">"Privacy and Android warnings"</string>
-    <string name="privacy_short">"Local typing, external dictation and permissions"</string>
+    <string name="privacy_short">"Local typing, on-device dictation and permissions"</string>
     <string name="development">"In development"</string>
     <string name="development_summary">"Kanji and more Nordic autocorrect"</string>
     <string name="maintenance">"Maintenance"</string>
@@ -73,15 +73,8 @@
     <string name="microphone_dictation">"Dictation with microphone button"</string>
     <string name="microphone_permission">"Microphone permission"</string>
     <string name="grant">"Grant"</string>
-    <string name="speech_approval">"External speech approval"</string>
-    <string name="approved">"Approved"</string>
-    <string name="unapproved">"Not approved"</string>
-    <string name="revoke_approval">"Tap to revoke approval; local typing keeps working"</string>
-    <string name="recognizer">"Recognizer"</string>
     <string name="system_default">"System default"</string>
-    <string name="not_installed">"Not installed"</string>
-    <string name="external_service">"External speech-recognition service"</string>
-    <string name="dictation_note">"Tap the microphone to dictate; tap again or pause to stop. The recognizer, often Google, may upload audio. The keyboard stores neither audio nor recognized text. Dictation is blocked in password fields."</string>
+    <string name="dictation_note">"Tap the microphone to dictate; tap again or pause to stop. Audio stays on this phone. The keyboard stores neither audio nor recognized text. Dictation is blocked in password fields."</string>
     <string name="timing_intro">"Adjust how the keyboard responds to holding a key"</string>
     <string name="hold">"Long press"</string>
     <string name="accent_picker">"Accent picker"</string>
@@ -133,9 +126,9 @@
     <string name="reset_all_note">"Layouts, timing and history"</string>
     <string name="reset_all_title">"Reset all settings?"</string>
     <string name="reset_all_message">"Custom settings and recent emoji will be deleted. The interface language will follow the system again."</string>
-    <string name="version_privacy">"Duskwolf Keyboard · %1$s\nTyping is local. Optional external speech recognition may upload audio."</string>
+    <string name="version_privacy">"Duskwolf Keyboard · %1$s\nAudio stays on this phone."</string>
     <string name="setup_intro">"One-time setup in Android settings"</string>
-    <string name="setup_warning">"Android warns that third-party keyboards can receive typed text. Typing and correction stay local. Optional dictation can use an external speech recognizer."</string>
+    <string name="setup_warning">"Android warns that third-party keyboards can receive typed text. Typing and correction stay local. Audio stays on this phone."</string>
     <string name="privacy_link_note">"Local processing, dictation and Android warnings"</string>
     <string name="setup_step_enable">"1. Enable the keyboard"</string>
     <string name="setup_step_note">"In Android’s input settings"</string>
@@ -169,7 +162,7 @@
     <string name="go">"Go"</string>
     <string name="no_dictation_field">"Dictation is unavailable in this field"</string>
     <string name="dictation_disabled">"Dictation is disabled in settings"</string>
-    <string name="recognizer_missing">"No speech recognizer is installed"</string>
+    <string name="recognizer_missing">"No speech recognizer is installed. The language may need to be downloaded in Android settings."</string>
     <string name="recognizer_connection">"Could not connect to the speech recognizer"</string>
     <string name="recognizer_busy">"Speech recognizer is busy; try again"</string>
     <string name="speech_language_unavailable">"This language is unavailable for dictation right now"</string>
@@ -220,21 +213,15 @@
     <string name="paste_preview">"Paste: %1$s"</string>
     <string name="preview_input_description">"Keyboard. Entered text: %1$s"</string>
     <string name="settings_preview">"Settings · %1$s ms long press · microphone: dictation · hold space: switch"</string>
-    <string name="speech_consent_title">"Allow dictation?"</string>
-    <string name="speech_consent_message">"Dictation uses your phone’s speech recognizer, usually Google, which may upload microphone audio. The keyboard has no Internet access, and typing stays on this phone. You can turn this off in Dictation settings."</string>
-    <string name="speech_consent_allow">"Allow"</string>
-    <string name="speech_consent_decline">"Not now"</string>
     <string name="speech_ready">"Approval saved. Tap the microphone again to dictate."</string>
-    <string name="privacy_summary">"Local typing\nTyping, correction and emoji search run on this device. There is no Internet permission, account, analytics, developer server or background GitHub connection. GitHub hosts the source, not a typing service.\n\nOptional dictation\nAn external recognizer, usually Google, may record and upload audio after separate approval and microphone permission. You can revoke approval in dictation settings.\n\nAndroid warnings\nA keyboard can receive what you type. Android’s keyboard warning describes this capability; it is not by itself a malware finding. Open source does not guarantee a safe APK. Review Play Protect, signature and tampering alerts separately. This preview has no trusted production signing identity or independent security guarantee.\n\nLocal storage\nSettings, recent emoji, dictionaries and an optional font stay in private app storage. Clipboard offers are off by default. There is no typing-history database. The app receiving your text has its own privacy policy. Snippets you pin and per-app keyboard choices are stored there too."</string>
+    <string name="privacy_summary">"Local typing\nTyping, correction and emoji search run on this device. There is no Internet permission, account, analytics, developer server or background GitHub connection. GitHub hosts the source, not a typing service.\n\nOptional dictation\nAudio stays on this phone. The language may need to be downloaded in Android settings.\n\nAndroid warnings\nA keyboard can receive what you type. Android’s keyboard warning describes this capability; it is not by itself a malware finding. Open source does not guarantee a safe APK. Review Play Protect, signature and tampering alerts separately. This preview has no trusted production signing identity or independent security guarantee.\n\nLocal storage\nSettings, recent emoji, dictionaries and an optional font stay in private app storage. Clipboard offers are off by default. There is no typing-history database. The app receiving your text has its own privacy policy. Snippets you pin and per-app keyboard choices are stored there too."</string>
     <string name="emoji_panel">Panel</string>
-    <string name="recognizer_setup">"Select a default speech recognizer in Android voice input settings, then tap the microphone again."</string>
     <string name="swipe_typing">"Swipe typing"</string>
     <string name="theme_oled" translatable="false">AMOLED black</string>
     <string name="theme_glass" translatable="false">Glass</string>
     <string name="theme_material" translatable="false">Material You</string>
     <string name="switch_input">"Switch input"</string>
     <string name="tools">"Tools"</string>
-    <string name="translate">"Translate"</string>
     <string name="undo">"Undo"</string>
     <string name="key_shadows">"Key shadows"</string>
     <string name="theme_eink" translatable="false">E-ink</string>
@@ -301,6 +288,7 @@
     <string name="nordic_note">"Autocorrect (layouts already work)"</string>
     <string name="second_language">"Second typing language"</string>
     <string name="second_language_note">"Its common words are left uncorrected and offered as completions. Swipe and autocorrect still follow the active language."</string>
-    <string name="offline_dictation">"On-device dictation only"</string>
-    <string name="offline_dictation_note">"Audio stays on this phone. The language may need to be downloaded in Android settings."</string>
+    <string name="whats_new_title" translatable="false">"What\'s new in %1$s"</string>
+    <string name="whats_new_body" translatable="false">"• Voice typing now runs only on this phone\n• Translate has been removed\n• A What\'s new note after each update"</string>
+    <string name="whats_new_ok" translatable="false">"Got it"</string>
 </resources>

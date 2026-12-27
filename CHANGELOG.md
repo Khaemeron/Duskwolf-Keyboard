@@ -2,6 +2,7 @@
 
 ## Duskwolf Keyboard additions
 
+- Alpha 8: dictation is on-device only (no online recognizer fallback); Translate removed; "What's new" note on first launch; published as a GitHub Release signed with a throwaway key, so updating means uninstalling first.
 - Alpha 7: project files renamed to Duskwolf Keyboard.
 
 - Alpha 6: autofill suggestions from password managers, a second typing language, optional on-device dictation, and no dictation in no-learning fields.

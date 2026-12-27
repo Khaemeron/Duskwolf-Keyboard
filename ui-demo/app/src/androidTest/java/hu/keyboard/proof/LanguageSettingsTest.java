@@ -32,13 +32,6 @@ public final class LanguageSettingsTest {
       assertFalse(count, count.contains("%"));
       assertEquals("No stray resource quotes", count, count.replace("\"", ""));
       assertTrue(localized.getString(R.string.privacy_summary).contains("GitHub"));
-      assertTrue(localized.getString(R.string.speech_consent_message).contains("Google"));
-      if (i != 0) {
-        Configuration english = new Configuration(config);
-        english.setLocales(LocaleList.forLanguageTags("en-US"));
-        assertNotEquals(target.createConfigurationContext(english).getString(R.string.speech_consent_message),
-            localized.getString(R.string.speech_consent_message));
-      }
     }
   }
 

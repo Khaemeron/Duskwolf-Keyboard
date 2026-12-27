@@ -54,6 +54,7 @@ public final class SettingsActivity extends Activity {
       scrollPosition = state.getInt("scroll", 0);
     }
     build();
+    if (state == null) WhatsNew.show(this, settings);
   }
 
   @Override
@@ -711,31 +712,12 @@ public final class SettingsActivity extends Activity {
     heading(getString(R.string.dictation), getString(R.string.dictation_intro));
     section(getString(R.string.speech_recognition));
     toggle(getString(R.string.microphone_dictation), "dictation", true);
-    if (android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(this)) {
-      toggle(getString(R.string.offline_dictation), "offline_dictation", false);
-      note(getString(R.string.offline_dictation_note));
-    }
     row(
         getString(R.string.microphone_permission),
         microphone() ? getString(R.string.granted) : getString(R.string.grant),
         "",
         microphone() ? null : () -> requestPermissions(
             new String[] {android.Manifest.permission.RECORD_AUDIO}, 31),
-        false);
-    row(getString(R.string.speech_approval),
-        settings.enabled(MicPermissionActivity.CONSENT_KEY, false) ? getString(R.string.approved) : getString(R.string.unapproved),
-        getString(R.string.revoke_approval),
-        () -> {
-          settings.prefs.edit().remove(MicPermissionActivity.CONSENT_KEY).apply();
-          build();
-        }, false);
-    row(
-        getString(R.string.recognizer),
-        Dictation.available(this)
-            ? Dictation.providerName(this)
-            : getString(R.string.not_installed),
-        getString(R.string.external_service),
-        () -> Dictation.openSettings(this),
         false);
     note(
         getString(R.string.dictation_note));
