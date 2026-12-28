@@ -2,7 +2,7 @@
 
 A standalone launcher and shell: choose one of four keyboard packs (Fenrir, Delta, Alpha, Lycan).
 
-**Status:** Moonring 1 has the Throne Room, howls, pack verification and reset. The packs' keys
+**Status:** Moonring 2 has the Throne Room, howls, pack verification and reset. The packs' keys
 are not built into the shell yet.
 
 ## Layout

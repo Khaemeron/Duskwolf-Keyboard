@@ -15,4 +15,7 @@
     <string name="shell_notice">%1$s\nThis pack\'s keys are not built into Moonring yet.</string>
     <string name="shell_unsworn">Open Ultima Moonring and choose a pack.</string>
     <string name="switch_keyboard">Switch keyboard</string>
+    <string name="whats_new_title">What\'s new in %1$s</string>
+    <string name="whats_new_body">• Confirm Pack stays on screen\n• Reopening after Purge &amp; Re-Oath returns to Moonring</string>
+    <string name="whats_new_ok">Got it</string>
 </resources>

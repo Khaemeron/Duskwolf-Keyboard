@@ -19,6 +19,7 @@ import kotlin.concurrent.thread
 class ThroneRoomActivity : Activity() {
     private lateinit var howl: HowlPlayer
     private lateinit var card: LinearLayout
+    private lateinit var footer: LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,13 +36,18 @@ class ThroneRoomActivity : Activity() {
         card = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         card.addView(Moonring.text(this, getString(R.string.hint), 14f, 0xFFB7AEDB.toInt()))
         root.addView(ScrollView(this).apply { addView(card) }, LinearLayout.LayoutParams(-1, 0, 1.1f))
+        // Pinned below the card, so the choice never hides under the fold.
+        footer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        root.addView(footer)
         setContentView(root)
+        Moonring.whatsNew(this)
     }
 
     private fun inspect(pack: Pack) {
         howl.play(pack)
         val color = Color.parseColor(pack.color)
         card.removeAllViews()
+        footer.removeAllViews()
         card.addView(Moonring.text(this, "${pack.name} · ${pack.moonName}", 20f, color))
         card.addView(Moonring.text(this, "Rank: ${pack.wolfRank} · ${pack.engineFamily}", 13f, 0xFFB7AEDB.toInt()))
         card.addView(Moonring.text(this, pack.lore, 14f))
@@ -53,8 +59,8 @@ class ThroneRoomActivity : Activity() {
                 progressTintList = ColorStateList.valueOf(color)
             })
         }
-        card.addView(Moonring.text(this, getString(R.string.purge_notice), 12f, 0xFFB7AEDB.toInt()))
-        card.addView(Button(this).apply {
+        footer.addView(Moonring.text(this, getString(R.string.purge_notice), 12f, 0xFFB7AEDB.toInt()))
+        footer.addView(Button(this).apply {
             text = getString(R.string.confirm)
             setOnClickListener { confirm(it, pack) }
         })
@@ -77,7 +83,7 @@ class ThroneRoomActivity : Activity() {
                     finish()
                 } else {
                     button.isEnabled = true
-                    card.addView(Moonring.text(this, getString(R.string.purge_failed, failure), 14f, Color.RED))
+                    footer.addView(Moonring.text(this, getString(R.string.purge_failed, failure), 14f, Color.RED))
                 }
             }
         }

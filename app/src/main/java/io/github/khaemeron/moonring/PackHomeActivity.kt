@@ -39,6 +39,7 @@ class PackHomeActivity : Activity() {
         })
         root.addView(Moonring.text(this, getString(R.string.reset_explain), 12f, 0xFFB7AEDB.toInt()))
         setContentView(root)
+        Moonring.whatsNew(this)
     }
 
     private fun button(label: Int, action: () -> Unit) = Button(this).apply {
@@ -48,7 +49,10 @@ class PackHomeActivity : Activity() {
 
     private fun openAppInfo() {
         val details = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
-        if (!open(details)) open(Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS))
+        details.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (!open(details)) {
+            open(Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
     }
 
     private fun open(intent: Intent) = try {

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package io.github.khaemeron.moonring
 
+import android.app.Activity
+import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Insets
 import android.view.View
@@ -26,6 +28,19 @@ object Moonring {
             override fun clear() = prefs.edit().remove("pack_locked").remove("active_pack").commit()
         }
         return PackStore(context.filesDir, { context.assets.open(it) }, lock)
+    }
+
+    /** A short note, once, on the first launch after an install or update. */
+    fun whatsNew(activity: Activity) {
+        val version = activity.packageManager.getPackageInfo(activity.packageName, 0).versionName
+        val prefs = activity.getSharedPreferences("moonring", Context.MODE_PRIVATE)
+        if (prefs.getString("whats_new_seen", "") == version) return
+        prefs.edit().putString("whats_new_seen", version).apply()
+        AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle(activity.getString(R.string.whats_new_title, version))
+            .setMessage(R.string.whats_new_body)
+            .setPositiveButton(R.string.whats_new_ok, null)
+            .show()
     }
 
     fun text(context: Context, value: CharSequence, size: Float, color: Int = 0xFFEDEAFB.toInt()) =

@@ -27,10 +27,12 @@ if m: a,b,c,d=map(int,m.groups()); print((a+c)//2,(b+d)//2)' "$1")
 adb shell wm size 1080x1920; adb shell wm density 420
 adb install -r app/build/outputs/apk/release/app-release.apk
 adb logcat -b all -c
-start; shot throne; crashes throne
+start; shot whats-new
+press "Got it"; shot throne; crashes throne
 # The front moon of the ring.
 adb shell input tap 540 850; sleep 2; shot card; crashes card
 press "Confirm Pack"; shot sworn; crashes sworn
 start; shot relaunch; crashes relaunch
 press "Purge &amp; Re-Oath"; shot app-info; crashes app-info
-start; press "Reset pack only"; shot reset; crashes reset
+adb shell input keyevent 4; start; shot reopened
+press "Reset pack only"; shot reset; crashes reset
