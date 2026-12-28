@@ -4,19 +4,21 @@ package hu.keyboard.proof;
 import android.content.Context;
 import android.graphics.*;
 
-/** Fenrir Glass: red glass caps over a deep red board with the wolf behind the keys. */
+/** Lycan: plum glass caps over a crimson-to-indigo board. */
 final class Skin {
-  final String id = "fenrir";
+  final String id = "lycan";
   final boolean dark = true;
-  final int board = 0xff15070a, key = 0x2effc4ca, pressed = 0x70ff5566, function = 0x17ffb0b8,
-      rim = 0x70ff6a75, ink = 0xfffff5f5, popup = 0xf23a151b, glow = 0x22ff3b4e,
+  // Fenrir's crimson and Delta's midnight indigo, mixed into plum.
+  final int board = 0xff14030f, key = 0x2cf08ad0, pressed = 0x80e0409a, function = 0x16e070c0,
+      rim = 0x80c8468f, ink = 0xfffbeaf7, popup = 0xf2381232, glow = 0x22e0409a,
       textGlow = 0x50000000;
 
-  private static final Skin FENRIR = new Skin();
+  private static final Skin LYCAN = new Skin();
   private Bitmap scenery;
+  private boolean sceneryGlass;
 
   static Skin of(String id) {
-    return id.equals("fenrir") ? FENRIR : null;
+    return id.equals("lycan") ? LYCAN : null;
   }
 
   int rim(boolean functionKey) {
@@ -24,19 +26,27 @@ final class Skin {
   }
 
   /** The background at the board's pixel size, painted once and then reused. */
-  Bitmap scenery(Context context, int width, int height) {
-    if (scenery == null || scenery.getWidth() != width || scenery.getHeight() != height)
-      scenery = render(context, width, height);
+  Bitmap scenery(Context context, int width, int height, boolean glass) {
+    if (scenery == null || glass != sceneryGlass
+        || scenery.getWidth() != width || scenery.getHeight() != height) {
+      scenery = render(context, width, height, glass);
+      sceneryGlass = glass;
+    }
     return scenery;
   }
 
   /** Paints a new background; previews use this so they do not disturb the keyboard's copy. */
   Bitmap render(Context context, int width, int height) {
+    return render(context, width, height, false);
+  }
+
+  /** Glass lets the blurred app show through; otherwise the board is solid. */
+  private Bitmap render(Context context, int width, int height, boolean glass) {
     Bitmap picture = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
     Canvas c = new Canvas(picture);
     Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-    c.drawColor(board);
-    gradient(c, p, 0, 0, width, height, 0x55ff3b4e, 0x0cff3b4e, 0x50a80f22);
+    c.drawColor(glass ? board & 0x00ffffff | 0xb0000000 : board);
+    gradient(c, p, 0, 0, width, height, 0x70a0185a, 0x08401060, 0x70781058);
     return picture;
   }
 
@@ -45,7 +55,7 @@ final class Skin {
     float half = Math.min(width * .36f, 210), u = height / 130f;
     p.reset();
     p.setAntiAlias(true);
-    wave(c, p, half, u, 0x00ff2e45, 0xffff2e45, 0xffff9aa4, 0x00ff9aa4);
+    wave(c, p, half, u, 0x00e0409a, 0xffe0409a, 0xffffa0d8, 0x00ffa0d8);
     p.setShader(null);
   }
 
@@ -72,8 +82,8 @@ final class Skin {
 
   // The wolf mark at size 1, built once: head outline, ears, brow and muzzle, mirrored.
   private static final Path MARK = mark();
-  private static final Shader MARK_RED =
-      new LinearGradient(0, -1, 0, 1, 0xffffd0d4, 0xffff2e45, Shader.TileMode.CLAMP);
+  private static final Shader MARK_PINK =
+      new LinearGradient(0, -1, 0, 1, 0xfff4a8dc, 0xffd63a92, Shader.TileMode.CLAMP);
 
   private static Path mark() {
     float[][] lines = {
@@ -95,7 +105,7 @@ final class Skin {
   static void wolf(Canvas c, Paint p, float x, float y, float s) {
     p.setStyle(Paint.Style.STROKE);
     p.setStrokeJoin(Paint.Join.ROUND);
-    p.setShader(MARK_RED);
+    p.setShader(MARK_PINK);
     c.save();
     c.translate(x, y);
     c.scale(s, s);
@@ -111,12 +121,12 @@ final class Skin {
     p.setStyle(Paint.Style.FILL);
   }
 
-  /** The mark as a key icon: heavier lines; with no colour given it takes the Fenrir red. */
+  /** The mark as a key icon: heavier lines; with no colour given it takes the Lycan pink. */
   static void keyMark(Canvas c, Paint p, float s, int color) {
     p.setStyle(Paint.Style.STROKE);
     p.setStrokeJoin(Paint.Join.ROUND);
     p.setStrokeCap(Paint.Cap.ROUND);
-    p.setShader(color == 0 ? MARK_RED : null);
+    p.setShader(color == 0 ? MARK_PINK : null);
     p.setColor(color == 0 ? 0xffffffff : color);
     p.setStrokeWidth(.1f);
     c.save();

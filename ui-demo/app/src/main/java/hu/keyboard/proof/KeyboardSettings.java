@@ -38,11 +38,11 @@ public final class KeyboardSettings {
     return java.util.Arrays.asList(THEMES).contains(theme) ? theme : THEMES[0];
   }
 
-  static final String[] THEMES = {"fenrir", "system"};
+  static final String[] THEMES = {"lycan"};
 
   /** The illustrated theme in use, or null for the plain ones. */
   Skin skin() {
-    return Skin.of(text("theme", "fenrir"));
+    return Skin.of(text("theme", "lycan"));
   }
 
   /** Whether the chosen theme draws light ink on a dark board. */
@@ -55,7 +55,7 @@ public final class KeyboardSettings {
 
   /** The board behind the keys. */
   int boardColor(boolean blurred) {
-    if (skin() != null) return skin().board;
+    if (skin() != null) return blurred ? skin().board & 0x00ffffff | 0xb0000000 : skin().board;
     return dark() ? 0xfc2c2c2c : 0xf2e3e3e5;
   }
 
@@ -81,7 +81,7 @@ public final class KeyboardSettings {
 
   /** Moves to the next theme and returns its name. */
   String nextTheme() {
-    int i = java.util.Arrays.asList(THEMES).indexOf(text("theme", "fenrir"));
+    int i = java.util.Arrays.asList(THEMES).indexOf(text("theme", "lycan"));
     String next = THEMES[(i + 1) % THEMES.length];
     prefs.edit().putString("theme", next).apply();
     return next;

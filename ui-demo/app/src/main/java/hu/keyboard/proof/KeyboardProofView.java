@@ -189,9 +189,25 @@ public final class KeyboardProofView extends View {
     return all;
   }
 
+  /** Space, delete, return and shift tap firmer than the other keys. */
+  private static boolean heavy(String label) {
+    return label.equals("space") || label.equals("delete") || label.equals("return")
+        || label.equals("shift");
+  }
+
   private void tap() {
-    if (!settings.enabled("haptic", true)) return;
-    performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+    tap("");
+  }
+
+  private void tap(String label) {
+    if (settings.enabled("haptic", true)) haptics.tap(this, heavy(label));
+  }
+
+  private Haptics haptics;
+
+  /** The light tap that says the microphone is listening. */
+  void readyTap() {
+    tap();
   }
 
   /** Reserves the strip area above the keys; accent popups and key previews draw inside it. */
@@ -451,6 +467,7 @@ public final class KeyboardProofView extends View {
   public KeyboardProofView(Context context) {
     super(context);
     settings = new KeyboardSettings(context);
+    haptics = new Haptics(context);
     font =
         new Typeface.Builder(context.getAssets(), "fonts/Inter.ttf")
             .setFontVariationSettings("'wght' 400, 'opsz' 28")
@@ -864,7 +881,7 @@ public final class KeyboardProofView extends View {
     float bottom = H + underBoard();
     int width = Math.round(W * scale), height = Math.round((bottom - top) * boardHeight * scale);
     if (width <= 0 || height <= 0) return;
-    Bitmap picture = skin.scenery(getContext(), width, height);
+    Bitmap picture = skin.scenery(getContext(), width, height, blurred);
     if (picture != sceneryBitmap) {
       sceneryBitmap = picture;
       sceneryShader = new BitmapShader(picture, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
@@ -1066,7 +1083,7 @@ public final class KeyboardProofView extends View {
     if (!utilityDown.isEmpty()) {
       paint.reset();
       paint.setAntiAlias(true);
-      paint.setColor(settings.skin() != null ? 0x66ff5566 : dark ? 0x40ffffff : 0x26000000);
+      paint.setColor(settings.skin() != null ? 0x66e0409a : dark ? 0x40ffffff : 0x26000000);
       c.drawRoundRect(utilityDown, 60, 60, paint);
     }
     if (pressed != null || popupKey != null || pairing) {
@@ -1076,7 +1093,7 @@ public final class KeyboardProofView extends View {
             && !(pairing && (k == pairKeys[0] || k == pairKeys[1]))) continue;
         paint.reset();
         paint.setAntiAlias(true);
-        paint.setColor(settings.skin() != null ? 0x66ff5566 : dark ? 0x40ffffff : 0x26000000);
+        paint.setColor(settings.skin() != null ? 0x66e0409a : dark ? 0x40ffffff : 0x26000000);
         c.save();
         c.translate(slideOffset(k.rect, slide), 0);
         c.drawRoundRect(k.rect, radiusX, radiusY, paint);
@@ -1436,7 +1453,7 @@ public final class KeyboardProofView extends View {
     c.restore();
   }
 
-  /** The emoji key carries the wolf mark, red in Fenrir and ink-coloured when following the system. */
+  /** The emoji key carries the wolf mark, pink in Lycan and ink-coloured when following the system. */
   private void drawEmoji(Canvas c, float x, float y) {
     c.save();
     c.translate(x, y);
@@ -1598,7 +1615,7 @@ public final class KeyboardProofView extends View {
     if (!audible()) return;
     float volume = settings.number("sound_volume", 3) / 100f;
     if (settings.skin() != null) {
-      KeySounds.play("fenrir", volume);
+      KeySounds.play("lycan", volume);
       return;
     }
     // Follow system: the phone's own sound, only if its touch sounds are on.
@@ -1765,7 +1782,7 @@ public final class KeyboardProofView extends View {
     pressed = null;
     trace.clear();
     if (chosen != null && (chosen.label.length() == 1 || chosen.label.equals("space"))) {
-      tap();
+      tap(chosen.label);
       commit(chosen);
     }
     page = "letters";
@@ -1917,7 +1934,7 @@ public final class KeyboardProofView extends View {
       pressed = null;
       activePointer = -1;
       endSwipe();
-      tap();
+      tap(pairKeys[1] == null ? "" : pairKeys[1].label);
       pushLeft = pushRight = 0;
       invalidate();
       return true;
@@ -2135,7 +2152,7 @@ public final class KeyboardProofView extends View {
         SwipeDecoder.get(getContext(), settings.language()); // start loading in the background
       }
       if (pressed != null) {
-        tap();
+        tap(pressed.label);
         playKeySound();
         if (pressed.label.equals("delete")) {
           deleteRepeats = 0;
@@ -2164,7 +2181,7 @@ public final class KeyboardProofView extends View {
                   performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
                   String name = getContext().getString(R.string.theme);
                   String next = settings.nextTheme().equals("system")
-                      ? getContext().getString(R.string.follow_system) : "Fenrir";
+                      ? getContext().getString(R.string.follow_system) : "Lycan";
                   Toast.makeText(getContext(), name + ": " + next,
                       Toast.LENGTH_SHORT).show();
                 }
@@ -2190,14 +2207,14 @@ public final class KeyboardProofView extends View {
         longPressed = true;
         deleteStartX = x;
         output.deleteWord();
-        tap();
+        tap("delete");
         return true;
       }
       if (deleteSwiping) {
         if (x - deleteStartX > 120) {
           deleteStartX = x;
           output.undoDelete();
-          tap();
+          tap("delete");
         }
         return true;
       }
@@ -2230,6 +2247,7 @@ public final class KeyboardProofView extends View {
           && Math.abs(x - spaceX) > 42) {
         int direction = x > spaceX ? 1 : -1;
         output.cursor(direction);
+        tap();
         spaceX = x;
         longPressed = true;
       } else if (slidingText && !longPressed) {

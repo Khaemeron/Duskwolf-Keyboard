@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Drives the keyboard on an emulator: prints any crash, and small screenshots as base64.
 # Run after layout, key, corner, card or panel changes; check the screenshots and crash sections.
-P=hu.keyboard.proof.fenrir
+P=hu.keyboard.proof.lycan
 IME=$P/hu.keyboard.proof.KeyboardService
 shot() {
   sleep 3
@@ -41,3 +41,10 @@ shot_split() { open_pad; shot $1; crashes $1; }
 shot_split portrait-split
 adb shell wm size 1920x1080
 FIELD_Y=500 shot_split landscape-split
+# Portrait with blur switched off.
+adb shell wm size 1080x1920
+echo '<?xml version="1.0" encoding="utf-8"?><map><boolean name="blur" value="false" /></map>' > /tmp/p.xml
+adb shell am force-stop $P
+adb push /tmp/p.xml /data/data/$P/shared_prefs/keyboard_settings_v1.xml
+adb shell chown -R $uid:$uid /data/data/$P/shared_prefs; adb shell restorecon -R /data/data/$P
+shot_split blur-off

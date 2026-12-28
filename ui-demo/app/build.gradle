@@ -16,14 +16,14 @@ android {
     compileSdk 36
     ndkVersion '27.2.12479018'
     defaultConfig {
-        applicationId 'hu.keyboard.proof.fenrir'
+        applicationId 'hu.keyboard.proof.lycan'
         minSdk 33
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         targetSdk 36
         // Phones are arm64; the emulator test passes -PtestAbi=x86_64.
         ndk { abiFilters providers.gradleProperty('testAbi').getOrElse('arm64-v8a') }
-        versionCode 15
-        versionName 'Fenrir 15'
+        versionCode 1
+        versionName 'Lycan 1'
     }
     signingConfigs {
         if (signingPath != null) {

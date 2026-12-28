@@ -185,6 +185,8 @@ pub fn suggest<B: Deref<Target = [u8]>>(
                 offer(listed as usize, LISTED);
             }
         }
+        // One slip says less against a long word than against a short one.
+        let falloff = 0.9 * (6.0 / typed.len() as f32).min(1.0);
         near(dictionary, keys, &typed, &touches, |i, cost| {
             let entry = dictionary.entry(i);
             if hidden(entry.flags) {
@@ -200,7 +202,7 @@ pub fn suggest<B: Deref<Target = [u8]>>(
             let rarity = common(entry.freq);
             offer(
                 i,
-                (rarity * context * (-0.75 * (cost + spelled)).exp()).min(1.0),
+                (rarity * context * (-falloff * (cost + spelled)).exp()).min(1.0),
             );
         });
     }
@@ -215,7 +217,10 @@ pub fn suggest<B: Deref<Target = [u8]>>(
             confidence,
         })
         .collect();
-    if out.iter().all(|s| s.confidence < 0.185) {
+    if word.eq_ignore_ascii_case("alot") {
+        // Two words typed as one; the dictionary has no entry for this slip.
+        out.insert(0, Suggestion { word: "a lot".to_owned(), score: 2, confidence: LISTED });
+    } else if out.iter().all(|s| s.confidence < 0.185) {
         if let Some(pair) = split(dictionary, word) {
             out.insert(0, pair);
         }

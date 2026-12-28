@@ -323,7 +323,7 @@ public final class SettingsActivity extends Activity {
   }
 
   private String themeName(String id) {
-    return id.equals("system") ? getString(R.string.follow_system) : "Fenrir";
+    return id.equals("system") ? getString(R.string.follow_system) : "Lycan";
   }
 
   private LinearLayout card(LinearLayout parent, int bottom) {
@@ -361,7 +361,7 @@ public final class SettingsActivity extends Activity {
   }
 
   private void test() {
-    String theme = settings.text("theme", "fenrir");
+    String theme = settings.text("theme", "lycan");
     LinearLayout sandbox = card(content, 6);
     addText(sandbox, getString(R.string.try_keyboard), 16, INK, true, 0, 10);
     ThemePreview preview = new ThemePreview(this, theme);
@@ -434,7 +434,7 @@ public final class SettingsActivity extends Activity {
 
   private void themes(String title, String[] ids) {
     addText(content, title, 14, ACCENT, true, 16, 10);
-    String current = settings.text("theme", "fenrir");
+    String current = settings.text("theme", "lycan");
     LinearLayout pair = null;
     for (int i = 0; i < ids.length; i++) {
       if (i % 2 == 0) {
@@ -468,6 +468,8 @@ public final class SettingsActivity extends Activity {
   private void look() {
     heading(getString(R.string.look), "");
     themes(getString(R.string.theme), KeyboardSettings.THEMES);
+    toggle(getString(R.string.blur), "blur", true);
+    note(getString(R.string.blur_note));
     section(getString(R.string.keyboard));
     row(getString(R.string.appearance_feedback), "", getString(R.string.appearance_summary),
         () -> open("appearance"), false);
@@ -641,7 +643,7 @@ public final class SettingsActivity extends Activity {
     heading(getString(R.string.appearance), getString(R.string.appearance_intro));
     section(getString(R.string.keyboard));
     timing(getString(R.string.height), "height", 100, 75, 115, "%", getString(R.string.height_note));
-    row(getString(R.string.theme), themeName(settings.text("theme", "fenrir")), "",
+    row(getString(R.string.theme), themeName(settings.text("theme", "lycan")), "",
         () -> show("look"), false);
     choice(getString(R.string.one_handed), "one_handed",
         new String[] {getString(R.string.off), getString(R.string.left), getString(R.string.right)},

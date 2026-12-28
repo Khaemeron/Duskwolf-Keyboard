@@ -164,7 +164,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
             new Dictation.Listener() {
               public void ready() {
                 if (keyboard != null && settings.enabled("haptic", true))
-                  keyboard.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP);
+                  keyboard.readyTap();
               }
 
               public void status(String value) {
@@ -838,9 +838,22 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     attrs.setBlurBehindRadius(0);
     window.setAttributes(attrs);
     window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-    // No blur behind the keyboard: it costs the graphics chip time on every frame.
-    window.setBackgroundBlurRadius(0);
-    if (keyboard != null) keyboard.setBlurred(false);
+    // Blur is the user's choice: it costs the graphics chip some time on every frame. The system
+    // also switches it off itself, for example in Battery Saver, and then the board is solid.
+    WindowManager wm = getSystemService(WindowManager.class);
+    boolean blur = settings.enabled("blur", true) && wm != null && wm.isCrossWindowBlurEnabled();
+    float density = getResources().getDisplayMetrics().density;
+    if (blur) {
+      android.graphics.drawable.GradientDrawable shape =
+          new android.graphics.drawable.GradientDrawable();
+      shape.setColor(Color.TRANSPARENT);
+      float r = settings.landscape()
+          ? (settings.enabled("split", false) ? 24 : 4) * density : width() * 86f / 1179f;
+      shape.setCornerRadii(new float[] {r, r, r, r, 0, 0, 0, 0});
+      window.setBackgroundDrawable(shape);
+    }
+    window.setBackgroundBlurRadius(blur ? Math.round(48 * density) : 0);
+    if (keyboard != null) keyboard.setBlurred(blur);
   }
 
   private int insetLeft, insetRight, insetBottom;

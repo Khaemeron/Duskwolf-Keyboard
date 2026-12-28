@@ -1,7 +1,8 @@
-**Duskwolf Fenrir 15**
+**Lycan 1**
 
-- Voice typing now runs only on this phone
-- Translate has been removed
-- A "What's new" note after each update
+- New keyboard: the lean Rust base, with firm and light vibration
+- Plum glass theme with a Blur switch under Look
+- Retuned autocorrect
+- On-device voice typing, no internet permission
 
-**To install:** uninstall the previous version first, then open the APK. Uninstalling clears that keyboard's settings, learned words and clipboard history. After installing, turn the keyboard on again.
+**To install:** open the APK, then turn Lycan on in the keyboard settings. It installs alongside your other keyboards. Updating to a later Lycan means uninstalling this one first.

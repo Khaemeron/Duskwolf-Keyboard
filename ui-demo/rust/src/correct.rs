@@ -117,7 +117,14 @@ pub fn best(original: &str, known: bool, candidates: &[Candidate], strong: bool)
         .fold(-1.0f32, |best, c| best.max(c.confidence));
     let mut distinct: Vec<(Vec<char>, &Candidate)> = Vec::new();
     for c in candidates {
-        if !c.known || !c.confidence.is_finite() || c.confidence < 0.185 {
+        // Short unknown words are often names, so they need more certainty; long ones need less.
+        let floor = match length {
+            _ if known || accents_only(original, &c.text) => 0.185,
+            0..=4 => 0.24,
+            5 | 6 => 0.22,
+            _ => 0.08,
+        };
+        if !c.known || !c.confidence.is_finite() || c.confidence < floor {
             continue;
         }
         let whitelist = c.confidence >= WHITELIST;

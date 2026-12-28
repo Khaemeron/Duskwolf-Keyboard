@@ -22,7 +22,7 @@ fn main() -> std::io::Result<()> {
         let language = language.split('_').next().unwrap_or(language);
         let input = BufReader::new(flate2::read::GzDecoder::new(File::open(&path)?));
         let mut out = BufWriter::new(File::create(to.join(format!("{language}.fdict")))?);
-        fenrir::dictionary::compile(input, &mut out)?;
+        lycan::dictionary::compile(input, &mut out)?;
         out.flush()?;
     }
     Ok(())

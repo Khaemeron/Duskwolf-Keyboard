@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package hu.keyboard.proof;
 
-/** Entry points into the Rust library (ui-demo/rust), which ships in every Fenrir APK. */
+/** Entry points into the Rust library (ui-demo/rust), which ships in every Lycan APK. */
 final class NativeCore {
   static {
-    System.loadLibrary("fenrir");
+    System.loadLibrary("lycan");
   }
 
   static native String arrange(

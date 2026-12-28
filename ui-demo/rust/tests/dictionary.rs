@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
-use fenrir::dictionary::{compile, Dictionary};
-use fenrir::suggest::{suggest, Keys};
+use lycan::dictionary::{compile, Dictionary};
+use lycan::suggest::{suggest, Keys};
 
 const LIST: &str = "dictionary=test
  word=the,f=222,flags=

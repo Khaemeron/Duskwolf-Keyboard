@@ -1,5 +1,13 @@
 # Validation
 
+## Lycan 1 autocorrect, 2026-12-28
+
+Alpha's LatinIME engine and the Lycan Rust engine were run on a computer over the same
+generated English typos with the same key layout and replacement rules. Thresholds were
+tuned on one set and scored on two others; the Rust engine matched or beat LatinIME on
+typo classes and was level to slightly worse on unfamiliar names. The short list of
+common misspellings is shared by all three sets. This is synthetic, not real typing.
+
 ## iOS detail pass, 2026-11-19
 
 Compared on an iOS 27.2 Simulator (iPhone 18 Pro, stock keyboard; reference captures

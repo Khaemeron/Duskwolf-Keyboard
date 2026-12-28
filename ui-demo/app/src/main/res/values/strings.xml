@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <resources>
-    <string name="ime_name" translatable="false">Duskwolf Fenrir</string>
+    <string name="ime_name" translatable="false">Lycan</string>
     <string name="language_en" translatable="false">English</string>
     <string name="language_da" translatable="false">Dansk</string>
     <string name="language_sv" translatable="false">Svenska</string>
@@ -262,6 +262,8 @@
     <string name="second_language_note">"Its common words are left uncorrected and offered as completions. Swipe and autocorrect still follow the active language."</string>
     <string name="follow_system">"Follow system"</string>
     <string name="whats_new_title" translatable="false">"What\'s new in %1$s"</string>
-    <string name="whats_new_body" translatable="false">"• Voice typing now runs only on this phone\n• Translate has been removed\n• A What\'s new note after each update"</string>
+    <string name="whats_new_body" translatable="false">"• First Lycan release\n• Plum glass theme with a Blur switch under Look\n• Firm and light vibration\n• Sharper autocorrect"</string>
     <string name="whats_new_ok" translatable="false">"Got it"</string>
+    <string name="blur">"Blur"</string>
+    <string name="blur_note">"See-through and blurred behind the keyboard. Off makes it solid and saves a little battery."</string>
 </resources>

@@ -46,7 +46,7 @@ final class KeySounds {
     }
   }
 
-  /** The Fenrir click: a sharp tick over a short low knock. "snap" is its heavier form. */
+  /** The Lycan click: a sharp tick over a short low knock. "snap" is its heavier form. */
   private static short[] samples(String profile) {
     boolean heavy = profile.equals("snap");
     short[] data = new short[RATE * (heavy ? 60 : 24) / 1000];
