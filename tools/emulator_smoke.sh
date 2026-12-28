@@ -24,19 +24,8 @@ adb install -r ui-demo/app/build/outputs/apk/release/app-release.apk
 for i in $(seq 1 20); do sleep 3; adb shell ime enable $IME | grep -q "cannot" || break; done
 adb shell ime list -a -s; adb shell ime set $IME
 adb logcat -b all -c
-# Stopping the app lets the preferences be written before the next look.
-prefs() {
-  adb shell am force-stop $P
-  uid=$(adb shell stat -c %u /data/data/$P | tr -d '\r')
-  adb shell mkdir -p /data/data/$P/shared_prefs
-  echo "<?xml version=\"1.0\" encoding=\"utf-8\"?><map>$1</map>" > /tmp/p.xml
-  adb push /tmp/p.xml /data/data/$P/shared_prefs/keyboard_settings_v1.xml
-  adb shell chown -R $uid:$uid /data/data/$P/shared_prefs; adb shell restorecon -R /data/data/$P
-}
-open_pad; shot portrait; crashes portrait
-prefs '<boolean name="blur" value="false" />'; open_pad; shot blur-off; crashes blur-off
-prefs '<boolean name="split" value="true" />'; open_pad; shot portrait-split; crashes portrait-split
-adb shell wm size 1920x1080; FIELD_Y=500 open_pad; shot landscape-split; crashes landscape-split
-adb shell wm size 1080x1920
-# The settings screen, which also shows the What's new note.
-prefs ''; open_pad; adb shell input keyevent 4; adb shell am start -W -n $P/hu.keyboard.proof.SettingsActivity; shot settings-test; crashes settings-test
+start() { adb shell am force-stop $P; adb shell am start -W -n $P/hu.keyboard.proof.SettingsActivity; }
+start; shot settings-first; crashes settings-first
+# Dismiss the note, then open the Look tab (second of four at the bottom).
+adb shell input keyevent 4; sleep 2; shot settings-home; crashes settings-home
+adb shell input tap 405 1800; shot settings-look; crashes settings-look
