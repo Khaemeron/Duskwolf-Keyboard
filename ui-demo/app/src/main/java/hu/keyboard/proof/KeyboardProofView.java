@@ -345,7 +345,9 @@ public final class KeyboardProofView extends View {
   private final Trackpad pad = new Trackpad();
   private boolean trackpad;
   private float fingerX, fingerY;
-  private final Runnable trackpadHold = () -> {
+  private final Runnable trackpadHold = this::startTrackpad;
+
+  private void startTrackpad() {
     if (pressed == null || longPressed || !pressed.label.equals("space")) return;
     trackpad = true;
     longPressed = true;
@@ -353,7 +355,7 @@ public final class KeyboardProofView extends View {
     pad.start(fingerX, fingerY);
     performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
     redraw();
-  };
+  }
 
   private void moveCursor(float x, float y) {
     pad.move(x, y);
