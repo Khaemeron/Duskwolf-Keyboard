@@ -127,6 +127,10 @@ public final class KeyboardService extends InputMethodService implements Keyboar
                   y,
                   callback);
             });
+    correction.setNextLetterListener(
+        (word, chances) -> {
+          if (keyboard != null) keyboard.setNextLetters(word, chances);
+        });
     composition.setLearner(
         word -> {
           if (!settings.enabled("learn_words", true)) return;
@@ -852,7 +856,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
       shape.setCornerRadii(new float[] {r, r, r, r, 0, 0, 0, 0});
       window.setBackgroundDrawable(shape);
     }
-    window.setBackgroundBlurRadius(blur ? Math.round(48 * density) : 0);
+    window.setBackgroundBlurRadius(blur ? Math.round(72 * density) : 0);
     if (keyboard != null) keyboard.setBlurred(blur);
   }
 

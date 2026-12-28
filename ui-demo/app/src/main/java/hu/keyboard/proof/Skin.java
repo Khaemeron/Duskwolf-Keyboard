@@ -45,8 +45,9 @@ final class Skin {
     Bitmap picture = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
     Canvas c = new Canvas(picture);
     Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-    c.drawColor(glass ? board & 0x00ffffff | 0xda000000 : board);
-    gradient(c, p, 0, 0, width, height, 0x70a0185a, 0x08401060, 0x70781058);
+    c.drawColor(glass ? board & 0x00ffffff | 0x60000000 : board);
+    if (glass) gradient(c, p, 0, 0, width, height, 0x48c02878, 0x10401060, 0x40902078);
+    else gradient(c, p, 0, 0, width, height, 0x70a0185a, 0x08401060, 0x70781058);
     return picture;
   }
 

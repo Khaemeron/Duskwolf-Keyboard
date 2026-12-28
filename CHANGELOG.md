@@ -2,6 +2,7 @@
 
 ## Duskwolf Keyboard additions
 
+- Lycan 2: predictive touch areas (a likely next letter reaches up to 28% into a neighbour); lighter blurred glass with a 72 dp radius.
 - Lycan 1: new app (`hu.keyboard.proof.lycan`) from Fenrir 15; Delta's two-weight haptics; one plum theme with a Blur switch; autocorrect falloff scaled by word length, per-length confidence floors and "alot".
 - Fenrir 15: dictation is on-device only (no online recognizer fallback); Translate removed; "What's new" note on first launch; published as a GitHub Release signed with a throwaway key, so updating means uninstalling first.
 - Fenrir 14: rounded iOS-style card top restored; the dark sliver in its corners is fixed by drawing the card and theme picture with one outline.

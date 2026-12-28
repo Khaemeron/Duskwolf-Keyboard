@@ -24,9 +24,20 @@ adb install -r ui-demo/app/build/outputs/apk/release/app-release.apk
 for i in $(seq 1 20); do sleep 3; adb shell ime enable $IME | grep -q "cannot" || break; done
 adb shell ime list -a -s; adb shell ime set $IME
 adb logcat -b all -c
-start() { adb shell am force-stop $P; adb shell am start -W -n $P/hu.keyboard.proof.SettingsActivity; }
-start; shot settings-first; crashes settings-first
-# Dismiss the note, then open the Look tab (second of four at the bottom).
-adb shell input keyevent 4; sleep 2; shot settings-home; crashes settings-home
-adb shell input tap 405 1800; shot settings-look; crashes settings-look
-# Settings-only pass.
+# Stopping the app lets the preferences be written before the next look.
+prefs() {
+  adb shell am force-stop $P
+  uid=$(adb shell stat -c %u /data/data/$P | tr -d '\r')
+  adb shell mkdir -p /data/data/$P/shared_prefs
+  echo "<?xml version=\"1.0\" encoding=\"utf-8\"?><map>$1</map>" > /tmp/p.xml
+  adb push /tmp/p.xml /data/data/$P/shared_prefs/keyboard_settings_v1.xml
+  adb shell chown -R $uid:$uid /data/data/$P/shared_prefs; adb shell restorecon -R /data/data/$P
+}
+open_pad; shot portrait; crashes portrait
+# Predictive touch areas: after "th", a tap just inside R must give E; the middle of R stays R.
+tap() { adb shell input tap $1 $2; sleep 1; }
+tap 487 1222; tap 646 1370; tap 342 1222; shot near-edge; crashes near-edge
+open_pad; tap 487 1222; tap 646 1370; tap 381 1222; shot middle; crashes middle
+prefs '<boolean name="blur" value="false" />'; open_pad; shot blur-off; crashes blur-off
+# The settings screen with the What's new note.
+prefs ''; adb shell am force-stop $P; adb shell am start -W -n $P/hu.keyboard.proof.SettingsActivity; shot whats-new; crashes whats-new

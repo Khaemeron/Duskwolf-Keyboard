@@ -1,8 +1,6 @@
-**Lycan 1**
+**Lycan 2**
 
-- New keyboard: the lean Rust base, with firm and light vibration
-- Plum glass theme with a Blur switch under Look
-- Retuned autocorrect
-- On-device voice typing, no internet permission
+- Predictive touch areas: likely next letters are a little easier to hit; the keys look the same
+- The glass is now see-through and blurred, like Duskwolf Glass (Blur switch under Look)
 
-**To install:** open the APK, then turn Lycan on in the keyboard settings. It installs alongside your other keyboards. Updating to a later Lycan means uninstalling this one first.
+**To install:** uninstall Lycan first, then open the APK and turn Lycan on in the keyboard settings.

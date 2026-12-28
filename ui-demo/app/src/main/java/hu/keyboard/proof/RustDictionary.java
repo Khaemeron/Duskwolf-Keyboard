@@ -49,6 +49,14 @@ public final class RustDictionary implements AutoCloseable {
     return !word.isEmpty() && containsNative(handle, word);
   }
 
+  /** How likely each letter from a to z is to follow the typed prefix. */
+  public synchronized float[] nextLetters(String prefix) {
+    requireOpen();
+    float[] chances = new float[26];
+    if (!prefix.isEmpty() && prefix.length() < LONGEST) nextLettersNative(handle, prefix, chances);
+    return chances;
+  }
+
   private void requireOpen() {
     if (handle == 0) throw new IllegalStateException("Dictionary is closed");
   }
@@ -68,6 +76,8 @@ public final class RustDictionary implements AutoCloseable {
   private static native void layoutNative(long handle, int[] codes, int[] rectangles);
 
   private static native boolean containsNative(long handle, String word);
+
+  private static native void nextLettersNative(long handle, String word, float[] chances);
 
   private static native String[] suggestNative(long handle, String word, int[] x, int[] y,
       String previous, float[] confidence, int[] score);

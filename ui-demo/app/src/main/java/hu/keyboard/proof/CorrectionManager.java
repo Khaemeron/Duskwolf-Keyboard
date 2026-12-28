@@ -20,9 +20,15 @@ final class CorrectionManager implements AutoCloseable {
   private RustDictionary engine;
   private String loadedLanguage = "", loadedLayout = "";
   private volatile boolean closed;
+  private java.util.function.BiConsumer<String, float[]> nextListener = (word, chances) -> {};
 
   CorrectionManager(Context context) {
     this.context = context.getApplicationContext();
+  }
+
+  /** Told on the main thread which letters are likely to follow the word being typed. */
+  void setNextLetterListener(java.util.function.BiConsumer<String, float[]> value) {
+    nextListener = value;
   }
 
   synchronized void request(
@@ -54,6 +60,13 @@ final class CorrectionManager implements AutoCloseable {
             if (!loadedLayout.equals(geometry)) {
               engine.setLayout(layout[0], layout[1]);
               loadedLayout = geometry;
+            }
+            // First, so the touch areas are ready before the next finger lands.
+            if (!word.isEmpty()) {
+              float[] chances = engine.nextLetters(word.toLowerCase(Locale.ROOT));
+              main.post(() -> {
+                if (!closed) nextListener.accept(word, chances);
+              });
             }
             var candidates =
                 engine.suggest(

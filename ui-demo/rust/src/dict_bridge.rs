@@ -2,6 +2,7 @@
 //! JNI entry points for RustDictionary.java.
 
 use crate::dictionary::Dictionary;
+use crate::fold::fold;
 use crate::suggest::{suggest, Keys};
 use jni::objects::{JClass, JFloatArray, JIntArray, JObjectArray, JString};
 use jni::sys::{jboolean, jlong, jobjectArray};
@@ -93,6 +94,28 @@ pub unsafe extern "system" fn Java_hu_keyboard_proof_RustDictionary_containsNati
         text(&mut env, &word).is_some_and(|w| open.dictionary.contains(&w))
     }))
     .unwrap_or(false) as jboolean
+}
+
+/// Fills `chances` with the likelihood of each letter from a to z following `word`.
+///
+/// # Safety
+/// `handle` came from `openNative` and is still open; Java holds its lock.
+#[no_mangle]
+pub unsafe extern "system" fn Java_hu_keyboard_proof_RustDictionary_nextLettersNative(
+    mut env: JNIEnv,
+    _class: JClass,
+    handle: jlong,
+    word: JString,
+    chances: JFloatArray,
+) {
+    let Some(open) = (handle as *const Open).as_ref() else {
+        return;
+    };
+    let _ = catch_unwind(AssertUnwindSafe(|| {
+        let word = text(&mut env, &word)?;
+        let values = open.dictionary.next_letters(&fold(&word));
+        env.set_float_array_region(&chances, 0, &values).ok()
+    }));
 }
 
 /// Returns the words, and fills `confidence` and `score` in the same order.

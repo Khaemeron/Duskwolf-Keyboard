@@ -223,6 +223,34 @@ impl<B: Deref<Target = [u8]>> Dictionary<B> {
         low..end
     }
 
+    /// How likely each letter from a to z is to follow this folded prefix; all zero when no
+    /// word starts with it.
+    pub fn next_letters(&self, prefix: &str) -> [f32; 26] {
+        let mut chances = [0.0f32; 26];
+        if prefix.is_empty() {
+            return chances;
+        }
+        let mut at = self.spelled(prefix).start;
+        while at < self.words {
+            let entry = self.entry(at);
+            let Some(rest) = entry.key.strip_prefix(prefix) else {
+                break;
+            };
+            if let Some(next) = rest.chars().next().filter(char::is_ascii_lowercase) {
+                if entry.flags & (NOT_A_WORD | OFFENSIVE) == 0 {
+                    // Frequencies are on a logarithmic scale.
+                    chances[(next as u8 - b'a') as usize] += (entry.freq as f32 * 0.06).exp();
+                }
+            }
+            at += 1;
+        }
+        let total: f32 = chances.iter().sum();
+        if total > 0.0 {
+            chances.iter_mut().for_each(|c| *c /= total);
+        }
+        chances
+    }
+
     /// The entry with exactly this spelling, capitals and accents included.
     pub fn find(&self, word: &str) -> Option<usize> {
         self.spelled(&fold(word))

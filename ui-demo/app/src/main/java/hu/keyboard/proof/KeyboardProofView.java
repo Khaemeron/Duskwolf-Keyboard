@@ -263,6 +263,48 @@ public final class KeyboardProofView extends View {
                 || !predictions.isEmpty());
   }
 
+  private String nextPrefix = "";
+  private float[] nextLetters;
+
+  /** How likely each letter from a to z is to follow the typed prefix. */
+  void setNextLetters(String prefix, float[] chances) {
+    nextPrefix = prefix;
+    nextLetters = chances;
+  }
+
+  private static int letter(Key key) {
+    if (key.label.length() != 1) return -1;
+    int index = Character.toLowerCase(key.label.charAt(0)) - 'a';
+    return index >= 0 && index < 26 ? index : -1;
+  }
+
+  /** The neighbouring letter instead, when it is much the likelier one and the touch is close. */
+  private Key predicted(Key touched, List<Key> keys, float x) {
+    int index = letter(touched);
+    if (index < 0 || nextLetters == null || privateEditor || numericEditor
+        || !page.equals("letters")) return touched;
+    // Chances for an older prefix are ignored rather than guessed from.
+    String typed = suggestions.typed();
+    if (typed.isEmpty() || !typed.equalsIgnoreCase(nextPrefix)) return touched;
+    boolean right = x > touched.rect.centerX();
+    Key other = null;
+    for (Key key : keys) {
+      if (letter(key) < 0 || Math.abs(key.rect.centerY() - touched.rect.centerY()) > 1) continue;
+      if (right ? key.rect.left < touched.rect.right - 1 : key.rect.right > touched.rect.left + 1)
+        continue;
+      if (other == null || Math.abs(key.rect.centerX() - touched.rect.centerX())
+          < Math.abs(other.rect.centerX() - touched.rect.centerX())) other = key;
+    }
+    if (other == null) return touched;
+    float gap = right ? other.rect.left - touched.rect.right : touched.rect.left - other.rect.right;
+    // Not across the middle of a split keyboard.
+    if (gap > touched.rect.width() / 2) return touched;
+    float edge = right ? touched.rect.right + gap / 2 : touched.rect.left - gap / 2;
+    float past = right ? edge - x : x - edge;
+    return past < HitBias.reach(touched.rect.width(), nextLetters[index], nextLetters[letter(other)])
+        ? other : touched;
+  }
+
   public void setBlurred(boolean value) {
     if (blurred != value) {
       blurred = value;
@@ -1591,7 +1633,7 @@ public final class KeyboardProofView extends View {
         bestCenter = center;
       }
     }
-    return nearest;
+    return nearest == null ? null : predicted(nearest, keys, x);
   }
 
   private long ringerCheckedAt;

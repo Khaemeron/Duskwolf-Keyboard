@@ -1,5 +1,10 @@
 # Validation
 
+## Lycan 2, 2026-12-28
+
+Rust and Java unit tests cover next-letter prediction and the reach cap. An API 35 emulator
+run checks typing near a key edge and the look of the glass.
+
 ## Lycan 1 autocorrect, 2026-12-28
 
 Alpha's LatinIME engine and the Lycan Rust engine were run on a computer over the same

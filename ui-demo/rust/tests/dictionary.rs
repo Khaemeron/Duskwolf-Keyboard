@@ -38,3 +38,10 @@ fn refuses_damaged_files() {
     bytes.pop();
     assert!(Dictionary::open(bytes).is_none());
 }
+
+#[test]
+fn predicts_the_next_letter_of_a_prefix() {
+    let chances = open().next_letters("th");
+    assert!(chances[(b'e' - b'a') as usize] > 0.5);
+    assert!(open().next_letters("zzq").iter().all(|&c| c == 0.0));
+}
