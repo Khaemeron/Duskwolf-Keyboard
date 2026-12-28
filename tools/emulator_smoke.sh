@@ -43,3 +43,4 @@ shot trackpad-held
 adb shell input motionevent UP 470 1667; sleep 1; tap 381 1222; shot trackpad-after; crashes trackpad
 # The settings screen with the What's new note.
 prefs ''; adb shell am force-stop $P; adb shell am start -W -n $P/hu.keyboard.proof.SettingsActivity; shot whats-new; crashes whats-new
+# Lycan 3 run.
