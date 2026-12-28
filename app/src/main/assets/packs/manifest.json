@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "packs": [
+    {
+      "id": "fenrir",
+      "name": "Fenrir",
+      "moonName": "Blood Moon",
+      "wolfRank": "Lone Vanguard",
+      "lore": "Under the eclipse, the pack goes quiet. Fenrir cuts every ornament and still hits harder on every word, a Rust-forged blade with razor-sharp autocorrect and zero wasted weight.",
+      "traits": [
+        "Tiny footprint",
+        "Ferocious speed",
+        "Autocorrect to match Alpha",
+        "Minimal customization",
+        "Classic popups"
+      ],
+      "stats": [
+        {
+          "name": "Speed/Latency",
+          "rating": "MAX",
+          "bar": 5
+        },
+        {
+          "name": "Autocorrect/Word-Swap",
+          "rating": "S+",
+          "bar": 5
+        },
+        {
+          "name": "Customization",
+          "rating": "LOW",
+          "bar": 1
+        },
+        {
+          "name": "Footprint",
+          "rating": "TINY",
+          "bar": 1
+        }
+      ],
+      "engineFamily": "Rust-leaning",
+      "audioClip": "audio/howl.ogg",
+      "color": "#D2303F",
+      "purgePaths": [
+        "packs/fenrir"
+      ],
+      "files": [
+        {
+          "path": "audio/howl.ogg",
+          "sha256": "094a1ee3c4bae1a9fbe4c1bba953a6c5be683dac500dfb21e5bbf4c8f85f5960"
+        },
+        {
+          "path": "themes/moon.json",
+          "sha256": "812ba109d886b101684e53eded277778e539ed57e75d9431dc2517b6c61b3436"
+        }
+      ]
+    },
+    {
+      "id": "delta",
+      "name": "Delta",
+      "moonName": "Blue Moon",
+      "wolfRank": "Twin Fang / Striker",
+      "lore": "Fenrir's blood-brother under a colder sky. Delta keeps the sharp discipline, trading Rust's raw minimalism for a C++ touch engine and its own tactile pulse.",
+      "traits": [
+        "Distinct haptics",
+        "Seamless hitboxes",
+        "Spacebar trackpad in two directions",
+        "Mild customization at most"
+      ],
+      "stats": [
+        {
+          "name": "Speed/Latency",
+          "rating": "HIGH+",
+          "bar": 4
+        },
+        {
+          "name": "Haptics/Feel",
+          "rating": "MAX",
+          "bar": 5
+        },
+        {
+          "name": "Customization",
+          "rating": "LOW-MID",
+          "bar": 2
+        },
+        {
+          "name": "Footprint",
+          "rating": "LEAN",
+          "bar": 2
+        }
+      ],
+      "engineFamily": "Mostly C++",
+      "audioClip": "audio/howl.ogg",
+      "color": "#3A78E0",
+      "purgePaths": [
+        "packs/delta"
+      ],
+      "files": [
+        {
+          "path": "audio/howl.ogg",
+          "sha256": "8161b2e3fff3d5c526cda1c6bb84d673f84f9b875a3b314b7754af98dc04efd8"
+        },
+        {
+          "path": "themes/moon.json",
+          "sha256": "5f690b131bfc7826f018efdf4681178c9f9c77609440687e20d9fd77de1f2e73"
+        }
+      ]
+    },
+    {
+      "id": "alpha",
+      "name": "Alpha",
+      "moonName": "Dusk Moon",
+      "wolfRank": "Sovereign Pack-Weaver",
+      "lore": "At twilight, the territory opens wide. Alpha is the polyglot heavyweight: big, feature-packed, and built for maximum freedom of expression without giving up snappy typing.",
+      "traits": [
+        "Extra themes",
+        "Sound banks",
+        "Transparent skins",
+        "Strong autocorrect",
+        "Maximum customization"
+      ],
+      "stats": [
+        {
+          "name": "Speed/Latency",
+          "rating": "HIGH",
+          "bar": 4
+        },
+        {
+          "name": "Autocorrect/Word-Swap",
+          "rating": "S",
+          "bar": 4
+        },
+        {
+          "name": "Customization",
+          "rating": "MAX",
+          "bar": 5
+        },
+        {
+          "name": "Footprint",
+          "rating": "HEAVY",
+          "bar": 5
+        }
+      ],
+      "engineFamily": "Polyglot",
+      "audioClip": "audio/howl.ogg",
+      "color": "#E08A3C",
+      "purgePaths": [
+        "packs/alpha"
+      ],
+      "files": [
+        {
+          "path": "audio/howl.ogg",
+          "sha256": "43add2a651875c11f6e7c78bc8983eb8793b2b42f6294d848e70589170e06b54"
+        },
+        {
+          "path": "themes/moon.json",
+          "sha256": "8d044f35a827503d2f7275bb68704d4a8c67de3568c41398a679d384cc1c335c"
+        }
+      ]
+    },
+    {
+      "id": "lycan",
+      "name": "Lycan",
+      "moonName": "Plum Moon",
+      "wolfRank": "Moonborn Hybrid",
+      "lore": "Born where the crimson and indigo moons cross. Lycan runs lean like Fenrir, strikes like Delta, and reads your next letter before your thumb lands.",
+      "traits": [
+        "Predictive touch areas",
+        "Delta's firm and light vibration",
+        "Spacebar trackpad",
+        "Plum glass theme"
+      ],
+      "stats": [
+        {
+          "name": "Speed/Latency",
+          "rating": "MAX",
+          "bar": 5
+        },
+        {
+          "name": "Autocorrect/Word-Swap",
+          "rating": "S+",
+          "bar": 5
+        },
+        {
+          "name": "Haptics/Feel",
+          "rating": "MAX",
+          "bar": 5
+        },
+        {
+          "name": "Footprint",
+          "rating": "LEAN",
+          "bar": 2
+        }
+      ],
+      "engineFamily": "Rust",
+      "audioClip": "audio/howl.ogg",
+      "color": "#C0478C",
+      "purgePaths": [
+        "packs/lycan"
+      ],
+      "files": [
+        {
+          "path": "audio/howl.ogg",
+          "sha256": "92fa1eb0fb14d62fd63b81760885da2abc0ee01b70f64305c66bcf92fa209fc3"
+        },
+        {
+          "path": "themes/moon.json",
+          "sha256": "4032377bd1259708d6cee19185e83956d52f867a013b20d599e0878776c48cb7"
+        }
+      ]
+    }
+  ]
+}

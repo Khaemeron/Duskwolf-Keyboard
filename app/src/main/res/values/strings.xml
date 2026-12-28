@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Ultima Moonring</string>
+    <string name="title">Ultima Moonring</string>
+    <string name="subtitle">Choose Your Pack</string>
+    <string name="hint">Swipe to turn the ring. Tap a moon to inspect it.</string>
+    <string name="confirm">Confirm Pack</string>
+    <string name="purge_notice">Only this pack is unpacked; other pack files are cleared from app storage.</string>
+    <string name="purge_failed">Nothing changed: %1$s</string>
+    <string name="active_pack">%1$s is sworn in</string>
+    <string name="enable">Enable the Moonring keyboard</string>
+    <string name="purge_reoath">Purge &amp; Re-Oath</string>
+    <string name="purge_explain">Opens App info. Tap Storage, then Clear data, and open Ultima Moonring again. This also erases saved words.</string>
+    <string name="reset_pack">Reset pack only</string>
+    <string name="reset_explain">Returns to the Throne Room and keeps your saved words.</string>
+    <string name="shell_notice">%1$s\nThis pack\'s keys are not built into Moonring yet.</string>
+    <string name="shell_unsworn">Open Ultima Moonring and choose a pack.</string>
+    <string name="switch_keyboard">Switch keyboard</string>
+</resources>
