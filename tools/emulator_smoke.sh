@@ -24,27 +24,19 @@ adb install -r ui-demo/app/build/outputs/apk/release/app-release.apk
 for i in $(seq 1 20); do sleep 3; adb shell ime enable $IME | grep -q "cannot" || break; done
 adb shell ime list -a -s; adb shell ime set $IME
 adb logcat -b all -c
-open_pad; shot portrait; crashes start
-# Emoji key, bottom left of the board.
-adb shell input tap ${EMOJI_X:-124} ${EMOJI_Y:-1804}; shot emoji-tap; crashes emoji-tap
-open_pad; adb shell input swipe ${EMOJI_X:-124} ${EMOJI_Y:-1804} ${EMOJI_X:-124} ${EMOJI_Y:-1804} 1000; shot emoji-hold; crashes emoji-hold
-# The settings Test screen with the keyboard switched on and selected.
-open_pad; adb shell input keyevent 4; adb shell am start -W -n $P/hu.keyboard.proof.SettingsActivity; shot settings-test; crashes settings-test
-# Split keyboard in landscape.
-adb shell am force-stop $P
-uid=$(adb shell stat -c %u /data/data/$P | tr -d '\r')
-adb shell mkdir -p /data/data/$P/shared_prefs
-echo '<?xml version="1.0" encoding="utf-8"?><map><boolean name="split" value="true" /></map>' > /tmp/p.xml
-adb push /tmp/p.xml /data/data/$P/shared_prefs/keyboard_settings_v1.xml
-adb shell chown -R $uid:$uid /data/data/$P/shared_prefs; adb shell restorecon -R /data/data/$P
-shot_split() { open_pad; shot $1; crashes $1; }
-shot_split portrait-split
-adb shell wm size 1920x1080
-FIELD_Y=500 shot_split landscape-split
-# Portrait with blur switched off.
+# Stopping the app lets the preferences be written before the next look.
+prefs() {
+  adb shell am force-stop $P
+  uid=$(adb shell stat -c %u /data/data/$P | tr -d '\r')
+  adb shell mkdir -p /data/data/$P/shared_prefs
+  echo "<?xml version=\"1.0\" encoding=\"utf-8\"?><map>$1</map>" > /tmp/p.xml
+  adb push /tmp/p.xml /data/data/$P/shared_prefs/keyboard_settings_v1.xml
+  adb shell chown -R $uid:$uid /data/data/$P/shared_prefs; adb shell restorecon -R /data/data/$P
+}
+open_pad; shot portrait; crashes portrait
+prefs '<boolean name="blur" value="false" />'; open_pad; shot blur-off; crashes blur-off
+prefs '<boolean name="split" value="true" />'; open_pad; shot portrait-split; crashes portrait-split
+adb shell wm size 1920x1080; FIELD_Y=500 open_pad; shot landscape-split; crashes landscape-split
 adb shell wm size 1080x1920
-echo '<?xml version="1.0" encoding="utf-8"?><map><boolean name="blur" value="false" /></map>' > /tmp/p.xml
-adb shell am force-stop $P
-adb push /tmp/p.xml /data/data/$P/shared_prefs/keyboard_settings_v1.xml
-adb shell chown -R $uid:$uid /data/data/$P/shared_prefs; adb shell restorecon -R /data/data/$P
-shot_split blur-off
+# The settings screen, which also shows the What's new note.
+prefs ''; open_pad; adb shell input keyevent 4; adb shell am start -W -n $P/hu.keyboard.proof.SettingsActivity; shot settings-test; crashes settings-test

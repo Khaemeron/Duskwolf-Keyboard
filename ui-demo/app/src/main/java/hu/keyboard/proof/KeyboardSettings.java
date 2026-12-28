@@ -55,7 +55,7 @@ public final class KeyboardSettings {
 
   /** The board behind the keys. */
   int boardColor(boolean blurred) {
-    if (skin() != null) return blurred ? skin().board & 0x00ffffff | 0xb0000000 : skin().board;
+    if (skin() != null) return blurred ? skin().board & 0x00ffffff | 0xda000000 : skin().board;
     return dark() ? 0xfc2c2c2c : 0xf2e3e3e5;
   }
 
