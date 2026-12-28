@@ -2,7 +2,7 @@
 # Screenshots of the split and full keyboard on a tall phone with a camera cutout.
 P=hu.keyboard.proof
 PREFS=keyboard_settings_v1
-IME=$P/hu.keyboard.proof.KeyboardService
+IME=$P/.KeyboardService
 shot() {
   sleep 4
   adb exec-out screencap -p > /tmp/s.png
@@ -26,6 +26,7 @@ adb shell cmd overlay enable com.android.internal.display.cutout.emulation.tall
 adb shell settings put system accelerometer_rotation 0
 adb install -r ui-demo/app/build/outputs/apk/release/app-release.apk
 for i in $(seq 1 20); do sleep 3; adb shell ime enable $IME | grep -q "cannot" || break; done
+adb shell ime list -a -s; adb shell ime set $IME
 adb logcat -b all -c
 split true; open_pad 540 500; shot portrait-split
 adb shell settings put system user_rotation 1; sleep 4
