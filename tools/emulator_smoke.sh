@@ -29,3 +29,4 @@ start; shot settings-first; crashes settings-first
 # Dismiss the note, then open the Look tab (second of four at the bottom).
 adb shell input keyevent 4; sleep 2; shot settings-home; crashes settings-home
 adb shell input tap 405 1800; shot settings-look; crashes settings-look
+# Settings-only pass.
