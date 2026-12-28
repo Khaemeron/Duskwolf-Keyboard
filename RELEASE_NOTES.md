@@ -1,7 +1,6 @@
-**Duskwolf Lycan 2**
+**Duskwolf Lycan 3**
 
-- The app is now called Duskwolf Lycan
-- Predictive touch areas: likely next letters are a little easier to hit; the keys look the same
-- The glass is now see-through and blurred, like Duskwolf Glass (Blur switch under Look)
+- Hold the space bar and the whole keyboard becomes a trackpad, moving the cursor in any direction
+- Blur and its switch removed: the plum board is solid
 
 **To install:** uninstall the old Lycan first, then open the APK and turn Duskwolf Lycan on in the keyboard settings.

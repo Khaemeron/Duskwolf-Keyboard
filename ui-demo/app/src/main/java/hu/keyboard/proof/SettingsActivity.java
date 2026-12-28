@@ -471,10 +471,8 @@ public final class SettingsActivity extends Activity {
     section(getString(R.string.keyboard));
     row(getString(R.string.appearance_feedback), "", getString(R.string.appearance_summary),
         () -> open("appearance"), false);
-    toggle(getString(R.string.blur), "blur", true);
     toggle(getString(R.string.key_shadows), "shadows", true);
     toggle(getString(R.string.animations), "animations", true);
-    note(getString(R.string.blur_note));
     toggle(getString(R.string.key_hints), "key_hints", false);
     row("Emoji", "", getString(R.string.emoji_summary), () -> open("emoji"), false);
   }

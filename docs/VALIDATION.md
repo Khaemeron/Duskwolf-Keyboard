@@ -1,5 +1,10 @@
 # Validation
 
+## Lycan 3, 2026-12-28
+
+A Java unit test covers the trackpad steps. An API 35 emulator run holds the space bar,
+drags, and checks where the next letter lands.
+
 ## Lycan 2, 2026-12-28
 
 Rust and Java unit tests cover next-letter prediction and the reach cap. An API 35 emulator

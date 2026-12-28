@@ -44,6 +44,8 @@ public final class KeyboardProofView extends View {
 
     void cursor(int direction);
 
+    void cursorLine(int direction);
+
     void popup(boolean shown);
 
     default void deleteWord() {
@@ -102,8 +104,6 @@ public final class KeyboardProofView extends View {
   private float imeBoardPixels;
   private CompositionSession.Suggestions suggestions = CompositionSession.Suggestions.NONE;
   private String clipPreview, dictation;
-  // True while the window blurs what is behind it; the tint then can be lighter (frosted glass).
-  private boolean blurred;
   private int stripSlot = -1, deleteRepeats;
 
   /** Height of the suggestion strip in board units; landscape units are shorter, so it gets more. */
@@ -305,13 +305,6 @@ public final class KeyboardProofView extends View {
         ? other : touched;
   }
 
-  public void setBlurred(boolean value) {
-    if (blurred != value) {
-      blurred = value;
-      invalidate();
-    }
-  }
-
   /** Dictation status or live text in the strip; null when not dictating. */
   public void setDictation(String value) {
     dictation = value;
@@ -347,6 +340,34 @@ public final class KeyboardProofView extends View {
   }
 
   private float spaceX, touchX, touchY;
+  /** Held space bar: the whole keyboard is a trackpad until the finger lifts. */
+  private static final int TRACKPAD_HOLD_MS = 350;
+  private final Trackpad pad = new Trackpad();
+  private boolean trackpad;
+  private float fingerX, fingerY;
+  private final Runnable trackpadHold = () -> {
+    if (pressed == null || longPressed || !pressed.label.equals("space")) return;
+    trackpad = true;
+    longPressed = true;
+    pressed = null;
+    pad.start(fingerX, fingerY);
+    performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+    redraw();
+  };
+
+  private void moveCursor(float x, float y) {
+    pad.move(x, y);
+    if (pad.columns == 0 && pad.lines == 0) return;
+    for (int i = Math.abs(pad.columns); i > 0; i--) output.cursor(Integer.signum(pad.columns));
+    for (int i = Math.abs(pad.lines); i > 0; i--) output.cursorLine(Integer.signum(pad.lines));
+    tap();
+  }
+
+  private void endTrackpad() {
+    if (!trackpad) return;
+    trackpad = false;
+    redraw();
+  }
   // Swipe typing: the path of the finger since it landed on a letter.
   private boolean swipeCandidate, swiping;
   private boolean deleteSwiping;
@@ -374,6 +395,7 @@ public final class KeyboardProofView extends View {
       boolean capitals, boolean numbers, boolean sensitive, String action, boolean primary) {
     primaryEnter = primary;
     emojiDown = false;
+    trackpad = false;
     utilityDown.setEmpty();
     handler.removeCallbacksAndMessages(null);
     endSwipe();
@@ -630,6 +652,7 @@ public final class KeyboardProofView extends View {
   public void refreshSettings() {
     handler.removeCallbacksAndMessages(null);
     emojiDown = false;
+    trackpad = false;
     utilityDown.setEmpty();
     pressed = null;
     popupKey = null;
@@ -775,12 +798,12 @@ public final class KeyboardProofView extends View {
     else if (drawingBoard && isDark()) {
       if (color == Color.BLACK) color = Color.WHITE;
       else if (color == Color.WHITE) color = 0xe0444548;
-      else if (color == BOARD) color = settings.boardColor(blurred);
+      else if (color == BOARD) color = settings.boardColor();
       else if (color == Color.rgb(183, 184, 190)) color = 0x665a5b5e;
       else if (color == Color.rgb(230, 231, 235)) color = 0xa088898c;
       else if (color == Color.rgb(211, 212, 218)) color = 0x716b6c6f;
       else if (color == Color.rgb(230, 230, 234)) color = 0x9278797c;
-    } else if (drawingBoard && color == BOARD) color = settings.boardColor(blurred);
+    } else if (drawingBoard && color == BOARD) color = settings.boardColor();
     paint.setColor(color);
     paint.setStyle(Paint.Style.FILL);
     paint.setTextAlign(Paint.Align.LEFT);
@@ -923,7 +946,7 @@ public final class KeyboardProofView extends View {
     float bottom = H + underBoard();
     int width = Math.round(W * scale), height = Math.round((bottom - top) * boardHeight * scale);
     if (width <= 0 || height <= 0) return;
-    Bitmap picture = skin.scenery(getContext(), width, height, blurred);
+    Bitmap picture = skin.scenery(getContext(), width, height);
     if (picture != sceneryBitmap) {
       sceneryBitmap = picture;
       sceneryShader = new BitmapShader(picture, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
@@ -1014,7 +1037,7 @@ public final class KeyboardProofView extends View {
       int keyColor =
           dark
               ? (down ? 0x55ffffff : 0x2affffff)
-              : (down ? 0xe6d9d9dc : blurred ? 0xc8ffffff : 0xf0ffffff);
+              : (down ? 0xe6d9d9dc : 0xf0ffffff);
       if (settings.keyColor(down) != 0) keyColor = settings.keyColor(down);
       String theme = settings.text("theme", "system");
       boolean eink = theme.equals("eink");
@@ -1143,6 +1166,13 @@ public final class KeyboardProofView extends View {
       }
     }
     drawTrace(c);
+    if (trackpad) {
+      // A wash of the board colour over each cap fades its label.
+      paint.reset();
+      paint.setAntiAlias(true);
+      paint.setColor(settings.boardColor() & 0x00ffffff | 0xc0000000);
+      for (Key k : visibleKeys()) c.drawRoundRect(k.rect, radiusX, radiusY, paint);
+    }
     if (pressed != null && popupKey == null && !(imeMode && settings.landscape())) {
       c.save();
       grow(c, pressShownAt, 70, pressed.rect.centerX(), pressed.rect.bottom);
@@ -1159,7 +1189,7 @@ public final class KeyboardProofView extends View {
   private int functionColor(boolean down, boolean dark) {
     int key = settings.keyColor(down);
     if (key == 0) return dark ? (down ? 0x55ffffff : 0x14ffffff) : (down ? 0xffffffff : 0xffadb4be);
-    int board = settings.boardColor(blurred), mixed = 0;
+    int board = settings.boardColor(), mixed = 0;
     for (int shift = 0; shift < 32; shift += 8)
       mixed |= ((((key >>> shift) & 255) + ((board >>> shift) & 255)) / 2) << shift;
     return mixed;
@@ -2058,7 +2088,7 @@ public final class KeyboardProofView extends View {
       if (index < 0) return true;
     }
     if (action == MotionEvent.ACTION_POINTER_DOWN) {
-      if (popupKey != null) return true;
+      if (popupKey != null || trackpad) return true;
       clearUtility();
       handler.removeCallbacksAndMessages(null);
       symbolArmed = false;
@@ -2084,6 +2114,12 @@ public final class KeyboardProofView extends View {
         y = (screenY - shiftY - H * (1 - boardHeight)) / boardHeight;
     touchX = x;
     touchY = y;
+    fingerX = x;
+    fingerY = y;
+    if (action == MotionEvent.ACTION_MOVE && trackpad) {
+      moveCursor(x, y);
+      return true;
+    }
     if (action == MotionEvent.ACTION_DOWN) {
       activePointer = e.getPointerId(index);
       if (!imeMode && screenY >= 650 && screenY <= 750) {
@@ -2202,13 +2238,7 @@ public final class KeyboardProofView extends View {
           handler.postDelayed(repeatDelete, settings.number("delete_delay", 250));
         } else if (imeMode && pressed.label.equals("space"))
           handler.postDelayed(
-              () -> {
-                if (pressed != null && pressed.label.equals("space") && !longPressed) {
-                  longPressed = true;
-                  output.next();
-                }
-              },
-              Math.max(450, settings.number("long_press", 250)));
+              trackpadHold, Math.max(TRACKPAD_HOLD_MS, settings.number("long_press", 250)));
         else if (imeMode && pressed.label.equals("123") && page.equals("letters")) {
           symbolArmed = true;
           slideX = x;
@@ -2322,6 +2352,11 @@ public final class KeyboardProofView extends View {
     if (action == MotionEvent.ACTION_UP) {
       handler.removeCallbacksAndMessages(null);
       clearUtility();
+      if (trackpad) {
+        endTrackpad();
+        activePointer = -1;
+        return true;
+      }
       if (emojiDown) {
         emojiDown = false;
         activePointer = -1;
@@ -2373,6 +2408,7 @@ public final class KeyboardProofView extends View {
     if (action == MotionEvent.ACTION_CANCEL) {
       handler.removeCallbacksAndMessages(null);
       clearUtility();
+      endTrackpad();
       resetSymbolSlide();
       endSwipe();
       emojiDown = false;

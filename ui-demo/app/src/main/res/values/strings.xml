@@ -262,8 +262,6 @@
     <string name="second_language_note">"Its common words are left uncorrected and offered as completions. Swipe and autocorrect still follow the active language."</string>
     <string name="follow_system">"Follow system"</string>
     <string name="whats_new_title" translatable="false">"What\'s new in %1$s"</string>
-    <string name="whats_new_body" translatable="false">"• Likely next letters are easier to hit\n• See-through blurred glass, like Duskwolf Glass\n• The app is now called Duskwolf Lycan"</string>
+    <string name="whats_new_body" translatable="false">"• Hold the space bar to use the keyboard as a trackpad\n• Blur removed: the board is now solid"</string>
     <string name="whats_new_ok" translatable="false">"Got it"</string>
-    <string name="blur">"Blur"</string>
-    <string name="blur_note">"Blur: see-through and blurred behind the keyboard. Off makes it solid and saves a little battery."</string>
 </resources>

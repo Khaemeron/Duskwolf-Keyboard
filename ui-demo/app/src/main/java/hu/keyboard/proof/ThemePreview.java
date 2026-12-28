@@ -31,7 +31,7 @@ final class ThemePreview extends View {
     clip.addRoundRect(0, 0, w, h, 14 * dp, 14 * dp, Path.Direction.CW);
     c.save();
     c.clipPath(clip);
-    c.drawColor(look.boardColor(false) | 0xff000000);
+    c.drawColor(look.boardColor() | 0xff000000);
     Skin skin = look.skin();
     if (skin != null) {
       if (scenery == null || scenery.getWidth() != (int) w || scenery.getHeight() != (int) h)

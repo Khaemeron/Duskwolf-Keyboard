@@ -178,7 +178,7 @@ public final class EmbeddedEmojiView extends LinearLayout {
     canvas.save();
     canvas.scale(scale, scale);
     KeyboardProofView.drawSurface(canvas, 0, getHeight() / scale,
-        settings.boardColor(true), dark, false);
+        settings.boardColor(), dark, false);
     canvas.restore();
   }
 

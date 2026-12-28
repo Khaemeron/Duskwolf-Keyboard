@@ -40,7 +40,6 @@ public final class KeyboardService extends InputMethodService implements Keyboar
   private static final long DOUBLE_SPACE_MS = 700;
   private final ClipboardManager.OnPrimaryClipChangedListener clipListener = this::clipCopied;
   private Dictation dictation;
-  private final java.util.function.Consumer<Boolean> blurListener = enabled -> applyWindowTheme();
   // Decided when dictation starts: the space and capital the recognized text needs here.
   private String dictationSpace = "", dictationPartial = "";
   private boolean dictationCaps;
@@ -191,16 +190,12 @@ public final class KeyboardService extends InputMethodService implements Keyboar
               }
             });
     settings.prefs.registerOnSharedPreferenceChangeListener(listener);
-    WindowManager wm = getSystemService(WindowManager.class);
-    if (wm != null) wm.addCrossWindowBlurEnabledListener(getMainExecutor(), blurListener);
   }
 
   @Override
   public void onDestroy() {
     stripHandler.removeCallbacks(releaseStrip);
     inputViewActive = false;
-    WindowManager wm = getSystemService(WindowManager.class);
-    if (wm != null) wm.removeCrossWindowBlurEnabledListener(blurListener);
     if (dictation != null) dictation.cancel();
     clipboardOffer.clear();
     if (clipboard != null) clipboard.removePrimaryClipChangedListener(clipListener);
@@ -279,7 +274,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     autofillChips.setPadding(dp(8), dp(4), dp(8), dp(4));
     android.widget.HorizontalScrollView scroller = new android.widget.HorizontalScrollView(this);
     scroller.setHorizontalScrollBarEnabled(false);
-    scroller.setBackgroundColor(settings.boardColor(false) | 0xff000000);
+    scroller.setBackgroundColor(settings.boardColor() | 0xff000000);
     scroller.addView(autofillChips);
     scroller.setPadding(insetLeft, 0, insetRight, 0);
     autofillRow = scroller;
@@ -823,11 +818,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
             || variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD;
   }
 
-  /**
-   * Frosted glass: the window blurs only what lies behind its own rounded bounds (FLAG_BLUR_BEHIND
-   * would blur the whole app). Off while an accent popup enlarges the window, since the room above
-   * the board would show as a blurred band, and when the system disables cross-window blur.
-   */
+  /** The solid board fills the window, which is see-through only above its rounded top. */
   private void applyWindowTheme() {
     if (getWindow() == null || getWindow().getWindow() == null) return;
     Window window = getWindow().getWindow();
@@ -842,22 +833,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     attrs.setBlurBehindRadius(0);
     window.setAttributes(attrs);
     window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-    // Blur is the user's choice: it costs the graphics chip some time on every frame. The system
-    // also switches it off itself, for example in Battery Saver, and then the board is solid.
-    WindowManager wm = getSystemService(WindowManager.class);
-    boolean blur = settings.enabled("blur", true) && wm != null && wm.isCrossWindowBlurEnabled();
-    float density = getResources().getDisplayMetrics().density;
-    if (blur) {
-      android.graphics.drawable.GradientDrawable shape =
-          new android.graphics.drawable.GradientDrawable();
-      shape.setColor(Color.TRANSPARENT);
-      float r = settings.landscape()
-          ? (settings.enabled("split", false) ? 24 : 4) * density : width() * 86f / 1179f;
-      shape.setCornerRadii(new float[] {r, r, r, r, 0, 0, 0, 0});
-      window.setBackgroundDrawable(shape);
-    }
-    window.setBackgroundBlurRadius(blur ? Math.round(72 * density) : 0);
-    if (keyboard != null) keyboard.setBlurred(blur);
+    window.setBackgroundBlurRadius(0);
   }
 
   private int insetLeft, insetRight, insetBottom;
@@ -1641,12 +1617,20 @@ public final class KeyboardService extends InputMethodService implements Keyboar
 
   @Override
   public void cursor(int direction) {
+    move(direction > 0 ? KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_LEFT);
+  }
+
+  @Override
+  public void cursorLine(int direction) {
+    move(direction > 0 ? KeyEvent.KEYCODE_DPAD_DOWN : KeyEvent.KEYCODE_DPAD_UP);
+  }
+
+  private void move(int key) {
     endDictation();
     if (searching) return;
     composition.finish();
     InputConnection ic = getCurrentInputConnection();
     if (ic != null) {
-      int key = direction > 0 ? KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_LEFT;
       ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key));
       ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, key));
     }

@@ -15,7 +15,6 @@ final class Skin {
 
   private static final Skin LYCAN = new Skin();
   private Bitmap scenery;
-  private boolean sceneryGlass;
 
   static Skin of(String id) {
     return id.equals("lycan") ? LYCAN : null;
@@ -26,28 +25,20 @@ final class Skin {
   }
 
   /** The background at the board's pixel size, painted once and then reused. */
-  Bitmap scenery(Context context, int width, int height, boolean glass) {
-    if (scenery == null || glass != sceneryGlass
-        || scenery.getWidth() != width || scenery.getHeight() != height) {
-      scenery = render(context, width, height, glass);
-      sceneryGlass = glass;
+  Bitmap scenery(Context context, int width, int height) {
+    if (scenery == null || scenery.getWidth() != width || scenery.getHeight() != height) {
+      scenery = render(context, width, height);
     }
     return scenery;
   }
 
   /** Paints a new background; previews use this so they do not disturb the keyboard's copy. */
   Bitmap render(Context context, int width, int height) {
-    return render(context, width, height, false);
-  }
-
-  /** Glass lets the blurred app show through; otherwise the board is solid. */
-  private Bitmap render(Context context, int width, int height, boolean glass) {
     Bitmap picture = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
     Canvas c = new Canvas(picture);
     Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-    c.drawColor(glass ? board & 0x00ffffff | 0x60000000 : board);
-    if (glass) gradient(c, p, 0, 0, width, height, 0x48c02878, 0x10401060, 0x40902078);
-    else gradient(c, p, 0, 0, width, height, 0x70a0185a, 0x08401060, 0x70781058);
+    c.drawColor(board);
+    gradient(c, p, 0, 0, width, height, 0x70a0185a, 0x08401060, 0x70781058);
     return picture;
   }
 

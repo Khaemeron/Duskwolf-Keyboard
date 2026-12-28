@@ -34,10 +34,12 @@ prefs() {
   adb shell chown -R $uid:$uid /data/data/$P/shared_prefs; adb shell restorecon -R /data/data/$P
 }
 open_pad; shot portrait; crashes portrait
-# Predictive touch areas: after "th", a tap just inside R must give E; the middle of R stays R.
+# Trackpad: type "The", hold space, drag two steps left and type R, which gives "Trhe".
 tap() { adb shell input tap $1 $2; sleep 1; }
-tap 487 1222; tap 646 1370; tap 342 1222; shot near-edge; crashes near-edge
-open_pad; tap 487 1222; tap 646 1370; tap 381 1222; shot middle; crashes middle
-prefs '<boolean name="blur" value="false" />'; open_pad; shot blur-off; crashes blur-off
+open_pad; tap 487 1222; tap 646 1370; tap 275 1222
+adb shell input motionevent DOWN 540 1667; sleep 1
+adb shell input motionevent MOVE 505 1667; adb shell input motionevent MOVE 470 1667
+shot trackpad-held
+adb shell input motionevent UP 470 1667; sleep 1; tap 381 1222; shot trackpad-after; crashes trackpad
 # The settings screen with the What's new note.
 prefs ''; adb shell am force-stop $P; adb shell am start -W -n $P/hu.keyboard.proof.SettingsActivity; shot whats-new; crashes whats-new
