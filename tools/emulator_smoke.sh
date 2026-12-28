@@ -24,13 +24,14 @@ adb shell wm size 1080x2340; adb shell wm density 420
 adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural
 adb shell cmd overlay enable com.android.internal.display.cutout.emulation.tall
 adb shell settings put system accelerometer_rotation 0
+adb shell cmd window fixed-to-user-rotation enabled
 adb install -r ui-demo/app/build/outputs/apk/release/app-release.apk
 for i in $(seq 1 20); do sleep 3; adb shell ime enable $IME | grep -q "cannot" || break; done
 adb shell ime list -a -s; adb shell ime set $IME
 adb logcat -b all -c
 split true; open_pad 540 500; shot portrait-split
-adb shell settings put system user_rotation 1; sleep 4
+adb shell cmd window user-rotation lock 1; sleep 5; adb shell dumpsys window displays | grep -E "cur=|rotation" | head -3
 open_pad 900 400; shot landscape-split
 split false; open_pad 900 400; shot landscape-full
-adb shell settings put system user_rotation 3; sleep 4
+adb shell cmd window user-rotation lock 3; sleep 5; adb shell dumpsys window displays | grep -E "cur=|rotation" | head -3
 split true; open_pad 900 400; shot landscape-split-flipped
