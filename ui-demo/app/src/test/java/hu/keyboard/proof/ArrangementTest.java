@@ -24,6 +24,18 @@ public class ArrangementTest {
   }
 
   @Test
+  public void splitHalvesMatch() {
+    for (boolean landscape : new boolean[] {true, false})
+      for (boolean address : new boolean[] {true, false}) {
+        var slots = Arrangement.split(ROWS, "shift", "123", landscape, address);
+        var spaces = slots.stream().filter(s -> s.label().equals("space")).toList();
+        assertEquals(2, spaces.size());
+        assertEquals(spaces.get(0).right() - spaces.get(0).left(),
+            spaces.get(1).right() - spaces.get(1).left(), .01f);
+      }
+  }
+
+  @Test
   public void keysStayOnScreenAndNeverOverlap() {
     for (boolean landscape : new boolean[] {true, false})
       for (boolean address : new boolean[] {true, false}) {

@@ -221,6 +221,20 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     root = new LinearLayout(this);
     root.setOrientation(LinearLayout.VERTICAL);
     root.setBackgroundColor(Color.TRANSPARENT);
+    root.setOnApplyWindowInsetsListener((v, insets) -> {
+      readInsets(insets);
+      return insets;
+    });
+    root.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+      public void onViewAttachedToWindow(View v) {
+        v.requestApplyInsets();
+      }
+
+      public void onViewDetachedFromWindow(View v) {}
+    });
+    // Rotation can move the window without new insets reaching this view, so look after layout.
+    root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) ->
+        v.post(() -> readInsets(v.getRootWindowInsets())));
     applyWindowTheme();
     showLetters(true);
     return root;
@@ -257,6 +271,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     scroller.setHorizontalScrollBarEnabled(false);
     scroller.setBackgroundColor(settings.boardColor(false) | 0xff000000);
     scroller.addView(autofillChips);
+    scroller.setPadding(insetLeft, 0, insetRight, 0);
     autofillRow = scroller;
     LinearLayout chips = autofillChips;
     android.view.View[] ready = new android.view.View[found.size()];
@@ -528,8 +543,8 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     if (keyboard == null || keyboard.getParent() != root) return;
     int base = boardHeight();
     android.view.ViewGroup.LayoutParams lp = keyboard.getLayoutParams();
-    if (lp.height != base + extraHeight(base)) {
-      lp.height = base + extraHeight(base);
+    if (lp.height != base + extraHeight(base) + insetBottom) {
+      lp.height = base + extraHeight(base) + insetBottom;
       keyboard.setLayoutParams(lp);
     }
   }
@@ -544,7 +559,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     if (keyboard == null || keyboard.getParent() != root || searching) return;
     // With autofill chips above the board the window top is theirs, so leave the insets alone.
     if (autofillRow != null && autofillRow.getParent() == root) return;
-    int board = boardHeight(), above = keyboard.getLayoutParams().height - board;
+    int board = boardHeight(), above = keyboard.getLayoutParams().height - insetBottom - board;
     int hidden = above - Math.round(board * keyboard.topRoom() / 906f);
     if (hidden <= 0) return;
     insets.contentTopInsets += hidden;
@@ -854,6 +869,17 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     if (getWindow() == null || getWindow().getWindow() == null) return;
     Window window = getWindow().getWindow();
     WindowManager.LayoutParams attrs = window.getAttributes();
+    if (uprightFitTypes < 0) {
+      uprightFitTypes = attrs.getFitInsetsTypes();
+      uprightCutoutMode = attrs.layoutInDisplayCutoutMode;
+    }
+    // Sideways, draw the whole width and down to the screen edge; upright stays as it was.
+    boolean sideways = settings.landscape();
+    window.setDecorFitsSystemWindows(!sideways);
+    window.setNavigationBarContrastEnforced(!sideways);
+    attrs.setFitInsetsTypes(sideways ? 0 : uprightFitTypes);
+    attrs.layoutInDisplayCutoutMode = sideways
+        ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS : uprightCutoutMode;
     attrs.flags &= ~WindowManager.LayoutParams.FLAG_BLUR_BEHIND;
     attrs.setBlurBehindRadius(0);
     window.setAttributes(attrs);
@@ -869,6 +895,56 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     blur = blur && !settings.text("theme", "system").equals("eink");
     window.setBackgroundBlurRadius(blur ? Math.round((glass ? 72 : 36) * density) : 0);
     if (keyboard != null) keyboard.setBlurred(blur);
+  }
+
+  private int uprightFitTypes = -1, uprightCutoutMode;
+  private int insetLeft, insetRight, insetBottom;
+
+  private void readInsets(WindowInsets insets) {
+    if (insets == null || root == null) return;
+    int left = 0, bottom = 0;
+    if (settings.landscape()) {
+      android.graphics.Insets sides = insets.getInsets(
+          WindowInsets.Type.navigationBars() | WindowInsets.Type.displayCutout());
+      // The same padding on both sides keeps the keyboard centred with a cutout on one edge.
+      left = Math.max(sides.left, sides.right);
+      int buttons = insets.getInsets(WindowInsets.Type.tappableElement()).bottom;
+      bottom = buttons > 0 ? Math.max(buttons, sides.bottom)
+          // The window may report nothing here; keep the bottom row off the gesture handle.
+          : Math.max(dp(16), Math.max(sides.bottom,
+              insets.getInsets(WindowInsets.Type.mandatorySystemGestures()).bottom));
+    }
+    if (left == insetLeft && left == insetRight && bottom == insetBottom) return;
+    insetLeft = insetRight = left;
+    insetBottom = bottom;
+    if (keyboard != null) {
+      keyboard.setInsets(insetLeft, insetRight, insetBottom);
+      if (keyboard.getParent() == root) applyHeight();
+    }
+    for (int i = 0; i < root.getChildCount(); i++) {
+      View child = root.getChildAt(i);
+      if (child != keyboard && child.getTag() instanceof int[] base) padPanel(child, base);
+    }
+  }
+
+  /** Adds a panel with its content clear of the insets; its background still fills the edges. */
+  private void addPanel(View panel, int height) {
+    int[] base = {panel.getPaddingLeft(), panel.getPaddingTop(), panel.getPaddingRight(),
+        panel.getPaddingBottom(), height};
+    panel.setTag(base);
+    addPanel(panel, height);
+    padPanel(panel, base);
+  }
+
+  private void padPanel(View panel, int[] base) {
+    int height = base[4];
+    int bottom = height < 0 ? 0 : insetBottom;
+    panel.setPadding(base[0] + insetLeft, base[1], base[2] + insetRight, base[3] + bottom);
+    android.view.ViewGroup.LayoutParams lp = panel.getLayoutParams();
+    if (lp != null && height >= 0) {
+      lp.height = height + bottom;
+      panel.setLayoutParams(lp);
+    }
   }
 
   private int width() {
@@ -954,7 +1030,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
       emojiResults = new LinearLayout(this);
       resultScroll.addView(emojiResults);
       panel.addView(resultScroll, new LinearLayout.LayoutParams(-1, dp(52)));
-      root.addView(panel);
+      addPanel(panel, -2);
       emojiResultOffset = 0;
       updateEmojiResults();
     }
@@ -968,7 +1044,8 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     int height = boardHeight();
     keyboard.setImeBoardPixels(height);
     keyboard.setSuggestionStrip(stripEnabled());
-    root.addView(keyboard, new LinearLayout.LayoutParams(-1, height + extraHeight(height)));
+    keyboard.setInsets(insetLeft, insetRight, insetBottom);
+    root.addView(keyboard, new LinearLayout.LayoutParams(-1, height + extraHeight(height) + insetBottom));
     showAutofill();
     // Height scaling is expressed by the renderer relative to actual width, including landscape.
     if (reset) {
@@ -1240,7 +1317,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
 
   private void present(ToolsPanel panel) {
     root.removeAllViews();
-    root.addView(panel, new LinearLayout.LayoutParams(-1, boardHeight()));
+    addPanel(panel, boardHeight());
     if (settings.animate()) {
       panel.setAlpha(0);
       panel.setTranslationY(dp(24));
@@ -1444,7 +1521,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
         Math.min(
             Math.round(width() * 1164f / 1179f),
             Math.round(getResources().getDisplayMetrics().heightPixels * 0.49f));
-    root.addView(panel, new LinearLayout.LayoutParams(-1, height));
+    addPanel(panel, height);
   }
 
   @Override

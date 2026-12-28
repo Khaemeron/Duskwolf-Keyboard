@@ -289,6 +289,6 @@
     <string name="second_language">"Second typing language"</string>
     <string name="second_language_note">"Its common words are left uncorrected and offered as completions. Swipe and autocorrect still follow the active language."</string>
     <string name="whats_new_title" translatable="false">"What\'s new in %1$s"</string>
-    <string name="whats_new_body" translatable="false">"• Voice typing now runs only on this phone\n• Translate has been removed\n• A What\'s new note after each update"</string>
+    <string name="whats_new_body" translatable="false">• Landscape split keyboard now has even sides\n• Both space bars are the same size</string>
     <string name="whats_new_ok" translatable="false">"Got it"</string>
 </resources>

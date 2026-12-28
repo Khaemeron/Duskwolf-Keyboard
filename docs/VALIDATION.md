@@ -1,5 +1,10 @@
 # Validation
 
+## Alpha 9 landscape split, 2026-12-27
+
+`ArrangementTest.splitHalvesMatch` covers the mirrored space bars. Portrait and
+landscape split were checked with emulator screenshots, not on a physical phone.
+
 ## iOS detail pass, 2026-11-19
 
 Compared on an iOS 27.2 Simulator (iPhone 18 Pro, stock keyboard; reference captures

@@ -2,6 +2,7 @@
 
 ## Duskwolf Keyboard additions
 
+- Alpha 9: the landscape keyboard is centred around the camera cutout and clear of the gesture handle; split space bars match.
 - Alpha 8: dictation is on-device only (no online recognizer fallback); Translate removed; "What's new" note on first launch; published as a GitHub Release signed with a throwaway key, so updating means uninstalling first.
 - Alpha 7: project files renamed to Duskwolf Keyboard.
 

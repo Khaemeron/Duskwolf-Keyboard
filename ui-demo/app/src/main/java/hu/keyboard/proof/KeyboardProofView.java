@@ -482,7 +482,7 @@ public final class KeyboardProofView extends View {
   protected void onDraw(Canvas c) {
     super.onDraw(c);
     scale = getWidth() / W;
-    shiftY = getHeight() / scale - H;
+    shiftY = (getHeight() - insetBottom) / scale - H;
     boardHeight = imeMode ? imeBoardPixels / (906f * scale) : settings.number("height", 100) / 100f;
     if (imeMode) c.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
     else c.drawColor(Color.rgb(252, 252, 252));
@@ -490,8 +490,11 @@ public final class KeyboardProofView extends View {
     c.scale(scale, scale);
     if (!imeMode) drawHost(c);
     String hand = imeMode && !emojiSearch ? settings.text("one_handed", "off") : "off";
-    widthFactor = hand.equals("off") || settings.landscape() || split() ? 1 : ONE_HANDED;
-    offsetX = widthFactor < 1 && hand.equals("right") ? W * (1 - widthFactor) : 0;
+    handFactor = hand.equals("off") || settings.landscape() || split() ? 1 : ONE_HANDED;
+    sideLeft = insetLeft / scale;
+    float usable = W - sideLeft - insetRight / scale;
+    widthFactor = handFactor * usable / W;
+    offsetX = sideLeft + (handFactor < 1 && hand.equals("right") ? usable * (1 - handFactor) : 0);
     float sx = scale * widthFactor, sy = scale * boardHeight, unit = Math.min(sx, sy * (imeMode && settings.landscape() ? 1.6f : 1.3f));
     glyphX = unit / sx;
     glyphY = unit / sy;
@@ -500,7 +503,7 @@ public final class KeyboardProofView extends View {
     drawingBoard = true;
 
     drawBackdrop(c);
-    if (widthFactor < 1) drawHandControls(c);
+    if (handFactor < 1) drawHandControls(c);
     c.translate(offsetX, 0);
     c.scale(widthFactor, 1);
     drawBoard(c);
@@ -810,17 +813,33 @@ public final class KeyboardProofView extends View {
   private void drawScenery(Canvas c, float top) {
     Skin skin = settings.skin();
     if (skin == null) return;
-    int width = Math.round(W * scale), height = Math.round((H - top) * boardHeight * scale);
+    int width = Math.round(W * scale), height = Math.round((H + underBoard() - top) * boardHeight * scale);
     if (width <= 0 || height <= 0) return;
     float upper = arranged() ? (split() ? 64 : 10) : 96;
     float lower = arranged() ? 0 : 130 * bottomCorners;
     sceneryClip.rewind();
-    sceneryClip.addRoundRect(new RectF(0, top, W, H),
+    sceneryClip.addRoundRect(new RectF(0, top, W, H + underBoard()),
         new float[] {upper, upper, upper, upper, lower, lower, lower, lower}, Path.Direction.CW);
     c.save();
     c.clipPath(sceneryClip);
-    c.drawBitmap(skin.scenery(getContext(), width, height), null, new RectF(0, top, W, H), null);
+    c.drawBitmap(skin.scenery(getContext(), width, height), null, new RectF(0, top, W, H + underBoard()), null);
     c.restore();
+  }
+
+  // Sideways only: the backdrop fills the cutout and gesture area, the keys stay clear of it.
+  private int insetLeft, insetRight, insetBottom;
+  private float sideLeft, handFactor = 1;
+
+  void setInsets(int left, int right, int bottom) {
+    if (left == insetLeft && right == insetRight && bottom == insetBottom) return;
+    insetLeft = left;
+    insetRight = right;
+    insetBottom = bottom;
+    invalidate();
+  }
+
+  private float underBoard() {
+    return insetBottom / (scale * boardHeight);
   }
 
   private void drawBackdrop(Canvas c) {
@@ -836,13 +855,14 @@ public final class KeyboardProofView extends View {
       // A flat full-width sheet: the phone-shaped outline would stretch into a pill.
       paint.setStyle(Paint.Style.FILL);
       float radius = split() ? 64 : 10;
-      c.drawRoundRect(0, top, W, H + 120, radius * glyphX, radius * glyphY, paint);
-    } else drawSurface(c, top, H, paint.getColor(), isDark(), emojiSearch);
+      c.drawRoundRect(0, top, W, H + underBoard() + 120, radius * glyphX, radius * glyphY, paint);
+    } else drawSurface(c, top, H + underBoard(), paint.getColor(), isDark(), emojiSearch);
   }
 
   /** The free side in one-handed mode: full width again, or move to the other side. */
   private void drawHandControls(Canvas c) {
-    float x = offsetX > 0 ? offsetX / 2 : W - W * (1 - widthFactor) / 2;
+    float usable = W - sideLeft - insetRight / scale, free = usable * (1 - handFactor);
+    float x = offsetX > sideLeft ? sideLeft + free / 2 : sideLeft + usable - free / 2;
     int ink = isDark() ? 0xffffffff : 0xff000000;
     paint.setTypeface(font);
     paint.setTextAlign(Paint.Align.CENTER);
@@ -852,7 +872,7 @@ public final class KeyboardProofView extends View {
       glyphs(c, x, y);
       paint.setStyle(Paint.Style.FILL);
       paint.setColor(ink);
-      c.drawText(i == 0 ? "\u2922" : offsetX > 0 ? "\u2039" : "\u203a", x, y + 32, paint);
+      c.drawText(i == 0 ? "\u2922" : offsetX > sideLeft ? "\u2039" : "\u203a", x, y + 32, paint);
       c.restore();
     }
   }
@@ -1937,8 +1957,8 @@ public final class KeyboardProofView extends View {
         invalidate();
         return true;
       }
-      if (widthFactor < 1 && (x < 0 || x > W) && y >= 1696) {
-        String side = offsetX > 0 ? "right" : "left";
+      if (handFactor < 1 && (x < 0 || x > W) && y >= 1696) {
+        String side = offsetX > sideLeft ? "right" : "left";
         settings.prefs.edit().putString("one_handed",
             y < 2020 ? "off" : side.equals("left") ? "right" : "left").apply();
         activePointer = -1;

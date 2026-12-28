@@ -86,7 +86,8 @@ final class Arrangement {
     float emoji = margin + wide + gap, space = emoji + small + gap;
     a.add(mode, margin, wide);
     a.add("emoji", emoji, small);
-    float rightStart = W - margin - 5 * pitch + gap, enter = W - margin - wide;
+    // The right half starts where the left one ends, mirrored, so both space bars match.
+    float rightStart = W - leftEnd, enter = W - margin - wide;
     float mic = enter - gap - small, rightEnd = mic - gap;
     if (address) {
       a.add("space", space, leftEnd - space - pitch);
