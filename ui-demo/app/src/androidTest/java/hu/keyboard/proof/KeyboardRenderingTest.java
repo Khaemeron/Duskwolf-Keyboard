@@ -37,7 +37,6 @@ public final class KeyboardRenderingTest {
     public void settings() {}
     public void next() {}
     public void cursor(int direction) {}
-    public void popup(boolean shown) {}
   };
 
   @Test

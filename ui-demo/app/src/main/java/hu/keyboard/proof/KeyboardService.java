@@ -22,7 +22,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
   private KeyboardSettings settings;
   private CorrectionManager correction;
   private CompositionSession composition;
-  private boolean sensitive, searching, popupVisible;
+  private boolean sensitive, searching;
   private String query = "";
   private TextView queryLabel;
   private LinearLayout emojiResults;
@@ -323,7 +323,6 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     swiped = null;
     forgetWiped();
     searching = false;
-    popupVisible = false;
     sensitive = isSensitive(info);
     clipboardOffer.clear();
     composition.forgetRejected();
@@ -558,7 +557,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     return false;
   }
 
-  /** Resizes the window when the strip or the accent popup room appears or goes away. */
+  /** Resizes the window when the strip room appears or goes away. */
   private void applyHeight() {
     if (keyboard == null || keyboard.getParent() != root) return;
     int base = boardHeight();
@@ -569,10 +568,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     }
   }
 
-  /**
-   * The accent popup room above the keys is left out of the content and touch insets, so the app
-   * neither jumps when a popup opens nor loses touches there.
-   */
+  /** The room above the keys is left out of the content and touch insets. */
   @Override
   public void onComputeInsets(Insets insets) {
     super.onComputeInsets(insets);
@@ -1010,10 +1006,9 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     }
   }
 
-  /** Strip height, plus what an open accent popup needs above it (including shadow clearance). */
+  /** Strip height above the keys. */
   private int extraHeight(int board) {
     int room = keyboard == null ? 0 : keyboard.topRoom();
-    if (popupVisible) room = Math.max(room, 460 + (keyboard == null ? 0 : keyboard.numberRoom()));
     return Math.round(board * room / 906f);
   }
 
@@ -1439,7 +1434,6 @@ public final class KeyboardService extends InputMethodService implements Keyboar
 
   private void showEmoji() {
     searching = false;
-    popupVisible = false;
     root.removeAllViews();
     EmbeddedEmojiView panel =
         new EmbeddedEmojiView(
@@ -1604,15 +1598,6 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     settings.setLanguage(language);
     // iOS names the new language inside the space bar instead of a separate notice.
     if (keyboard != null) keyboard.showLanguage(Languages.get(language).name());
-  }
-
-  @Override
-  public void popup(boolean shown) {
-    popupVisible = shown;
-    applyWindowTheme();
-    if (keyboard != null && keyboard.getParent() == root) {
-      applyHeight();
-    }
   }
 
   @Override

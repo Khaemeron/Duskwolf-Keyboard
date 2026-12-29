@@ -38,7 +38,7 @@ public final class KeyboardSettings {
     return java.util.Arrays.asList(THEMES).contains(theme) ? theme : THEMES[0];
   }
 
-  static final String[] THEMES = {"lycan"};
+  static final String[] THEMES = {"lycan", "system"};
 
   /** The illustrated theme in use, or null for the plain ones. */
   Skin skin() {
@@ -56,7 +56,7 @@ public final class KeyboardSettings {
   /** The board behind the keys. */
   int boardColor() {
     if (skin() != null) return skin().board;
-    return dark() ? 0xfc2c2c2c : 0xf2e3e3e5;
+    return dark() ? 0xff2c2c2c : 0xffe3e3e5;
   }
 
   /** A theme's own key cap colour, or 0 to keep the standard light and dark caps. */

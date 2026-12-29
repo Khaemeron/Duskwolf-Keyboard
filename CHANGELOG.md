@@ -2,6 +2,7 @@
 
 ## Duskwolf Keyboard additions
 
+- Lycan 4: Follow system theme; hold-character popups and hints removed from the code; less settings text.
 - Lycan 3: Delta's space-bar trackpad; blur and its switch removed.
 - Lycan 2: app renamed to Duskwolf Lycan; predictive touch areas (a likely next letter reaches up to 28% into a neighbour); lighter blurred glass with a 72 dp radius.
 - Lycan 1: new app (`hu.keyboard.proof.lycan`) from Fenrir 15; Delta's two-weight haptics; one plum theme with a Blur switch; autocorrect falloff scaled by word length, per-length confidence floors and "alot".

@@ -41,6 +41,20 @@ adb shell input motionevent DOWN 540 1667; sleep 1
 adb shell input motionevent MOVE 505 1667; adb shell input motionevent MOVE 470 1667
 shot trackpad-held
 adb shell input motionevent UP 470 1667; sleep 1; tap 381 1222; shot trackpad-after; crashes trackpad
-# The settings screen with the What's new note.
+# Holding E offers nothing extra and types one e.
+open_pad; adb shell input swipe 275 1222 275 1222 1500; shot held-e; crashes held-e
+# Follow system, in light and dark.
+prefs '<string name="theme">system</string>'; adb shell cmd uimode night no; open_pad; shot system-light; crashes system-light
+adb shell cmd uimode night yes; open_pad; shot system-dark; crashes system-dark
+# Settings pages.
+press() {
+  adb shell uiautomator dump /sdcard/u.xml > /dev/null; adb pull /sdcard/u.xml /tmp/u.xml > /dev/null
+  at=$(python3 -c '
+import re,sys
+m=re.search(r"(?:text|content-desc)=\""+re.escape(sys.argv[1])+r"\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"",open("/tmp/u.xml").read())
+if m: a,b,c,d=map(int,m.groups()); print((a+c)//2,(b+d)//2)' "$1")
+  if [ -n "$at" ]; then adb shell input tap $at; sleep 2; else echo "MISSING $1"; fi
+}
 prefs ''; adb shell am force-stop $P; adb shell am start -W -n $P/hu.keyboard.proof.SettingsActivity; shot whats-new; crashes whats-new
-# Lycan 3 run.
+press "Got it"; press "Look"; shot look; press "Typing"; press "Correction and suggestions"; shot correction
+press "System"; press "Enable keyboard"; shot setup; crashes settings

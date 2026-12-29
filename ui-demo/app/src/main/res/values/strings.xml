@@ -36,7 +36,7 @@
     <string name="permission_needed">"Permission needed"</string>
     <string name="dictation_summary">"Speech recognition with the microphone button"</string>
     <string name="timings">"Timing"</string>
-    <string name="timing_summary">"Long press and repeat"</string>
+    <string name="timing_summary">"Backspace delay and repeat"</string>
     <string name="appearance_feedback">"Appearance and feedback"</string>
     <string name="appearance_summary">"Height, theme, vibration and sound"</string>
     <string name="emoji_summary">"Search, recent emoji and skin tone"</string>
@@ -56,10 +56,8 @@
     <string name="suggestion_strip">"Suggestion strip"</string>
     <string name="show_suggestions">"Show suggestions above keys"</string>
     <string name="offer_clipboard">"Offer copied text"</string>
-    <string name="suggestions_note">"Tap a suggestion to insert it with a space. If clipboard offers are enabled, eligible copied text can be pasted for 90 seconds. Clipboard history is a separate setting."</string>
     <string name="autocorrection">"Autocorrection"</string>
     <string name="conservative_correction">"Conservative word correction"</string>
-    <string name="correction_note">"Corrects at a space or punctuation. The first Backspace restores the original word. Disabled in password, email, URL and private fields. No learning or typing history."</string>
     <string name="typing_intro">"Everyday typing options"</string>
     <string name="text">"Text"</string>
     <string name="auto_caps">"Automatic capitalization"</string>
@@ -74,8 +72,6 @@
     <string name="dictation_note">"Tap the microphone to dictate; tap again or pause to stop. Audio stays on this phone. The keyboard stores neither audio nor recognized text. Dictation is blocked in password fields."</string>
     <string name="timing_intro">"Adjust how the keyboard responds to holding a key"</string>
     <string name="hold">"Long press"</string>
-    <string name="accent_picker">"Accent picker"</string>
-    <string name="accent_delay_note">"Hold a letter this long to show accents"</string>
     <string name="delete_delay">"Backspace delay"</string>
     <string name="delete_delay_note">"Delay before repeated deletion starts"</string>
     <string name="delete_repeat">"Backspace repeat"</string>
@@ -118,17 +114,14 @@
     <string name="reset_all_message">"Custom settings and recent emoji will be deleted. The interface language will follow the system again."</string>
     <string name="version_privacy">"Duskwolf Keyboard · %1$s\nAudio stays on this phone."</string>
     <string name="setup_intro">"One-time setup in Android settings"</string>
-    <string name="setup_warning">"Android warns that third-party keyboards can receive typed text. Typing and correction stay local. Audio stays on this phone."</string>
     <string name="privacy_link_note">"Local processing, dictation and Android warnings"</string>
     <string name="setup_step_enable">"1. Enable the keyboard"</string>
     <string name="setup_step_note">"In Android’s input settings"</string>
     <string name="setup_step_select">"2. Select Duskwolf Lycan"</string>
-    <string name="try_it">"Try it"</string>
     <string name="typing_editing">"Typing and editing"</string>
     <string name="typing_fields">"Real text, search and password fields"</string>
     <string name="visual_preview">"Visual preview"</string>
     <string name="keyboard_preview">"Keyboard preview"</string>
-    <string name="setup_note">"Tap the microphone for dictation. Change correction in settings. Hold the space bar to switch languages."</string>
     <string name="cancel">"Cancel"</string>
     <string name="reset">"Reset"</string>
     <string name="delete">"Delete"</string>
@@ -230,10 +223,8 @@
     <string name="split_keyboard">"Split keyboard"</string>
     <string name="next_word">"Next-word suggestions"</string>
     <string name="strong_correct">"Stronger autocorrect"</string>
-    <string name="symbol_hold">"Hold letters for symbols"</string>
     <string name="my_words">"My words"</string>
     <string name="my_words_hint">"One word per line; these are never corrected"</string>
-    <string name="key_hints">"Show hold characters on keys"</string>
     <string name="theme_femboy" translatable="false">Femboy</string>
     <string name="theme_kawaii" translatable="false">Kawaii</string>
     <string name="theme_crimson" translatable="false">Crimson Shadow Glass</string>
@@ -262,6 +253,6 @@
     <string name="second_language_note">"Its common words are left uncorrected and offered as completions. Swipe and autocorrect still follow the active language."</string>
     <string name="follow_system">"Follow system"</string>
     <string name="whats_new_title" translatable="false">"What\'s new in %1$s"</string>
-    <string name="whats_new_body" translatable="false">"• Hold the space bar to use the keyboard as a trackpad\n• Blur removed: the board is now solid"</string>
+    <string name="whats_new_body" translatable="false">"• Follow system theme, under Look\n• Holding a key no longer offers extra characters\n• Less text in settings"</string>
     <string name="whats_new_ok" translatable="false">"Got it"</string>
 </resources>

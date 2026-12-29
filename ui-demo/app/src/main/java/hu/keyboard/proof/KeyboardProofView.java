@@ -46,7 +46,6 @@ public final class KeyboardProofView extends View {
 
     void cursorLine(int direction);
 
-    void popup(boolean shown);
 
     default void deleteWord() {
       delete();
@@ -210,7 +209,7 @@ public final class KeyboardProofView extends View {
     tap();
   }
 
-  /** Reserves the strip area above the keys; accent popups and key previews draw inside it. */
+  /** Reserves the strip area above the keys; key previews draw inside it. */
   public void setSuggestionStrip(boolean shown) {
     stripShown = shown;
     invalidate();
@@ -326,7 +325,7 @@ public final class KeyboardProofView extends View {
 
   /** Applies the editor's capitalization mode unless Caps Lock or a gesture is active. */
   public void autoShift(boolean capitals) {
-    if (caps || !page.equals("letters") || pressed != null || popupKey != null) return;
+    if (caps || !page.equals("letters") || pressed != null) return;
     if (upper != capitals) {
       upper = capitals;
       invalidate();
@@ -374,7 +373,7 @@ public final class KeyboardProofView extends View {
   private boolean swipeCandidate, swiping;
   private boolean deleteSwiping;
   private float deleteStartX;
-  private long popupShownAt, pressShownAt;
+  private long pressShownAt;
   private final List<float[]> trace = new ArrayList<>();
   private static final float SWIPE_START = 190, KEY_WIDTH = 99.9f;
   private int activePointer = -1;
@@ -402,7 +401,6 @@ public final class KeyboardProofView extends View {
     handler.removeCallbacksAndMessages(null);
     endSwipe();
     pressed = null;
-    popupKey = null;
     input.setLength(0);
     upper = capitals;
     caps = false;
@@ -428,16 +426,15 @@ public final class KeyboardProofView extends View {
   private float boardHeight = 1;
   private final Typeface font;
   private final StringBuilder input = new StringBuilder();
-  private String page = "letters", popupKey;
+  private String page = "letters";
   private Key pressed;
-  private int popupSelection;
   private boolean upper = true, caps = false, longPressed = false;
   private float scale = 1, shiftY = 0;
   // The keys are squeezed sideways in one-handed mode; glyphs are un-stretched by these factors.
   private float widthFactor = 1, offsetX = 0, glyphX = 1, glyphY = 1;
   private static final float ONE_HANDED = 0.82f;
   private long lastShift;
-  private static final String[] CONTROLS = {"ABC", "123", "#+=", "Á", "É", "Ő", "Ű"};
+  private static final String[] CONTROLS = {"ABC", "123", "#+="};
 
   private static final class Key {
     final String label;
@@ -455,72 +452,7 @@ public final class KeyboardProofView extends View {
     }
   }
 
-  private static final class Popup {
-    final RectF rect;
-    final List<Key> cells = new ArrayList<>();
-    final int initial;
-    final List<String> own, more;
-    final String preferred;
-
-    /**
-     * The language's own choices sit in the row next to the key; every other variant of the letter
-     * is stacked above it, so the familiar positions do not move.
-     */
-    Popup(Key key, List<String> labels) {
-      this(key, labels, List.of());
-    }
-
-    Popup(Key key, List<String> labels, List<String> more) {
-      this(key, labels, more, key.label);
-    }
-
-    Popup(Key key, List<String> labels, List<String> more, String preferred) {
-      this.own = labels;
-      this.more = more;
-      int perRow = 11;
-      int rows = 1 + (more.size() + perRow - 1) / perRow;
-      int widest = Math.max(labels.size(), Math.min(perRow, more.size()));
-      float cellWidth = Math.min(110, (W - 96) / widest);
-      float width = 56 + widest * cellWidth;
-      this.preferred = preferred;
-      initial = labels.indexOf(preferred);
-      float left = key.rect.centerX() - 28 - (initial + 0.5f) * cellWidth;
-      left = Math.max(20, Math.min(W - 20 - width, left));
-      float top = key.rect.top - 214;
-      rect = new RectF(left, top - (rows - 1) * ROW, left + width, top + 206);
-      for (int i = 0; i < labels.size(); i++)
-        cells.add(new Key(labels.get(i), new RectF(left + 28 + i * cellWidth, top + 30,
-            left + 28 + (i + 1) * cellWidth, top + 176)));
-      for (int i = 0; i < more.size(); i++) {
-        float x = left + 28 + (i % perRow) * cellWidth, y = top + 30 - (1 + i / perRow) * ROW;
-        cells.add(new Key(more.get(i), new RectF(x, y, x + cellWidth, y + 146)));
-      }
-    }
-  }
-
   private static final float ROW = 150;
-
-  private static final Map<String, String> ALL_VARIANTS =
-      Map.ofEntries(
-          Map.entry("A", "àáâäãåāăąǎæª@"), Map.entry("C", "çćĉċč©¢"), Map.entry("D", "ďđð"),
-          Map.entry("E", "èéêëēĕėęěə€£"), Map.entry("G", "ĝğġģ"), Map.entry("H", "ĥħ"),
-          Map.entry("I", "ìíîïĩīĭįǐı∞"), Map.entry("J", "ĵ"), Map.entry("K", "ķ"),
-          Map.entry("L", "ĺļľŀł"), Map.entry("N", "ñńņňŋ≠≈"), Map.entry("O", "òóôõöøōŏőǒœº°"),
-          Map.entry("R", "ŕŗř"), Map.entry("S", "śŝşšșß§$∑"), Map.entry("T", "ţťŧțþ"),
-          Map.entry("U", "ùúûüũūŭůűųǔμ"), Map.entry("W", "ŵ"), Map.entry("Y", "ýÿŷ"),
-          Map.entry("Z", "źżž"));
-
-  private static List<String> moreVariants(String key, List<String> shown) {
-    Set<String> seen = new HashSet<>();
-    for (String label : shown) seen.add(label.toLowerCase(Locale.ROOT));
-    List<String> more = new ArrayList<>();
-    ALL_VARIANTS.getOrDefault(key, "").codePoints().forEach(cp -> {
-      int upper = cp == 'ß' || cp == 'ı' || cp == 'μ' ? cp : Character.toUpperCase(cp);
-      String label = new String(Character.toChars(upper));
-      if (seen.add(label.toLowerCase(Locale.ROOT))) more.add(label);
-    });
-    return more;
-  }
 
   private static RectF rect(JSONArray a) throws JSONException {
     return new RectF(
@@ -559,14 +491,11 @@ public final class KeyboardProofView extends View {
 
   public void showPreview(String name) {
     handler.removeCallbacksAndMessages(null);
-    popupKey = null;
     pressed = null;
     upper = true;
     caps = false;
     input.setLength(0);
     page = name != null && (name.equals("numbers") || name.equals("symbols")) ? name : "letters";
-    if (name != null && name.startsWith("accent-"))
-      openPopup(name.substring(7).toUpperCase(Locale.ROOT));
     invalidate();
   }
 
@@ -641,12 +570,6 @@ public final class KeyboardProofView extends View {
     c.scale(widthFactor, 1);
     if (live) drawLive(c);
     else drawBoard(c);
-    if (live && popupKey != null) {
-      c.save();
-      if (open != null) grow(c, popupShownAt, 110, open.rect.centerX(), open.rect.bottom);
-      drawPopup(c);
-      c.restore();
-    }
     drawingBoard = false;
     c.restore();
   }
@@ -657,7 +580,6 @@ public final class KeyboardProofView extends View {
     trackpad = false;
     utilityDown.setEmpty();
     pressed = null;
-    popupKey = null;
     invalidate();
   }
 
@@ -667,35 +589,9 @@ public final class KeyboardProofView extends View {
 
   private String layoutKey = "";
   private List<Key> letters = List.of();
-  private final Map<String, Popup> languagePopups = new HashMap<>();
-
   private static final Map<String, Map<String, String>> MOVES =
       Map.of(
           "QWERTY", Map.of("Z", "Y", "Y", "Z"));
-
-  private static final Map<String, String> SYMBOLS =
-      Map.of("-", "–—•·±÷×≠≤≥", "$", "€£¥₩₹₽₿¢₱", "€", "$£¥₩₹₽₿¢₱");
-
-  private static List<String> symbolLabels(Key key, String variants) {
-    List<String> labels = new ArrayList<>();
-    labels.add(key.label);
-    variants.codePoints().forEach(cp -> labels.add(new String(Character.toChars(cp))));
-    if (key.rect.centerX() >= W / 2) Collections.reverse(labels);
-    return labels;
-  }
-
-  private boolean symbolHold() {
-    return settings.enabled("symbol_hold", true);
-  }
-
-  private static final String HOLD_LETTERS = "QWERTYUIOPASDFGHJKLZXCVBNM";
-  private static final String HOLD_SYMBOLS = "1234567890@#$_&-+()*\"':;!?";
-
-  /** The number or symbol a letter key gives when held, by its place on a QWERTY board. */
-  private static String symbolFor(Key k) {
-    int i = k.label.length() == 1 ? HOLD_LETTERS.indexOf(k.label.charAt(0)) : -1;
-    return i < 0 ? null : String.valueOf(HOLD_SYMBOLS.charAt(i));
-  }
 
   /** Lays a row's keys plus the language's extra letters evenly between two edges. */
   private static void widen(List<Key> into, List<Key> row, String extra, Map<String, String> moves,
@@ -715,7 +611,7 @@ public final class KeyboardProofView extends View {
   /** Applies the active language to the generated base rows and builds accent choices. */
   private void ensureLayout() {
     Languages.Language language = settings.current();
-    String layout = settings.layout(), wanted = language.code() + layout + addressKeys + symbolHold();
+    String layout = settings.layout(), wanted = language.code() + layout + addressKeys;
     if (wanted.equals(layoutKey)) return;
     layoutKey = wanted;
     Map<String, String> moves = MOVES.get(layout);
@@ -750,42 +646,12 @@ public final class KeyboardProofView extends View {
       widen(result, bottom, bottomExtra, moves, bottom.get(0).rect.left,
           bottom.get(bottom.size() - 1).rect.right);
     letters = result;
-    languagePopups.clear();
-    Map<String, String> accents = language.accentMap();
-    for (Key k : letters) {
-      String variants = accents.get(k.label);
-      List<String> own = variants != null
-          ? language.popupLabels(k.label, k.rect.centerX() < W / 2) : List.of(k.label);
-      List<String> more = k.label.length() == 1 ? moreVariants(k.label, own) : List.of();
-      if (!more.isEmpty()) languagePopups.put(k.label, new Popup(k, own, more));
-      else if (variants != null) languagePopups.put(k.label, new Popup(k, language.popupLabels(k.label, k.rect.centerX() < W / 2)));
-    }
-    if (symbolHold())
-      for (Key k : letters) {
-        String symbol = symbolFor(k);
-        if (symbol == null) continue;
-        Popup base = languagePopups.get(k.label);
-        List<String> own = new ArrayList<>(base == null ? List.of(k.label) : base.own);
-        own.add(k.rect.centerX() < W / 2 ? 0 : own.size(), symbol);
-        languagePopups.put(k.label,
-            new Popup(k, own, base == null ? List.of() : base.more, symbol));
-      }
-    for (String state : List.of("numbers", "symbols"))
-      for (Key k : states.get(state)) {
-        String variants = SYMBOLS.get(k.label);
-        if (variants != null) languagePopups.put(k.label, new Popup(k, symbolLabels(k, variants)));
-      }
   }
 
   private List<Key> keys(String name) {
     if (!name.equals("letters")) return states.get(name);
     ensureLayout();
     return letters;
-  }
-
-  private Map<String, Popup> popups() {
-    ensureLayout();
-    return languagePopups;
   }
 
   private Locale locale() {
@@ -832,13 +698,9 @@ public final class KeyboardProofView extends View {
     for (int i = 0; i < CONTROLS.length; i++) {
       RectF r = controlRect(i);
       boolean active =
-          (i == 0 && page.equals("letters") && popupKey == null)
+          (i == 0 && page.equals("letters"))
               || (i == 1 && page.equals("numbers"))
-              || (i == 2 && page.equals("symbols"))
-              || (popupKey != null
-                  && i >= 3
-                  && "AE OU".contains(popupKey)
-                  && controlPopup(i).equals(popupKey));
+              || (i == 2 && page.equals("symbols"));
       fill(active ? Color.BLACK : Color.rgb(235, 235, 239));
       c.drawRoundRect(r, 31, 31, paint);
       fill(active ? Color.WHITE : Color.BLACK);
@@ -886,10 +748,6 @@ public final class KeyboardProofView extends View {
 
   private RectF controlRect(int i) {
     return new RectF(56 + i * 154, 390, 194 + i * 154, 478);
-  }
-
-  private String controlPopup(int i) {
-    return new String[] {"A", "E", "O", "U"}[i - 3];
   }
 
   private static final float SHOULDER = 86;
@@ -1072,19 +930,6 @@ public final class KeyboardProofView extends View {
         paint.setColor(dark ? 0x818b8c8f : 0x99c7c7ca);
         c.drawRoundRect(k.rect, radiusX, radiusY, paint);
       }
-      if (settings.enabled("key_hints", false) && symbolHold() && page.equals("letters")
-          && symbolFor(k) != null) {
-        paint.clearShadowLayer();
-        fill(Color.BLACK);
-        paint.setAlpha(110);
-        paint.setTypeface(font);
-        paint.setTextSize(30);
-        paint.setTextAlign(Paint.Align.CENTER);
-        float hintX = k.rect.right - 20, hintY = k.rect.top + 30;
-        glyphs(c, hintX, hintY);
-        c.drawText(symbolFor(k), hintX, hintY, paint);
-        c.restore();
-      }
       if (ICON_KEYS.contains(k.label)) {
         if (k.label.equals("space")) {
           if (spaceLabel == null && skin != null) {
@@ -1153,10 +998,10 @@ public final class KeyboardProofView extends View {
       paint.setColor(settings.skin() != null ? 0x66e0409a : dark ? 0x40ffffff : 0x26000000);
       c.drawRoundRect(utilityDown, 60, 60, paint);
     }
-    if (pressed != null || popupKey != null || pairing) {
+    if (pressed != null || pairing) {
       float slide = slide();
       for (Key k : visibleKeys()) {
-        if (pressed != k && (popupKey == null || !k.label.equals(popupKey))
+        if (pressed != k
             && !(pairing && (k == pairKeys[0] || k == pairKeys[1]))) continue;
         paint.reset();
         paint.setAntiAlias(true);
@@ -1175,7 +1020,7 @@ public final class KeyboardProofView extends View {
       paint.setColor(settings.boardColor() & 0x00ffffff | 0xc0000000);
       for (Key k : visibleKeys()) c.drawRoundRect(k.rect, radiusX, radiusY, paint);
     }
-    if (pressed != null && popupKey == null && !(imeMode && settings.landscape())) {
+    if (pressed != null && !(imeMode && settings.landscape())) {
       c.save();
       grow(c, pressShownAt, 70, pressed.rect.centerX(), pressed.rect.bottom);
       drawKeyPreview(c, pressed, dark);
@@ -1569,53 +1414,6 @@ public final class KeyboardProofView extends View {
     c.restore();
   }
 
-  private void drawPopup(Canvas c) {
-    Popup popup = open;
-    if (popup == null) return;
-    fill(isDark() ? 0xff454545 : Color.WHITE);
-    if (settings.skin() != null) paint.setColor(settings.skin().popup);
-    paint.setShadowLayer(14, 0, 3, 0x40000000);
-    c.drawRoundRect(popup.rect, 52, 52, paint);
-    paint.clearShadowLayer();
-    paint.setStyle(Paint.Style.STROKE);
-    paint.setStrokeWidth(1.5f);
-    paint.setColor(isDark() ? 0x30ffffff : 0x16000000);
-    c.drawRoundRect(popup.rect, 52, 52, paint);
-    for (int i = 0; i < popup.cells.size(); i++) {
-      Key cell = popup.cells.get(i);
-      if (i == popupSelection) {
-        fill(Color.rgb(230, 230, 234));
-        c.drawRoundRect(cell.rect, 32, 32, paint);
-      }
-      String value = upper ? cell.label : cell.label.toLowerCase(locale());
-      fill(Color.BLACK);
-      paint.setTypeface(font);
-      paint.setTextSize(64);
-      paint.setTextAlign(Paint.Align.CENTER);
-      Paint.FontMetrics metrics = paint.getFontMetrics();
-      glyphs(c, cell.rect.centerX(), cell.rect.centerY());
-      c.drawText(value, cell.rect.centerX(), cell.rect.centerY() - (metrics.ascent + metrics.descent) / 2, paint);
-      c.restore();
-    }
-  }
-
-  private Popup open;
-  private Key popupSource;
-
-  private void openPopup(String key) {
-    Popup base = popups().get(key);
-    if (base == null) return;
-    popupSource = pressed;
-    open = arranged() && pressed != null && pressed.label.equals(key)
-        ? new Popup(pressed, base.own, base.more, base.preferred) : base;
-    popupKey = key;
-    popupShownAt = android.os.SystemClock.uptimeMillis();
-    popupSelection = open.initial;
-    longPressed = true;
-    if (imeMode) output.popup(true);
-    invalidate();
-  }
-
   private long emojiHoldMs() {
     return Math.max(450, settings.number("long_press", 250));
   }
@@ -1702,15 +1500,6 @@ public final class KeyboardProofView extends View {
             : label.equals("return") ? android.media.AudioManager.FX_KEYPRESS_RETURN
             : android.media.AudioManager.FX_KEYPRESS_STANDARD,
         volume);
-  }
-
-  private void scheduleAccent(Key key) {
-    if (key != null && key.rect.top >= 1660 && popups().containsKey(key.label))
-      handler.postDelayed(
-          () -> {
-            if (pressed == key && !longPressed) openPopup(key.label);
-          },
-          settings.number("long_press", 250));
   }
 
   private final Runnable repeatDelete =
@@ -1981,7 +1770,7 @@ public final class KeyboardProofView extends View {
     if (!pairing) {
       if (action != MotionEvent.ACTION_POINTER_DOWN || e.getPointerCount() != 2) return false;
       boolean joining = split();
-      if (!imeMode || emojiSearch || popupKey != null || swiping || pressed == null
+      if (!imeMode || emojiSearch || swiping || pressed == null
           || e.getEventTime() - e.getDownTime() > (joining ? PUSH_WINDOW_MS : TOGETHER_MS))
         return false;
       int second = e.getActionIndex(), first = e.findPointerIndex(activePointer);
@@ -2090,7 +1879,7 @@ public final class KeyboardProofView extends View {
       if (index < 0) return true;
     }
     if (action == MotionEvent.ACTION_POINTER_DOWN) {
-      if (popupKey != null || trackpad) return true;
+      if (trackpad) return true;
       clearUtility();
       handler.removeCallbacksAndMessages(null);
       symbolArmed = false;
@@ -2132,18 +1921,12 @@ public final class KeyboardProofView extends View {
       if (!imeMode && screenY >= 390 && screenY <= 478) {
         for (int i = 0; i < CONTROLS.length; i++)
           if (controlRect(i).contains(x, screenY)) {
-            if (i < 3) showPreview(new String[] {"letters", "numbers", "symbols"}[i]);
-            else showPreview("accent-" + controlPopup(i).toLowerCase(Locale.ROOT));
+            showPreview(new String[] {"letters", "numbers", "symbols"}[i]);
             performClick();
             return true;
           }
       }
 
-      if (popupKey != null) {
-        updatePopupSelection(x, y);
-        invalidate();
-        return true;
-      }
       if (handFactor < 1 && (x < 0 || x > W) && y >= 1696) {
         String side = offsetX > sideLeft ? "right" : "left";
         settings.prefs.edit().putString("one_handed",
@@ -2261,7 +2044,7 @@ public final class KeyboardProofView extends View {
                 }
               },
               600);
-        } else scheduleAccent(pressed);
+        }
         redraw();
       }
       return true;
@@ -2297,7 +2080,7 @@ public final class KeyboardProofView extends View {
         slideTo(x, y);
         return true;
       }
-      if (swipeCandidate && popupKey == null) {
+      if (swipeCandidate) {
         for (int h = 0; h < e.getHistorySize(); h++)
           trace.add(new float[] {(e.getHistoricalX(index, h) / scale - offsetX) / widthFactor,
               (e.getHistoricalY(index, h) / scale - shiftY - H * (1 - boardHeight)) / boardHeight});
@@ -2312,10 +2095,7 @@ public final class KeyboardProofView extends View {
           return true;
         }
       }
-      if (popupKey != null) {
-        updatePopupSelection(x, y);
-        invalidate();
-      } else if (imeMode
+      if (imeMode
           && pressed != null
           && pressed.label.equals("space")
           && Math.abs(x - spaceX) > 42) {
@@ -2336,7 +2116,6 @@ public final class KeyboardProofView extends View {
           if (next != pressed) {
             handler.removeCallbacksAndMessages(null);
             pressed = next;
-            scheduleAccent(next);
             redraw();
           }
         }
@@ -2389,16 +2168,7 @@ public final class KeyboardProofView extends View {
         return true;
       }
       swipeCandidate = false;
-      if (popupKey != null) {
-        Popup popup = open;
-        String value = popup.cells.get(popupSelection).label;
-        toBaseGeometry(popupSource);
-        emit(upper ? value : value.toLowerCase(locale()));
-        popupKey = null;
-        if (imeMode) output.popup(false);
-        if (!caps) upper = false;
-        updateDescription();
-      } else if (pressed != null && !longPressed) commit(pressed);
+      if (pressed != null && !longPressed) commit(pressed);
       boolean deleted = pressed != null && pressed.label.equals("delete");
       pressed = null;
       activePointer = -1;
@@ -2417,9 +2187,7 @@ public final class KeyboardProofView extends View {
       stripSlot = -1;
       pressed = null;
       activePointer = -1;
-      popupKey = null;
-      if (imeMode) output.popup(false);
-      invalidate();
+        invalidate();
       return true;
     }
     return true;
@@ -2429,31 +2197,6 @@ public final class KeyboardProofView extends View {
     if (utilityDown.isEmpty()) return;
     utilityDown.setEmpty();
     redraw();
-  }
-
-  private void updatePopupSelection(float x, float y) {
-    Popup popup = open;
-    // The finger rests below the popup, so the nearest row is chosen first, then the nearest cell.
-    float lowest = popup.cells.get(0).rect.top, row = 0;
-    if (y < lowest) {
-      float best = Float.MAX_VALUE;
-      for (Key cell : popup.cells) {
-        float distance = Math.abs(cell.rect.centerY() - y);
-        if (distance < best) {
-          best = distance;
-          row = cell.rect.top;
-        }
-      }
-    } else row = lowest;
-    float best = Float.MAX_VALUE;
-    for (int i = 0; i < popup.cells.size(); i++) {
-      if (popup.cells.get(i).rect.top != row) continue;
-      float distance = Math.abs(popup.cells.get(i).rect.centerX() - x);
-      if (distance < best) {
-        best = distance;
-        popupSelection = i;
-      }
-    }
   }
 
   @Override

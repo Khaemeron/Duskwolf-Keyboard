@@ -250,6 +250,16 @@ public final class SettingsActivity extends Activity {
     content.addView(group);
   }
 
+  /** A card with no title above it. */
+  private void card() {
+    group = column();
+    group.setBackground(shape(CARD, 12));
+    group.setPadding(dp(16), 0, dp(16), 0);
+    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+    lp.topMargin = dp(12);
+    content.addView(group, lp);
+  }
+
   private void divider() {
     if (group.getChildCount() > 0) {
       View line = new View(this);
@@ -473,7 +483,6 @@ public final class SettingsActivity extends Activity {
         () -> open("appearance"), false);
     toggle(getString(R.string.key_shadows), "shadows", true);
     toggle(getString(R.string.animations), "animations", true);
-    toggle(getString(R.string.key_hints), "key_hints", false);
     row("Emoji", "", getString(R.string.emoji_summary), () -> open("emoji"), false);
   }
 
@@ -488,7 +497,7 @@ public final class SettingsActivity extends Activity {
         !settings.enabled("dictation", true) ? getString(R.string.off)
             : microphone() ? "Google" : getString(R.string.permission_needed),
         getString(R.string.dictation_summary), () -> open("dictation"), false);
-    row(getString(R.string.timings), settings.number("long_press", 250) + " ms",
+    row(getString(R.string.timings), "",
         getString(R.string.timing_summary), () -> open("timing"), false);
   }
 
@@ -510,12 +519,8 @@ public final class SettingsActivity extends Activity {
     section(getString(R.string.suggestion_strip));
     toggle(getString(R.string.show_suggestions), "suggestions", true);
     toggle(getString(R.string.offer_clipboard), "clipboard_suggest", false);
-    note(
-        getString(R.string.suggestions_note));
     section(getString(R.string.autocorrection));
     toggle(getString(R.string.conservative_correction), "autocorrect", true);
-    note(
-        getString(R.string.correction_note));
   }
 
   private void typing() {
@@ -530,8 +535,6 @@ public final class SettingsActivity extends Activity {
     toggle(getString(R.string.split_keyboard), "split", false);
     toggle(getString(R.string.next_word), "predictions", true);
     toggle(getString(R.string.strong_correct), "strong_correct", true);
-    toggle(getString(R.string.symbol_hold), "symbol_hold", true);
-    toggle(getString(R.string.key_hints), "key_hints", false);
     row(getString(R.string.my_words), "", getString(R.string.my_words_hint), this::editWords, false);
     toggle(getString(R.string.learn_words), "learn_words", true);
     row(getString(R.string.forget_learned), "", "", this::forgetLearned, false);
@@ -575,14 +578,6 @@ public final class SettingsActivity extends Activity {
   private void timings() {
     heading(getString(R.string.timings), getString(R.string.timing_intro));
     section(getString(R.string.hold));
-    timing(
-        getString(R.string.accent_picker),
-        "long_press",
-        250,
-        150,
-        1200,
-        "ms",
-        getString(R.string.accent_delay_note));
     timing(
         getString(R.string.delete_delay),
         "delete_delay",
@@ -721,10 +716,9 @@ public final class SettingsActivity extends Activity {
 
   private void setup() {
     heading(getString(R.string.enable_keyboard), getString(R.string.setup_intro));
-    note(getString(R.string.setup_warning));
     row(getString(R.string.privacy_title), "", getString(R.string.privacy_link_note),
         () -> startActivity(new Intent(this, PrivacyActivity.class)), false);
-    section(getString(R.string.setup));
+    card();
     row(
         getString(R.string.setup_step_enable),
         "",
@@ -739,7 +733,7 @@ public final class SettingsActivity extends Activity {
             ((android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE))
                 .showInputMethodPicker(),
         false);
-    section(getString(R.string.try_it));
+    card();
     row(
         getString(R.string.typing_editing),
         "",
@@ -752,8 +746,6 @@ public final class SettingsActivity extends Activity {
         getString(R.string.keyboard_preview),
         () -> startActivity(new Intent(this, MainActivity.class).putExtra("preview", "letters")),
         false);
-    note(
-        getString(R.string.setup_note));
   }
 
   private void confirm(String title, String message, Runnable action) {

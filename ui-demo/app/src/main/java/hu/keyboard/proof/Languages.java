@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package hu.keyboard.proof;
 
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 /**
- * Every supported typing language in one place: letter layouts, long-press accents, the offline
+ * Every supported typing language in one place: letter layouts, the offline
  * dictionary (assets/dictionaries/{code}.dict) and the dictation locale. Adding a language means
  * adding an entry here, a dictionary, a subtype in res/xml/input_method.xml and translations.
  */
@@ -15,10 +13,9 @@ final class Languages {
   /**
    * @param layouts letter layouts, the first is the default
    * @param extra a tenth key on the middle row (Spanish Ñ), or null
-   * @param accents long-press variants per key, "A ÁÀ|E É" (the key's own letter is added)
    */
   record Language(
-      String code, String name, String speech, List<String> layouts, String extra, String accents) {
+      String code, String name, String speech, List<String> layouts, String extra) {
     /** Extra letter keys for row 0, 1 or 2. {@code extra} is "middle" or "top|middle|bottom". */
     String extra(int row) {
       if (extra == null) return "";
@@ -36,26 +33,6 @@ final class Languages {
       return "\u201c" + word + "\u201d";
     }
 
-    /** Visible order, including the base key; Hungarian O keeps Ó to its right. */
-    List<String> popupLabels(String key, boolean rightward) {
-      List<String> labels = new java.util.ArrayList<>();
-      labels.add(key);
-      accentMap().getOrDefault(key, "").codePoints()
-          .forEach(cp -> labels.add(new String(Character.toChars(cp))));
-      if (!rightward) java.util.Collections.reverse(labels);
-      return labels;
-    }
-
-    /** Variants for each base letter, without the base letter itself. */
-    Map<String, String> accentMap() {
-      Map<String, String> result = new LinkedHashMap<>();
-      if (accents.isEmpty()) return result;
-      for (String group : accents.split("\\|")) {
-        String[] parts = group.trim().split(" ", 2);
-        result.put(parts[0], parts[1]);
-      }
-      return result;
-    }
   }
 
   static final List<Language> ALL =
@@ -65,8 +42,7 @@ final class Languages {
               "English",
               "en-US",
               List.of("QWERTY"),
-              null,
-              "A ÀÁÂÄÆÃÅĀ@|E ÈÉÊËĒĖĘ€£|I ÎÏÍĪĮÌ∞|O ÔÖÒÓŒØŌÕ°|U ÛÜÙÚŪμ|C ÇĆČ©¢|N ÑŃ≠≈|S ßŚŠ$§∑|Y ŸÝ|Z ŽŹŻ"));
+              null));
 
   private Languages() {}
 
