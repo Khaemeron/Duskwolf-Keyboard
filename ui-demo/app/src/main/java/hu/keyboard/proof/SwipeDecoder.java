@@ -2,10 +2,6 @@
 package hu.keyboard.proof;
 
 import android.content.Context;
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +13,7 @@ import java.util.concurrent.Executors;
 
 /** Matches the shape of a swipe against the key-to-key path of each word. Offline, no history. */
 final class SwipeDecoder {
+  static final int WORDS = 30000;
   private static final Map<String, SwipeDecoder> LOADED = new ConcurrentHashMap<>();
   private static final Map<String, Boolean> REQUESTED = new ConcurrentHashMap<>();
   private static final ExecutorService LOADER = Executors.newSingleThreadExecutor();
@@ -59,14 +56,12 @@ final class SwipeDecoder {
       Context app = context.getApplicationContext();
       LOADER.execute(
           () -> {
-            try (var reader =
-                new BufferedReader(
-                    new InputStreamReader(
-                        app.getAssets().open("swipe/" + language + ".txt"), StandardCharsets.UTF_8))) {
-              LOADED.put(language, new SwipeDecoder(reader.lines().collect(java.util.stream.Collectors.toList())));
-            } catch (java.io.FileNotFoundException none) {
-              // No word list for this language: do not ask again.
-            } catch (IOException failure) {
+            try (var dictionary =
+                new RustDictionary(CorrectionManager.dictionary(app, language))) {
+              LOADED.put(language, new SwipeDecoder(dictionary.swipeWords(WORDS)));
+            } catch (IllegalArgumentException none) {
+              // No dictionary for this language: do not ask again.
+            } catch (Exception failure) {
               REQUESTED.remove(language);
             }
           });

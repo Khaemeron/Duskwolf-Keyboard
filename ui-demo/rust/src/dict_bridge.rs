@@ -118,6 +118,29 @@ pub unsafe extern "system" fn Java_hu_keyboard_proof_RustDictionary_nextLettersN
     }));
 }
 
+/// The swipe word list, one word per line, most frequent first.
+///
+/// # Safety
+/// `handle` came from `openNative` and is still open; Java holds its lock.
+#[no_mangle]
+pub unsafe extern "system" fn Java_hu_keyboard_proof_RustDictionary_swipeWordsNative(
+    env: JNIEnv,
+    _class: JClass,
+    handle: jlong,
+    limit: jni::sys::jint,
+) -> jni::sys::jstring {
+    let Some(open) = (handle as *const Open).as_ref() else {
+        return std::ptr::null_mut();
+    };
+    catch_unwind(AssertUnwindSafe(|| -> Option<jni::sys::jstring> {
+        let words = open.dictionary.swipe_words(limit.max(0) as usize);
+        Some(env.new_string(words.join("\n")).ok()?.into_raw())
+    }))
+    .ok()
+    .flatten()
+    .unwrap_or(std::ptr::null_mut())
+}
+
 /// Returns the words, and fills `confidence` and `score` in the same order.
 ///
 /// # Safety

@@ -2,6 +2,7 @@
 
 ## Duskwolf Keyboard additions
 
+- Lycan 5: smaller APK (English-only emoji search words and font subset, swipe list derived from the dictionary, zopfli recompression).
 - Lycan 4: Follow system theme; hold-character popups and hints removed from the code; less settings text.
 - Lycan 3: Delta's space-bar trackpad; blur and its switch removed.
 - Lycan 2: app renamed to Duskwolf Lycan; predictive touch areas (a likely next letter reaches up to 28% into a neighbour); lighter blurred glass with a 72 dp radius.
@@ -50,7 +51,7 @@
 - A squeaky-toy key sound.
 - A dusk-styled settings app with Test, Look, Typing and System tabs and theme previews grouped as
   Basic and Signature, the Duskwolf Glass theme, and the name Duskwolf Keyboard.
-- Swipe typing, decoded offline from the bundled wordlists (`tools/build_swipe_words.py`).
+- Swipe typing, decoded offline from the bundled wordlists (the swipe list now comes from the compiled dictionary).
 
 ## 0.8.4-preview — 2026-12-16
 

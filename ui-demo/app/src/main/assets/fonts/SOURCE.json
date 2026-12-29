@@ -2,7 +2,10 @@
   "repository": "https://github.com/google/fonts",
   "upstream_path": "ofl/inter/Inter[opsz,wght].ttf",
   "git_blob": "047c92f6e2212473dc436020afed689527076d44",
-  "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+  "sha256": "0db8999c93eb7c01fa95ee8ba65f514c1408a714e9d61169d01bb14bee7e8032",
   "license": "OFL-1.1",
-  "copyright": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)"
+  "copyright": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)",
+  "upstream_sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+  "source": "data/fonts/Inter.ttf",
+  "modification": "Subset and optical size fixed at 28 by tools/build_font.py"
 }

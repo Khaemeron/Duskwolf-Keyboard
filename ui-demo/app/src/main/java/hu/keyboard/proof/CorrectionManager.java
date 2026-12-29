@@ -52,7 +52,7 @@ final class CorrectionManager implements AutoCloseable {
                 engine.close();
                 engine = null;
               }
-              engine = new RustDictionary(dictionary(language));
+              engine = new RustDictionary(dictionary(context, language));
               loadedLanguage = language;
               loadedLayout = "";
             }
@@ -116,7 +116,7 @@ final class CorrectionManager implements AutoCloseable {
    * Copies the dictionary out of the APK once per installed build, so it can be memory-mapped.
    * The APK signature covers its contents.
    */
-  private File dictionary(String language) throws Exception {
+  static synchronized File dictionary(Context context, String language) throws Exception {
     if (Languages.get(language) == null)
       throw new IllegalArgumentException("Unsupported dictionary");
     long installed = context.getPackageManager()

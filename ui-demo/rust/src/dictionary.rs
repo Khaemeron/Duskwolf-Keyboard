@@ -167,6 +167,24 @@ impl<B: Deref<Target = [u8]>> Dictionary<B> {
         self.words == 0
     }
 
+    /// The words offered to swipe typing and completion, most frequent first and then in
+    /// dictionary order: ordinary, inoffensive words of letters and apostrophes.
+    pub fn swipe_words(&self, limit: usize) -> Vec<&str> {
+        let mut found: Vec<(u8, &str)> = (0..self.len())
+            .map(|i| self.entry(i))
+            .filter(|e| e.freq > 0 && e.flags & (NOT_A_WORD | OFFENSIVE) == 0)
+            .filter(|e| e.word.chars().count() <= 24)
+            .filter(|e| {
+                e.word
+                    .chars()
+                    .all(|c| c.is_alphabetic() || c == '\'' || c == '\u{2019}')
+            })
+            .map(|e| (e.freq, e.word))
+            .collect();
+        found.sort_by_key(|&(freq, _)| std::cmp::Reverse(freq));
+        found.into_iter().take(limit).map(|(_, word)| word).collect()
+    }
+
     /// How many letters this spelling shares with the one before; cheap enough to skip by.
     pub fn shared(&self, i: usize) -> usize {
         self.data[HEADER + i * RECORD + 18] as usize

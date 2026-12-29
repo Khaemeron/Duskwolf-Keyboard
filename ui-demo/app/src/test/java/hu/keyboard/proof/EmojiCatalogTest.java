@@ -43,8 +43,8 @@ public final class EmojiCatalogTest {
   }
 
   @Test
-  public void legacyKeywordsStayHungarian() {
-    assertEquals("macskaarc | cica | kitten | pet | cat face", CAT.keywords);
+  public void defaultKeywordsAreEnglish() {
+    assertEquals("kitten | pet | cat face", CAT.keywords);
     assertEquals(2, CAT.group);
   }
 }

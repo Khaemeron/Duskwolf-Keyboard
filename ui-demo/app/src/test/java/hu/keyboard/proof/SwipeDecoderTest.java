@@ -4,9 +4,7 @@ package hu.keyboard.proof;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -35,10 +33,13 @@ public class SwipeDecoderTest {
   }
 
   @Test
-  public void decodesWordsFromTheBundledEnglishList() throws Exception {
-    SwipeDecoder decoder =
-        new SwipeDecoder(
-            Files.readAllLines(Path.of("src/main/assets/swipe/en.txt"), StandardCharsets.UTF_8));
+  public void decodesWordsFromTheBundledEnglishDictionary() {
+    SwipeDecoder decoder;
+    try (var dictionary = new RustDictionary(new File("src/main/assets/fdict/en.fdict"))) {
+      List<String> words = dictionary.swipeWords(SwipeDecoder.WORDS);
+      assertEquals(SwipeDecoder.WORDS, words.size());
+      decoder = new SwipeDecoder(words);
+    }
     for (String word : List.of("the", "keyboard", "please", "phone", "would"))
       assertEquals(word, decoder.decode(swipe(word), keys(), 99.9f));
   }

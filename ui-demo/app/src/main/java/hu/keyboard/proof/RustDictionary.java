@@ -57,6 +57,13 @@ public final class RustDictionary implements AutoCloseable {
     return chances;
   }
 
+  /** Up to {@code limit} words for swipe typing and completion, most frequent first. */
+  public synchronized List<String> swipeWords(int limit) {
+    requireOpen();
+    String words = swipeWordsNative(handle, limit);
+    return words == null || words.isEmpty() ? List.of() : List.of(words.split("\n"));
+  }
+
   private void requireOpen() {
     if (handle == 0) throw new IllegalStateException("Dictionary is closed");
   }
@@ -78,6 +85,8 @@ public final class RustDictionary implements AutoCloseable {
   private static native boolean containsNative(long handle, String word);
 
   private static native void nextLettersNative(long handle, String word, float[] chances);
+
+  private static native String swipeWordsNative(long handle, int limit);
 
   private static native String[] suggestNative(long handle, String word, int[] x, int[] y,
       String previous, float[] confidence, int[] score);

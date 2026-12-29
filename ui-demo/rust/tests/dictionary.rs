@@ -45,3 +45,22 @@ fn predicts_the_next_letter_of_a_prefix() {
     assert!(chances[(b'e' - b'a') as usize] > 0.5);
     assert!(open().next_letters("zzq").iter().all(|&c| c == 0.0));
 }
+
+#[test]
+fn lists_swipe_words_by_frequency_and_skips_unsuitable_ones() {
+    let list = "dictionary=test
+ word=beta,f=90
+ word=alpha,f=90
+ word=top,f=200
+ word=zero,f=0
+ word=rude,f=250,possibly_offensive=true
+ word=code,f=250,not_a_word=true
+ word=a1,f=250
+ word=it's,f=10
+";
+    let mut bytes = Vec::new();
+    compile(list.as_bytes(), &mut bytes).unwrap();
+    let dictionary = Dictionary::open(bytes).unwrap();
+    assert_eq!(dictionary.swipe_words(9), ["top", "alpha", "beta", "it's"]);
+    assert_eq!(dictionary.swipe_words(2), ["top", "alpha"]);
+}

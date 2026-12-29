@@ -51,6 +51,7 @@ for name, entry in inventory["cldr_sources"].items():
 font_dir = ROOT / "ui-demo/app/src/main/assets/fonts"
 font = json.loads((font_dir / "SOURCE.json").read_text())
 require(digest(font_dir / "Inter.ttf") == font["sha256"], "Inter font hash mismatch")
+require(digest(ROOT / font["source"]) == font["upstream_sha256"], "Inter source hash mismatch")
 
 geometry = json.loads((ROOT / "ui-demo/app/src/main/assets/geometry.json").read_text())
 require(geometry["schemaVersion"] == 2 and geometry["generator"] == "tools/build_layout.py",

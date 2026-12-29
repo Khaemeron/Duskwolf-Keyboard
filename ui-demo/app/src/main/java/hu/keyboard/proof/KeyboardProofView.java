@@ -468,7 +468,7 @@ public final class KeyboardProofView extends View {
     haptics = new Haptics(context);
     font =
         new Typeface.Builder(context.getAssets(), "fonts/Inter.ttf")
-            .setFontVariationSettings("'wght' 400, 'opsz' 28")
+            .setFontVariationSettings("'wght' 400")
             .build();
     try {
       String json =

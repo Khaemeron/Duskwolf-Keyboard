@@ -8,8 +8,8 @@ import java.util.*;
 import org.json.*;
 
 /**
- * Complete versioned Unicode data with CLDR keywords per language (hu, en, de, fr, es, it, pt, pl,
- * nl), including variants. Search matches the active language, English and the Unicode name.
+ * Complete versioned Unicode data with English CLDR keywords, including variants. Search matches
+ * them and the Unicode name.
  */
 public final class EmojiCatalog {
   public static final class Entry {
@@ -34,7 +34,7 @@ public final class EmojiCatalog {
       this.emoji = emoji;
       this.name = name;
       this.kw = kw;
-      keywords = keywords("hu");
+      keywords = keywords("en");
       this.group = "heart".equals(subgroup) ? 7 : group;
       String base = emoji.replaceAll("[\\x{1F3FB}-\\x{1F3FF}]", "");
       key = base.isEmpty() ? emoji : base;

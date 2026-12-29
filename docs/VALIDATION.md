@@ -1,5 +1,11 @@
 # Validation
 
+## Lycan 5, 2026-12-29
+
+The swipe list derived from the compiled dictionary was compared with the old list on 4,000
+synthetic noisy swipes: 3858 and 3861 first choices. An API 35 emulator run swipes a word,
+opens the symbol and emoji pages and the settings.
+
 ## Lycan 3, 2026-12-28
 
 A Java unit test covers the trackpad steps. An API 35 emulator run holds the space bar,

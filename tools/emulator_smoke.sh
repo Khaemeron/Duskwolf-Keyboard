@@ -43,6 +43,12 @@ shot trackpad-held
 adb shell input motionevent UP 470 1667; sleep 1; tap 381 1222; shot trackpad-after; crashes trackpad
 # Holding E offers nothing extra and types one e.
 open_pad; adb shell input swipe 275 1222 275 1222 1500; shot held-e; crashes held-e
+# Swipe t, h, e; then the symbol page and emoji.
+open_pad; adb shell input motionevent DOWN 487 1222
+for p in "527 1259" "567 1296" "607 1333" "646 1370" "553 1333" "460 1296" "367 1259" "275 1222"; do adb shell input motionevent MOVE $p; done
+adb shell input motionevent UP 275 1222; shot swiped; crashes swipe
+tap 100 1667; shot symbols; crashes symbols
+tap 90 1810; shot emoji; crashes emoji
 # Follow system, in light and dark.
 prefs '<string name="theme">system</string>'; adb shell cmd uimode night no; open_pad; shot system-light; crashes system-light
 adb shell cmd uimode night yes; open_pad; shot system-dark; crashes system-dark
