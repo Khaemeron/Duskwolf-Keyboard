@@ -1600,24 +1600,51 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     if (keyboard != null) keyboard.showLanguage(Languages.get(language).name());
   }
 
+  // Arrow keys that have nowhere to go in the text box move the app's focus to whatever is
+  // around it, so they are only sent while there is text in that direction.
   @Override
-  public void cursor(int direction) {
-    move(direction > 0 ? KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_LEFT);
-  }
-
-  @Override
-  public void cursorLine(int direction) {
-    move(direction > 0 ? KeyEvent.KEYCODE_DPAD_DOWN : KeyEvent.KEYCODE_DPAD_UP);
-  }
-
-  private void move(int key) {
-    endDictation();
-    if (searching) return;
-    composition.finish();
-    InputConnection ic = getCurrentInputConnection();
-    if (ic != null) {
-      ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key));
-      ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, key));
+  public int cursor(int direction, int steps) {
+    InputConnection ic = cursorTarget();
+    if (ic == null) return 0;
+    int room = steps;
+    if (!rawKeys()) {
+      CharSequence text = direction > 0
+          ? ic.getTextAfterCursor(steps * 8, 0) : ic.getTextBeforeCursor(steps * 8, 0);
+      room = Math.min(steps, Trackpad.characters(text));
     }
+    for (int i = 0; i < room; i++)
+      arrow(ic, direction > 0 ? KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_LEFT);
+    return room;
+  }
+
+  @Override
+  public boolean cursorLine(int direction) {
+    InputConnection ic = cursorTarget();
+    if (ic == null) return false;
+    if (!rawKeys()) {
+      CharSequence text =
+          direction > 0 ? ic.getTextAfterCursor(1, 0) : ic.getTextBeforeCursor(1, 0);
+      if (text == null || text.length() == 0) return false;
+    }
+    arrow(ic, direction > 0 ? KeyEvent.KEYCODE_DPAD_DOWN : KeyEvent.KEYCODE_DPAD_UP);
+    return true;
+  }
+
+  private InputConnection cursorTarget() {
+    endDictation();
+    if (searching) return null;
+    composition.finish();
+    return getCurrentInputConnection();
+  }
+
+  /** Terminals and the like report no text and expect the arrows themselves. */
+  private boolean rawKeys() {
+    EditorInfo info = getCurrentInputEditorInfo();
+    return info == null || (info.inputType & InputType.TYPE_MASK_CLASS) == InputType.TYPE_NULL;
+  }
+
+  private void arrow(InputConnection ic, int key) {
+    ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key));
+    ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, key));
   }
 }

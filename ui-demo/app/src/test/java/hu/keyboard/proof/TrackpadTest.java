@@ -7,6 +7,13 @@ import org.junit.Test;
 
 public class TrackpadTest {
   @Test
+  public void countsWhatTheCursorStepsOver() {
+    assertEquals(0, Trackpad.characters(null));
+    assertEquals(0, Trackpad.characters(""));
+    assertEquals(3, Trackpad.characters("a\uD83D\uDE00b"));
+  }
+
+  @Test
   public void travelBecomesWholeStepsAndKeepsTheRest() {
     Trackpad pad = new Trackpad();
     pad.start(500, 2000);

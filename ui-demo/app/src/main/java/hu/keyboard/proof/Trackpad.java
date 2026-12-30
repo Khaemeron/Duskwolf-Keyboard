@@ -10,6 +10,16 @@ final class Trackpad {
   /** Steps of the last move: negative is left or up. */
   int columns, lines;
 
+  /** How many characters, as the cursor counts them, are in a stretch of text. */
+  static int characters(CharSequence text) {
+    if (text == null || text.length() == 0) return 0;
+    java.text.BreakIterator breaks = java.text.BreakIterator.getCharacterInstance();
+    breaks.setText(text.toString());
+    int count = 0;
+    while (breaks.next() != java.text.BreakIterator.DONE) count++;
+    return count;
+  }
+
   void start(float fingerX, float fingerY) {
     x = fingerX;
     y = fingerY;
