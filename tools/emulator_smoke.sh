@@ -42,7 +42,7 @@ adb shell input motionevent MOVE 505 1667; adb shell input motionevent MOVE 470 
 shot trackpad-held
 adb shell input motionevent UP 470 1667; sleep 1; tap 381 1222; shot trackpad-after; crashes trackpad
 # Holding E offers nothing extra and types one e.
-open_pad; adb shell input swipe 275 1222 275 1222 1500; shot held-e; crashes held-e
+open_pad; adb shell input swipe 275 1222 275 1222 1500; shot held-e; adb logcat -d -s KibaInsets | tail -12 | sed "s/^/INSETS /"; crashes held-e
 # Swipe t, h, e; then the symbol page and emoji.
 open_pad; adb shell input motionevent DOWN 487 1222
 for p in "527 1259" "567 1296" "607 1333" "646 1370" "553 1333" "460 1296" "367 1259" "275 1222"; do adb shell input motionevent MOVE $p; done
