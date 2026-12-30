@@ -65,6 +65,7 @@ jobs:
   # Only this job can write to the repository, and it runs no build tools.
   release:
     needs: apk
+    if: false # until the emulator check passes
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
