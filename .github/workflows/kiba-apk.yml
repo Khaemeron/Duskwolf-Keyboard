@@ -81,5 +81,5 @@ jobs:
             echo "kiba-1 is already released"
           else
             gh release create kiba-1 out/*.apk -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-              --title "Duskwolf Kiba 4" --notes-file out/RELEASE_NOTES.md
+              --title "Duskwolf Kiba 1" --notes-file out/RELEASE_NOTES.md
           fi
