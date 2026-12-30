@@ -1,5 +1,12 @@
 # Validation
 
+## Kiba 1, 2026-12-29
+
+Rust and Java unit tests pass. An API 35 emulator run checks the dark, light and K.U.X.S.
+looks, the search key, swiping, the trackpad, the symbol and emoji pages and the settings,
+with no crash reported. The key glow was checked with the effects slowed down. Sounds,
+haptics and the space ripple have not been judged on a phone.
+
 ## Lycan 5, 2026-12-29
 
 The swipe list derived from the compiled dictionary was compared with the old list on 4,000

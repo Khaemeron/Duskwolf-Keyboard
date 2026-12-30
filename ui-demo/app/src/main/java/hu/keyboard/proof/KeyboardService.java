@@ -848,9 +848,6 @@ public final class KeyboardService extends InputMethodService implements Keyboar
             ? Math.max(sides.bottom,
                 insets.getInsets(WindowInsets.Type.mandatorySystemGestures()).bottom)
             : 0;
-    android.util.Log.i("KibaInsets", "buttons=" + buttons + " sides=" + sides.bottom
-        + " root=" + root.getHeight() + " board=" + boardHeight()
-        + " view=" + (keyboard == null ? 0 : keyboard.getHeight()));
     // The window may report nothing here; sideways, keep the bottom row off the gesture handle.
     if (buttons == 0 && settings.landscape()) bottom = Math.max(bottom, dp(16));
     if (left == insetLeft && right == insetRight && bottom == insetBottom) return;
