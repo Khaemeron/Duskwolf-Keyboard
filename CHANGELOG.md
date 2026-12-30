@@ -2,6 +2,7 @@
 
 ## Duskwolf Keyboard additions
 
+- Kiba 2: an iPod-style click-wheel tick for each cursor step on the space-bar trackpad.
 - Kiba 1: new app (`hu.keyboard.proof.kiba`) from Lycan 5; one follow-system look; K.U.X.S. toggle (bloom, space ripple, predictive touch areas); SoundPool key sounds from tools/generate_sounds.rs; Android 14+, arm64; Kotlin build scripts.
 - Lycan 5: smaller APK (English-only emoji search words and font subset, swipe list derived from the dictionary, zopfli recompression).
 - Lycan 4: Follow system theme; hold-character popups and hints removed from the code; less settings text.

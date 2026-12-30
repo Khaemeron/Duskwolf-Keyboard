@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-//! Writes Kiba's five key sounds as 16-bit mono WAV files. No crates needed:
+//! Writes Kiba's six key and cursor sounds as 16-bit mono WAV files. No crates needed:
 //! rustc -O tools/generate_sounds.rs -o /tmp/sounds && /tmp/sounds ui-demo/app/src/main/res/raw
 use std::f64::consts::TAU;
 
@@ -80,6 +80,8 @@ fn main() -> std::io::Result<()> {
         ("key_modifier", render(18.0, &[part(1800.0, 1800.0, 1.0, 300.0), part(4230.0, 4230.0, 0.3, 450.0)], 0.1)),
         // Mechanical snap: body plus transient.
         ("key_enter", render(35.0, &[part(420.0, 380.0, 1.0, 110.0), part(2500.0, 2500.0, 0.6, 500.0)], 0.55)),
+        // Click wheel: a very short, bright piezo tick.
+        ("cursor_wheel", render(5.0, &[part(3400.0, 3400.0, 1.0, 1100.0), part(1900.0, 1900.0, 0.5, 900.0)], 0.9)),
     ];
     for (name, samples) in sounds {
         std::fs::write(format!("{folder}/{name}.wav"), wav(&samples))?;

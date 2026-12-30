@@ -356,6 +356,7 @@ public final class KeyboardProofView extends View {
     for (int i = Math.abs(pad.columns); i > 0; i--) output.cursor(Integer.signum(pad.columns));
     for (int i = Math.abs(pad.lines); i > 0; i--) output.cursorLine(Integer.signum(pad.lines));
     tap();
+    feedback.wheel(settings.number("sound_volume", 20) / 100f);
   }
 
   private void endTrackpad() {

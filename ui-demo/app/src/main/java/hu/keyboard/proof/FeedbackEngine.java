@@ -23,6 +23,8 @@ final class FeedbackEngine {
 
   private final SoundPool pool;
   private final int[] sounds;
+  private final int wheel;
+  private long wheelAt;
   private final VibrationEffect[] effects = new VibrationEffect[Kind.values().length];
   private final Vibrator vibrator;
   private final VibrationAttributes usage =
@@ -52,6 +54,7 @@ final class FeedbackEngine {
       pool.load(context, R.raw.key_modifier, 1),
       pool.load(context, R.raw.key_enter, 1),
     };
+    wheel = pool.load(context, R.raw.cursor_wheel, 1);
     audio = context.getSystemService(AudioManager.class);
     VibratorManager manager = context.getSystemService(VibratorManager.class);
     Vibrator found = manager == null ? null : manager.getDefaultVibrator();
@@ -94,6 +97,14 @@ final class FeedbackEngine {
     if (kind == Kind.LETTER) rate = ThreadLocalRandom.current().nextFloat(.96f, 1.04f);
     else if (kind == Kind.DELETE) rate = Math.max(.78f, 1 - .015f * repeats);
     pool.play(sounds[kind.ordinal()], volume, volume, 1, 0, rate);
+  }
+
+  /** The click-wheel tick as the cursor moves; a fast drag is held to one every 25 ms. */
+  void wheel(float volume) {
+    long now = SystemClock.uptimeMillis();
+    if (now - wheelAt < 25 || !audible()) return;
+    wheelAt = now;
+    pool.play(wheel, volume, volume, 1, 0, 1);
   }
 
   /** False in silent and vibrate modes; re-read at most twice a second. */
