@@ -8,7 +8,7 @@ import java.util.List;
 /** A memory-mapped Rust dictionary. Use on one background executor; no editor text is kept. */
 public final class RustDictionary implements AutoCloseable {
   static {
-    System.loadLibrary("lycan");
+    System.loadLibrary("kiba");
   }
 
   private static final int LIMIT = 24, LONGEST = 48;

@@ -7,7 +7,7 @@ import java.util.Locale;
 /**
  * Every supported typing language in one place: letter layouts, the offline
  * dictionary (assets/dictionaries/{code}.dict) and the dictation locale. Adding a language means
- * adding an entry here, a dictionary, a subtype in res/xml/input_method.xml and translations.
+ * adding an entry here, a dictionary, a subtype in res/xml/method.xml and translations.
  */
 final class Languages {
   /**

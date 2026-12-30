@@ -5,21 +5,16 @@ import android.content.Context;
 import android.graphics.*;
 import android.view.View;
 
-/** A small live picture of a theme: its scenery and a row of caps, Q to Y and the wolf. */
+/** A small live picture of the look in use: its backdrop and a row of caps, Q to Y and the fox. */
 final class ThemePreview extends View {
   private final KeyboardSettings look;
   private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
   private final Path clip = new Path();
   private Bitmap scenery;
-  private boolean chosen;
 
-  ThemePreview(Context context, String theme) {
+  ThemePreview(Context context) {
     super(context);
-    look = new KeyboardSettings(context, theme);
-  }
-
-  void choose(boolean value) {
-    chosen = value;
+    look = new KeyboardSettings(context);
   }
 
   @Override
@@ -31,33 +26,25 @@ final class ThemePreview extends View {
     clip.addRoundRect(0, 0, w, h, 14 * dp, 14 * dp, Path.Direction.CW);
     c.save();
     c.clipPath(clip);
-    c.drawColor(look.boardColor() | 0xff000000);
     Skin skin = look.skin();
-    if (skin != null) {
-      if (scenery == null || scenery.getWidth() != (int) w || scenery.getHeight() != (int) h)
-        scenery = skin.render(getContext(), (int) w, (int) h);
-      c.drawBitmap(scenery, 0, 0, null);
-    }
+    if (scenery == null || scenery.getWidth() != (int) w || scenery.getHeight() != (int) h)
+      scenery = skin.render(getContext(), (int) w, (int) h);
+    c.drawBitmap(scenery, 0, 0, null);
     float gap = 3 * dp, side = 8 * dp;
     float key = Math.min((w - 2 * side - 6 * gap) / 7, h - 16 * dp);
     float left = (w - 7 * key - 6 * gap) / 2, top = (h - key * 1.15f) / 2;
-    boolean dark = look.dark();
-    int ink = skin != null ? skin.ink : dark ? 0xffffffff : 0xff17181c;
-    int cap = look.keyColor(false) != 0 ? look.keyColor(false) : dark ? 0x40ffffff : 0xffffffff;
-    int rim = look.rimColor();
+    int ink = skin.ink, cap = skin.key, rim = skin.rim;
     for (int i = 0; i < 7; i++) {
       float x = left + i * (key + gap), radius = key * .2f;
       paint.setStyle(Paint.Style.FILL);
-      paint.setColor(0x50000000);
+      paint.setColor(look.kuxs() ? skin.lip : skin.shadow);
       c.drawRoundRect(x, top + 2 * dp, x + key, top + key * 1.15f + 2 * dp, radius, radius, paint);
       paint.setColor(cap);
       c.drawRoundRect(x, top, x + key, top + key * 1.15f, radius, radius, paint);
-      if (rim != 0) {
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(dp);
-        paint.setColor(rim);
-        c.drawRoundRect(x, top, x + key, top + key * 1.15f, radius, radius, paint);
-      }
+      paint.setStyle(Paint.Style.STROKE);
+      paint.setStrokeWidth(dp);
+      paint.setColor(rim);
+      c.drawRoundRect(x, top, x + key, top + key * 1.15f, radius, radius, paint);
       paint.setStyle(Paint.Style.FILL);
       if (i < 6) {
         paint.setColor(ink);
@@ -65,15 +52,18 @@ final class ThemePreview extends View {
         paint.setTextAlign(Paint.Align.CENTER);
         c.drawText("QWERTY".substring(i, i + 1), x + key / 2, top + key * .76f, paint);
       } else {
-        Skin.wolf(c, paint, x + key / 2, top + key * .6f, key * .34f);
+        c.save();
+        c.translate(x + key / 2, top + key * .6f);
+        skin.keyMark(c, paint, key * .34f);
+        c.restore();
         paint.reset();
         paint.setAntiAlias(true);
       }
     }
     c.restore();
     paint.setStyle(Paint.Style.STROKE);
-    paint.setStrokeWidth(chosen ? 2.5f * dp : dp);
-    paint.setColor(chosen ? 0xffff9466 : 0x2affffff);
+    paint.setStrokeWidth(dp);
+    paint.setColor(0x2affffff);
     float inset = paint.getStrokeWidth() / 2;
     c.drawRoundRect(inset, inset, w - inset, h - inset, 14 * dp, 14 * dp, paint);
   }

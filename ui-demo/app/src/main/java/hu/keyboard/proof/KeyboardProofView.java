@@ -188,21 +188,15 @@ public final class KeyboardProofView extends View {
     return all;
   }
 
-  /** Space, delete, return and shift tap firmer than the other keys. */
-  private static boolean heavy(String label) {
-    return label.equals("space") || label.equals("delete") || label.equals("return")
-        || label.equals("shift");
-  }
-
   private void tap() {
     tap("");
   }
 
   private void tap(String label) {
-    if (settings.enabled("haptic", true)) haptics.tap(this, heavy(label));
+    if (settings.enabled("haptic", true)) feedback.haptic(FeedbackEngine.kind(label));
   }
 
-  private Haptics haptics;
+  private FeedbackEngine feedback;
 
   /** The light tap that says the microphone is listening. */
   void readyTap() {
@@ -280,7 +274,7 @@ public final class KeyboardProofView extends View {
   /** The neighbouring letter instead, when it is much the likelier one and the touch is close. */
   private Key predicted(Key touched, List<Key> keys, float x) {
     int index = letter(touched);
-    if (index < 0 || nextLetters == null || privateEditor || numericEditor
+    if (index < 0 || !settings.kuxs() || nextLetters == null || privateEditor || numericEditor
         || !page.equals("letters")) return touched;
     // Chances for an older prefix are ignored rather than guessed from.
     String typed = suggestions.typed();
@@ -465,7 +459,7 @@ public final class KeyboardProofView extends View {
   public KeyboardProofView(Context context) {
     super(context);
     settings = new KeyboardSettings(context);
-    haptics = new Haptics(context);
+    feedback = FeedbackEngine.get(context);
     font =
         new Typeface.Builder(context.getAssets(), "fonts/Inter.ttf")
             .setFontVariationSettings("'wght' 400")
@@ -662,7 +656,7 @@ public final class KeyboardProofView extends View {
     paint.reset();
     paint.setAntiAlias(true);
     paint.setSubpixelText(true);
-    if (drawingBoard && color == Color.BLACK && settings.skin() != null) color = settings.skin().ink;
+    if (drawingBoard && color == Color.BLACK) color = settings.skin().ink;
     else if (drawingBoard && isDark()) {
       if (color == Color.BLACK) color = Color.WHITE;
       else if (color == Color.WHITE) color = 0xe0444548;
@@ -802,7 +796,6 @@ public final class KeyboardProofView extends View {
 
   private void drawScenery(Canvas c, float top) {
     Skin skin = settings.skin();
-    if (skin == null) return;
     float bottom = H + underBoard();
     int width = Math.round(W * scale), height = Math.round((bottom - top) * boardHeight * scale);
     if (width <= 0 || height <= 0) return;
@@ -850,7 +843,6 @@ public final class KeyboardProofView extends View {
 
   private void drawBackdrop(Canvas c) {
     // A theme's picture is opaque and is the whole sheet; painting under it would tint the edge.
-    if (settings.skin() == null) drawSheet(c);
     drawScenery(c, emojiSearch ? PANEL_TOP : 1652 - topRoom());
   }
 
@@ -893,46 +885,14 @@ public final class KeyboardProofView extends View {
     for (Key k : visibleKeys()) {
       c.save();
       c.translate(slideOffset(k.rect, slide), 0);
-      boolean down = false;
-      int keyColor =
-          dark
-              ? (down ? 0x55ffffff : 0x2affffff)
-              : (down ? 0xe6d9d9dc : 0xf0ffffff);
-      if (settings.keyColor(down) != 0) keyColor = settings.keyColor(down);
-      String theme = settings.text("theme", "system");
-      boolean eink = theme.equals("eink");
-      boolean shadows = !eink && settings.enabled("shadows", true);
       Skin skin = settings.skin();
       boolean functionKey = FUNCTION_KEYS.contains(k.label);
-      boolean blue = !eink && skin == null && blueEnter(k);
-      if (skin != null && functionKey && !down) keyColor = skin.function;
-      if (arranged && !split() && !eink && skin == null && functionKey)
-        keyColor = functionColor(down, dark);
-      if (shadows) drawKeyShadow(c, k.rect);
-      if (blue) keyColor = down ? (dark ? 0xff0a6fd6 : 0xff0062cc) : (dark ? 0xff0a84ff : 0xff007aff);
-      fill(keyColor);
-      paint.setColor(keyColor);
-      c.drawRoundRect(k.rect, radiusX, radiusY, paint);
-      if (settings.rimColor() != 0) {
-        paint.setStyle(Paint.Style.STROKE);
-        if (skin != null && skin.glow != 0) {
-          paint.setStrokeWidth(11);
-          paint.setColor(skin.glow);
-          c.drawRoundRect(k.rect, radiusX, radiusY, paint);
-        }
-        paint.setStrokeWidth(eink || skin != null ? 3 : 1.5f);
-        paint.setColor(skin != null ? skin.rim(functionKey) : settings.rimColor());
-        c.drawRoundRect(k.rect, radiusX, radiusY, paint);
-      }
-      if (down && !blue) {
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(0.7f);
-        paint.setColor(dark ? 0x818b8c8f : 0x99c7c7ca);
-        c.drawRoundRect(k.rect, radiusX, radiusY, paint);
-      }
+      boolean action = blueEnter(k);
+      drawCap(c, k.rect, action ? skin.enter : functionKey ? skin.function : skin.key,
+          action ? skin.enterRim : skin.rim);
       if (ICON_KEYS.contains(k.label)) {
         if (k.label.equals("space")) {
-          if (spaceLabel == null && skin != null) {
+          if (spaceLabel == null) {
             c.save();
             c.translate(k.rect.centerX(), k.rect.centerY());
             c.scale(glyphX, glyphY);
@@ -956,21 +916,7 @@ public final class KeyboardProofView extends View {
         if (cap == micSlot && (privateEditor || emojiSearch)) continue;
         c.save();
         c.translate(slideOffset(cap, slide), 0);
-        boolean eink = settings.text("theme", "system").equals("eink");
-        if (!eink && settings.enabled("shadows", true)) drawKeyShadow(c, cap);
-        int color = settings.skin() != null ? settings.skin().function
-            : !split() && !eink ? functionColor(false, dark)
-            : settings.keyColor(false) != 0 ? settings.keyColor(false)
-            : dark ? 0x2affffff : 0xf0ffffff;
-        fill(color);
-        paint.setColor(color);
-        c.drawRoundRect(cap, radiusX, radiusY, paint);
-        if (settings.rimColor() != 0) {
-          paint.setStyle(Paint.Style.STROKE);
-          paint.setStrokeWidth(eink ? 3 : 1.5f);
-          paint.setColor(settings.rimColor());
-          c.drawRoundRect(cap, radiusX, radiusY, paint);
-        }
+        drawCap(c, cap, settings.skin().function, settings.skin().rim);
         c.restore();
       }
     }
@@ -991,11 +937,12 @@ public final class KeyboardProofView extends View {
   /** The suggestion strip, the held keys, the swipe trail and the key preview. */
   private void drawLive(Canvas c) {
     boolean dark = isDark();
+    drawEffects(c);
     if (stripVisible()) drawStrip(c, dark);
     if (!utilityDown.isEmpty()) {
       paint.reset();
       paint.setAntiAlias(true);
-      paint.setColor(settings.skin() != null ? 0x66e0409a : dark ? 0x40ffffff : 0x26000000);
+      paint.setColor(dark ? 0x40ffffff : 0x26000000);
       c.drawRoundRect(utilityDown, 60, 60, paint);
     }
     if (pressed != null || pairing) {
@@ -1005,7 +952,7 @@ public final class KeyboardProofView extends View {
             && !(pairing && (k == pairKeys[0] || k == pairKeys[1]))) continue;
         paint.reset();
         paint.setAntiAlias(true);
-        paint.setColor(settings.skin() != null ? 0x66e0409a : dark ? 0x40ffffff : 0x26000000);
+        paint.setColor(dark ? 0x40ffffff : 0x26000000);
         c.save();
         c.translate(slideOffset(k.rect, slide), 0);
         c.drawRoundRect(k.rect, radiusX, radiusY, paint);
@@ -1063,11 +1010,129 @@ public final class KeyboardProofView extends View {
         : side * 55 * remaining * (float) Math.cos((1 - remaining) * Math.PI * 1.5);
   }
 
+  private static final long BLOOM_MS = 60, RIPPLE_MS = 280;
+  // A few blooms at once, so fast typing does not cut the last one off.
+  private final RectF[] blooms = {new RectF(), new RectF(), new RectF(), new RectF()};
+  private final long[] bloomAt = new long[4];
+  private int nextBloom;
+  private long rippleAt;
+  private float rippleX;
+  private final RectF rippleKey = new RectF();
+  private final Path bloomClip = new Path(), ripplePath = new Path();
+  private final Matrix bloomMatrix = new Matrix();
+  private RadialGradient bloomShader;
+  private int bloomColor;
+
+  private void effects(Key key, float x) {
+    if (!settings.animate()) return;
+    long now = android.os.SystemClock.uptimeMillis();
+    if (key.label.equals("space")) {
+      rippleKey.set(key.rect);
+      rippleX = Math.max(key.rect.left, Math.min(key.rect.right, x));
+      rippleAt = now;
+    } else {
+      blooms[nextBloom].set(key.rect);
+      bloomAt[nextBloom] = now;
+      nextBloom = (nextBloom + 1) % blooms.length;
+    }
+  }
+
+  private void drawEffects(Canvas c) {
+    if (!settings.kuxs()) return;
+    long now = android.os.SystemClock.uptimeMillis();
+    Skin skin = settings.skin();
+    boolean moving = false;
+    for (int i = 0; i < blooms.length; i++) {
+      // Full strength as the finger lands, gone 60 ms after the first frames.
+      float left = 1 - Math.max(0, now - bloomAt[i] - BLOOM_MS) / (float) BLOOM_MS;
+      if (bloomAt[i] == 0 || left <= 0) continue;
+      moving = true;
+      drawBloom(c, skin, blooms[i], left);
+    }
+    float t = (now - rippleAt) / (float) RIPPLE_MS;
+    if (rippleAt != 0 && t < 1) {
+      moving = true;
+      drawRipple(c, skin, t);
+    }
+    if (moving) postInvalidateOnAnimation();
+  }
+
+  /** A glow from behind the cap: strong around its border, faint through it. */
+  private void drawBloom(Canvas c, Skin skin, RectF cap, float strength) {
+    if (bloomShader == null || bloomColor != skin.accent) {
+      bloomColor = skin.accent;
+      bloomShader = new RadialGradient(0, 0, 1,
+          new int[] {skin.accent, skin.accent & 0x00ffffff | 0x99000000, skin.accent & 0x00ffffff},
+          new float[] {0, .55f, 1}, Shader.TileMode.CLAMP);
+    }
+    float rx = cap.width() * .95f, ry = cap.height() * .85f;
+    bloomMatrix.setScale(rx, ry);
+    bloomMatrix.postTranslate(cap.centerX(), cap.centerY());
+    bloomShader.setLocalMatrix(bloomMatrix);
+    paint.reset();
+    paint.setAntiAlias(true);
+    paint.setShader(bloomShader);
+    bloomClip.rewind();
+    bloomClip.addRoundRect(cap, radiusX, radiusY, Path.Direction.CW);
+    c.save();
+    c.clipOutPath(bloomClip);
+    paint.setAlpha(Math.round(190 * strength));
+    c.drawOval(cap.centerX() - rx, cap.centerY() - ry, cap.centerX() + rx, cap.centerY() + ry, paint);
+    c.restore();
+    paint.setAlpha(Math.round(80 * strength));
+    c.drawRoundRect(cap, radiusX, radiusY, paint);
+    paint.setShader(null);
+    paint.setAlpha(255);
+  }
+
+  /** Two crests run outwards along the space bar's wave from where the finger landed. */
+  private void drawRipple(Canvas c, Skin skin, float t) {
+    drawCap(c, rippleKey, skin.pressed, skin.rim);
+    float half = Skin.waveHalf(rippleKey.width() / glyphX), u = rippleKey.height() / glyphY / 130f;
+    float origin = (rippleX - rippleKey.centerX()) / glyphX;
+    float reach = rippleKey.width() / glyphX, front = reach * t, width = 55;
+    ripplePath.rewind();
+    for (int i = 0; i <= 64; i++) {
+      float s = i / 64f, r = 1 - s;
+      // The same cubic the resting wave is drawn from.
+      float x = -half * r * r * r - 3 * half * .35f * r * r * s + 3 * half * .35f * r * s * s
+          + half * s * s * s;
+      float y = u * (8 * r * r * r + 102 * r * r * s - 102 * r * s * s - 2 * s * s * s);
+      float ahead = (Math.abs(x - origin) - front) / width;
+      y -= 30 * u * (1 - t) * (float) Math.exp(-ahead * ahead);
+      if (i == 0) ripplePath.moveTo(x, y);
+      else ripplePath.lineTo(x, y);
+    }
+    c.save();
+    c.translate(rippleKey.centerX(), rippleKey.centerY());
+    c.scale(glyphX, glyphY);
+    skin.strokeWave(c, paint, ripplePath, half, u);
+    c.restore();
+  }
+
   private void toggleSplit() {
     splitChangedAt = android.os.SystemClock.uptimeMillis();
     settings.prefs.edit().putBoolean("split", !settings.enabled("split", false)).apply();
     performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
     invalidate();
+  }
+
+  /** One keycap. Under K.U.X.S. it stands on a lip of accent colour. */
+  private void drawCap(Canvas c, RectF cap, int fill, int rim) {
+    if (settings.enabled("shadows", true)) drawKeyShadow(c, cap);
+    paint.reset();
+    paint.setAntiAlias(true);
+    if (settings.kuxs()) {
+      paint.setColor(skin.lip);
+      c.drawRoundRect(cap.left, cap.top + 9, cap.right, cap.bottom + 9, radiusX, radiusY, paint);
+    }
+    paint.setColor(fill);
+    c.drawRoundRect(cap, radiusX, radiusY, paint);
+    paint.setStyle(Paint.Style.STROKE);
+    paint.setStrokeWidth(3);
+    paint.setColor(rim);
+    c.drawRoundRect(cap, radiusX, radiusY, paint);
+    paint.setStyle(Paint.Style.FILL);
   }
 
   private final Path capPath = new Path();
@@ -1079,7 +1144,7 @@ public final class KeyboardProofView extends View {
     c.save();
     c.clipOutPath(capPath);
     paint.setStyle(Paint.Style.FILL);
-    paint.setColor(0x52000000);
+    paint.setColor(settings.skin().shadow);
     c.drawRoundRect(cap.left, cap.top + 5, cap.right, cap.bottom + 5, radiusX, radiusY, paint);
     c.restore();
   }
@@ -1216,7 +1281,7 @@ public final class KeyboardProofView extends View {
 
   /** iPhone-style callout above a pressed character key. */
   private void drawKeyPreview(Canvas c, Key k, boolean dark) {
-    if (privateEditor || !settings.enabled("key_preview", true)) return;
+    if (privateEditor || settings.kuxs() || !settings.enabled("key_preview", true)) return;
     if (k.rect.top < 1660) return; // the number row has no room for a preview above it
     String label = k.label;
     if (ICON_KEYS.contains(k.label) || label.length() > 2 || List.of(CONTROLS).contains(label))
@@ -1247,7 +1312,7 @@ public final class KeyboardProofView extends View {
     neck.close();
     p.op(neck, Path.Op.UNION);
     fill(dark ? 0xff6c6d70 : Color.WHITE);
-    if (settings.skin() != null) paint.setColor(settings.skin().popup);
+    paint.setColor(settings.skin().popup);
     paint.setShadowLayer(16, 0, 4, dark ? 0x66000000 : 0x33000000);
     c.drawPath(p, paint);
     paint.clearShadowLayer();
@@ -1272,9 +1337,7 @@ public final class KeyboardProofView extends View {
     if (page.equals("letters") && label.length() == 1 && !upper)
       label = label.toLowerCase(locale());
     fill(Color.BLACK);
-    Skin skin = settings.skin();
-    if (skin != null && skin.textGlow != 0) paint.setShadowLayer(9, 0, 1, skin.textGlow);
-    else if (settings.enabled("shadows", true) && !settings.text("theme", "system").equals("eink"))
+    if (settings.enabled("shadows", true))
       paint.setShadowLayer(1.5f, 0, 2.5f, isDark() ? 0x80000000 : 0x2e000000);
     paint.setTypeface(font);
     paint.setTextSize(label.length() > 2 ? 42 : 64);
@@ -1348,7 +1411,7 @@ public final class KeyboardProofView extends View {
         {
           if (imeMode && !enterLabel.isEmpty()) {
             // 0xfffffffe: pure white on the blue key, outside the dark-theme colour mapping.
-            fill(blueEnter(k) ? 0xfffffffe : Color.BLACK);
+            fill(Color.BLACK);
             paint.setTypeface(font);
             paint.setTextSize(36);
             paint.setTextAlign(Paint.Align.CENTER);
@@ -1372,13 +1435,13 @@ public final class KeyboardProofView extends View {
     c.restore();
   }
 
-  /** The emoji key carries the wolf mark, pink in Lycan and ink-coloured when following the system. */
+  /** The emoji key carries the fox mark. */
   private void drawEmoji(Canvas c, float x, float y) {
     c.save();
     c.translate(x, y);
     c.scale(glyphX, glyphY);
     fill(Color.BLACK);
-    Skin.keyMark(c, paint, 40, settings.skin() != null ? 0 : paint.getColor());
+    settings.skin().keyMark(c, paint, 42);
     c.restore();
   }
 
@@ -1402,6 +1465,7 @@ public final class KeyboardProofView extends View {
       c.drawRoundRect(new RectF(-14.4f, -41.4f, 14.4f, 16.4f), 14.4f, 14.4f, paint);
     }
     stroke(4.8f);
+    paint.setShader(settings.skin().accentShader(42));
     c.drawRoundRect(new RectF(-12, -39, 12, 14), 13, 13, paint);
     Path p = new Path();
     p.moveTo(-25, -7);
@@ -1411,6 +1475,7 @@ public final class KeyboardProofView extends View {
     c.drawPath(p, paint);
     c.drawLine(0, 31, 0, 40, paint);
     c.drawLine(-17, 40, 17, 40, paint);
+    paint.setShader(null);
     c.restore();
   }
 
@@ -1466,40 +1531,13 @@ public final class KeyboardProofView extends View {
     return nearest == null ? null : predicted(nearest, keys, x);
   }
 
-  private long ringerCheckedAt;
-  private boolean ringerOn;
-
-  /** False in silent and vibrate modes; re-read at most twice a second. */
-  private boolean audible() {
-    long now = android.os.SystemClock.uptimeMillis();
-    if (ringerCheckedAt == 0 || now - ringerCheckedAt > 500) {
-      ringerCheckedAt = now;
-      ringerOn = audio().getRingerMode() == android.media.AudioManager.RINGER_MODE_NORMAL;
-    }
-    return ringerOn;
+  private void playKeySound(String label, int repeats) {
+    feedback.sound(
+        FeedbackEngine.kind(label), settings.number("sound_volume", 20) / 100f, repeats);
   }
 
   private android.media.AudioManager audio() {
     return (android.media.AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
-  }
-
-  private void playKeySound() {
-    if (!audible()) return;
-    float volume = settings.number("sound_volume", 3) / 100f;
-    if (settings.skin() != null) {
-      KeySounds.play("lycan", volume);
-      return;
-    }
-    // Follow system: the phone's own sound, only if its touch sounds are on.
-    if (android.provider.Settings.System.getInt(getContext().getContentResolver(),
-        android.provider.Settings.System.SOUND_EFFECTS_ENABLED, 1) == 0) return;
-    String label = pressed == null ? "" : pressed.label;
-    audio().playSoundEffect(
-        label.equals("delete") ? android.media.AudioManager.FX_KEYPRESS_DELETE
-            : label.equals("space") ? android.media.AudioManager.FX_KEYPRESS_SPACEBAR
-            : label.equals("return") ? android.media.AudioManager.FX_KEYPRESS_RETURN
-            : android.media.AudioManager.FX_KEYPRESS_STANDARD,
-        volume);
   }
 
   private final Runnable repeatDelete =
@@ -1510,6 +1548,8 @@ public final class KeyboardProofView extends View {
             boolean words = imeMode && !privateEditor && ++deleteRepeats > 14;
             if (words) output.deleteWord();
             else erase();
+            tap("delete");
+            playKeySound("delete", words ? deleteRepeats : ++deleteRepeats);
             int delay = settings.number("delete_repeat", 65);
             handler.postDelayed(this, words ? Math.max(delay, 190) : delay);
           }
@@ -1866,7 +1906,7 @@ public final class KeyboardProofView extends View {
 
   private void joinHalves() {
     toggleSplit();
-    if (settings.skin() != null && audible()) KeySounds.play("snap", Math.min(1f, settings.number("sound_volume", 3) * 1.5f / 100f));
+    playKeySound("return", 0);
     performHapticFeedback(HapticFeedbackConstants.CONFIRM);
   }
 
@@ -1952,8 +1992,8 @@ public final class KeyboardProofView extends View {
         boolean emojiShown = emojiKey && (privateEditor ? imeMode : settings.enabled("emoji", true));
         if (micShown || emojiShown) {
           pressed = null;
-          tap();
-          playKeySound();
+          tap(micShown ? "mic" : "emoji");
+          playKeySound(micShown ? "mic" : "emoji", 0);
           if (micShown) utilityDown.set(micSlot);
           else utilityDown.set(emojiSlot);
           if (!arranged) {
@@ -2016,7 +2056,8 @@ public final class KeyboardProofView extends View {
       }
       if (pressed != null) {
         tap(pressed.label);
-        playKeySound();
+        playKeySound(pressed.label, 0);
+        if (settings.kuxs()) effects(pressed, x);
         if (pressed.label.equals("delete")) {
           deleteRepeats = 0;
           erase();
@@ -2029,21 +2070,6 @@ public final class KeyboardProofView extends View {
           slideX = x;
           slideY = y;
           handler.postDelayed(this::openSymbolSlide, SYMBOL_HOLD_MS);
-        } else if (imeMode && pressed.label.equals("ABC")) {
-          Key held = pressed;
-          handler.postDelayed(
-              () -> {
-                if (pressed == held && !longPressed) {
-                  longPressed = true;
-                  performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
-                  String name = getContext().getString(R.string.theme);
-                  String next = settings.nextTheme().equals("system")
-                      ? getContext().getString(R.string.follow_system) : "Lycan";
-                  Toast.makeText(getContext(), name + ": " + next,
-                      Toast.LENGTH_SHORT).show();
-                }
-              },
-              600);
         }
         redraw();
       }

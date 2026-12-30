@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package hu.keyboard.proof;
 
-/** Entry points into the Rust library (ui-demo/rust), which ships in every Lycan APK. */
+/** Entry points into the Rust library (ui-demo/rust), which ships in every Kiba APK. */
 final class NativeCore {
   static {
-    System.loadLibrary("lycan");
+    System.loadLibrary("kiba");
   }
 
   static native String arrange(

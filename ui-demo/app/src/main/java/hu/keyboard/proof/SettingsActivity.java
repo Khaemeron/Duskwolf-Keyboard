@@ -332,10 +332,6 @@ public final class SettingsActivity extends Activity {
     shell.addView(bar, new LinearLayout.LayoutParams(-1, -2));
   }
 
-  private String themeName(String id) {
-    return id.equals("system") ? getString(R.string.follow_system) : "Lycan";
-  }
-
   private LinearLayout card(LinearLayout parent, int bottom) {
     LinearLayout card = column();
     card.setBackground(shape(CARD, 18));
@@ -371,11 +367,10 @@ public final class SettingsActivity extends Activity {
   }
 
   private void test() {
-    String theme = settings.text("theme", "lycan");
     LinearLayout sandbox = card(content, 6);
     addText(sandbox, getString(R.string.try_keyboard), 16, INK, true, 0, 10);
-    ThemePreview preview = new ThemePreview(this, theme);
-    preview.setContentDescription(themeName(theme));
+    ThemePreview preview = new ThemePreview(this);
+    preview.setContentDescription(getString(R.string.follow_system));
     sandbox.addView(preview, new LinearLayout.LayoutParams(-1, dp(96)));
     EditText input = new EditText(this);
     input.setHint(R.string.type_to_test);
@@ -442,42 +437,14 @@ public final class SettingsActivity extends Activity {
     }
   }
 
-  private void themes(String title, String[] ids) {
-    addText(content, title, 14, ACCENT, true, 16, 10);
-    String current = settings.text("theme", "lycan");
-    LinearLayout pair = null;
-    for (int i = 0; i < ids.length; i++) {
-      if (i % 2 == 0) {
-        pair = new LinearLayout(this);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-        lp.setMargins(-dp(5), 0, -dp(5), 0);
-        content.addView(pair, lp);
-      }
-      String id = ids[i];
-      LinearLayout cell = column();
-      cell.setPadding(dp(5), dp(5), dp(5), dp(5));
-      ThemePreview preview = new ThemePreview(this, id);
-      preview.choose(id.equals(current));
-      cell.addView(preview, new LinearLayout.LayoutParams(-1, dp(72)));
-      TextView name = text(themeName(id), 12, id.equals(current) ? ACCENT : INK, false);
-      name.setPadding(dp(4), dp(6), 0, dp(4));
-      cell.addView(name);
-      cell.setContentDescription(themeName(id));
-      cell.setSelected(id.equals(current));
-      cell.setFocusable(true);
-      cell.setOnClickListener(v -> {
-        settings.prefs.edit().putString("theme", id).apply();
-        scrollPosition = scroll.getScrollY();
-        build();
-      });
-      pair.addView(cell, new LinearLayout.LayoutParams(0, -2, 1));
-    }
-    if (ids.length % 2 == 1) pair.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
-  }
-
   private void look() {
     heading(getString(R.string.look), "");
-    themes(getString(R.string.theme), KeyboardSettings.THEMES);
+    ThemePreview preview = new ThemePreview(this);
+    preview.setContentDescription(getString(R.string.follow_system));
+    content.addView(preview, new LinearLayout.LayoutParams(-1, dp(96)));
+    note(getString(R.string.theme_note));
+    toggle(getString(R.string.kuxs), "kuxs", false);
+    note(getString(R.string.kuxs_note));
     section(getString(R.string.keyboard));
     row(getString(R.string.appearance_feedback), "", getString(R.string.appearance_summary),
         () -> open("appearance"), false);
@@ -636,13 +603,13 @@ public final class SettingsActivity extends Activity {
     heading(getString(R.string.appearance), getString(R.string.appearance_intro));
     section(getString(R.string.keyboard));
     timing(getString(R.string.height), "height", 100, 75, 115, "%", getString(R.string.height_note));
-    row(getString(R.string.theme), themeName(settings.text("theme", "lycan")), "",
-        () -> show("look"), false);
+    toggle(getString(R.string.kuxs), "kuxs", false);
+    note(getString(R.string.kuxs_note));
     choice(getString(R.string.one_handed), "one_handed",
         new String[] {getString(R.string.off), getString(R.string.left), getString(R.string.right)},
         new String[] {"off", "left", "right"}, "off", false);
     section(getString(R.string.feedback));
-    timing(getString(R.string.sound_volume), "sound_volume", 3, 1, 100, "%", "");
+    timing(getString(R.string.sound_volume), "sound_volume", 20, 1, 100, "%", "");
     toggle(getString(R.string.vibration), "haptic", true);
     note(getString(R.string.feedback_note));
   }
@@ -925,7 +892,10 @@ public final class SettingsActivity extends Activity {
       pen.setStrokeJoin(Paint.Join.ROUND);
       Path p = new Path();
       switch (type) {
-        case "wolf" -> Skin.wolf(c, pen, 12, 13, 10);
+        case "wolf" -> {
+            c.translate(12, 13);
+            Skin.of(getContext()).keyMark(c, pen, 10);
+          }
         case "test" -> {
           c.drawRoundRect(2, 6, 22, 18, 3, 3, pen);
           for (int x = 6; x <= 18; x += 4) c.drawPoint(x, 10, pen);

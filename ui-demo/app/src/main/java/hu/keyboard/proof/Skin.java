@@ -2,33 +2,51 @@
 package hu.keyboard.proof;
 
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.*;
 
-/** Lycan: plum glass caps over a crimson-to-indigo board. */
+/** Kiba's look, which follows the phone: charcoal and crimson, or frost and blue. */
 final class Skin {
-  final String id = "lycan";
-  final boolean dark = true;
-  // Fenrir's crimson and Delta's midnight indigo, mixed into plum.
-  final int board = 0xff14030f, key = 0x2cf08ad0, pressed = 0x80e0409a, function = 0x16e070c0,
-      rim = 0x80c8468f, ink = 0xfffbeaf7, popup = 0xf2381232, glow = 0x22e0409a,
-      textGlow = 0x50000000;
+  final boolean dark;
+  final int board, boardEnd, key, function, pressed, rim, ink, popup, accent, accentEnd,
+      enter, enterRim, lip, shadow;
 
-  private static final Skin LYCAN = new Skin();
+  private Skin(boolean dark, int... c) {
+    this.dark = dark;
+    board = c[0];
+    boardEnd = c[1];
+    key = c[2];
+    function = c[3];
+    pressed = c[4];
+    rim = c[5];
+    ink = c[6];
+    popup = c[7];
+    accent = c[8];
+    accentEnd = c[9];
+    enter = c[10];
+    enterRim = c[11];
+    lip = c[12];
+    shadow = c[13];
+  }
+
+  private static final Skin DARK = new Skin(true,
+      0xff141318, 0xff0e0d10, 0xff222126, 0xff19181d, 0xff3a353c, 0xff3b3943, 0xfff4f3f7,
+      0xff34323a, 0xfff0283c, 0xffff5a68, 0xff32151c, 0xff702532, 0xff6b1a24, 0x66000000);
+  private static final Skin LIGHT = new Skin(false,
+      0xffdfe3ea, 0xffd8dde5, 0xfff5f7fa, 0xfff5f7fa, 0xffd3dbe6, 0xffffffff, 0xff1a212e,
+      0xffffffff, 0xff0c8fee, 0xff21c4f4, 0xffcfe4f7, 0xff1b8fe8, 0xff7fb8e6, 0x2e22324a);
+
+  static Skin of(Context context) {
+    int night = context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+    return night == Configuration.UI_MODE_NIGHT_YES ? DARK : LIGHT;
+  }
+
   private Bitmap scenery;
-
-  static Skin of(String id) {
-    return id.equals("lycan") ? LYCAN : null;
-  }
-
-  int rim(boolean functionKey) {
-    return rim;
-  }
 
   /** The background at the board's pixel size, painted once and then reused. */
   Bitmap scenery(Context context, int width, int height) {
-    if (scenery == null || scenery.getWidth() != width || scenery.getHeight() != height) {
+    if (scenery == null || scenery.getWidth() != width || scenery.getHeight() != height)
       scenery = render(context, width, height);
-    }
     return scenery;
   }
 
@@ -36,46 +54,51 @@ final class Skin {
   Bitmap render(Context context, int width, int height) {
     Bitmap picture = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
     Canvas c = new Canvas(picture);
-    Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-    c.drawColor(board);
-    gradient(c, p, 0, 0, width, height, 0x70a0185a, 0x08401060, 0x70781058);
+    Paint p = new Paint();
+    p.setShader(new LinearGradient(0, 0, 0, height, board, boardEnd, Shader.TileMode.CLAMP));
+    c.drawRect(0, 0, width, height, p);
     return picture;
   }
 
-  /** The emblem on the space bar. */
+  /** The space bar's wave: its ends, and the two control points, for a unit of height. */
+  static float waveHalf(float width) {
+    return Math.min(width * .36f, 210);
+  }
+
+  static void wavePath(Path path, float half, float u) {
+    path.rewind();
+    path.moveTo(-half, 8 * u);
+    path.cubicTo(-half * .35f, 34 * u, half * .35f, -34 * u, half, -2 * u);
+  }
+
+  /** The emblem on the space bar, drawn around the origin. */
   void space(Canvas c, Paint p, float width, float height) {
-    float half = Math.min(width * .36f, 210), u = height / 130f;
+    float half = waveHalf(width), u = height / 130f;
+    Path wave = new Path();
+    wavePath(wave, half, u);
+    strokeWave(c, p, wave, half, u);
+  }
+
+  void strokeWave(Canvas c, Paint p, Path wave, float half, float u) {
     p.reset();
     p.setAntiAlias(true);
-    wave(c, p, half, u, 0x00e0409a, 0xffe0409a, 0xffffa0d8, 0x00ffa0d8);
-    p.setShader(null);
-  }
-
-  private static void gradient(
-      Canvas c, Paint p, float x0, float y0, float x1, float y1, int... colors) {
-    p.setShader(new LinearGradient(x0, y0, x1, y1, colors, null, Shader.TileMode.CLAMP));
-    c.drawRect(0, 0, c.getWidth(), c.getHeight(), p);
-    p.setShader(null);
-  }
-
-  private static void wave(Canvas c, Paint p, float half, float u, int... colors) {
-    Path wave = new Path();
-    wave.moveTo(-half, -2 * u);
-    wave.cubicTo(-half * .4f, 40 * u, half * .35f, -40 * u, half, 2 * u);
     p.setStyle(Paint.Style.STROKE);
-    p.setShader(new LinearGradient(-half, 0, half, 0, colors, null, Shader.TileMode.CLAMP));
-    p.setStrokeWidth(Math.max(4, 12 * u));
-    p.setAlpha(80);
+    p.setStrokeCap(Paint.Cap.ROUND);
+    p.setShader(new LinearGradient(-half, 0, half, 0,
+        new int[] {accent & 0xffffff, accent, accentEnd, accentEnd & 0xffffff},
+        new float[] {0, .3f, .72f, 1}, Shader.TileMode.CLAMP));
+    p.setStrokeWidth(Math.max(4, 14 * u));
+    p.setAlpha(60);
     c.drawPath(wave, p);
     p.setStrokeWidth(Math.max(2, 5 * u));
     p.setAlpha(255);
     c.drawPath(wave, p);
+    p.setShader(null);
+    p.setStyle(Paint.Style.FILL);
   }
 
-  // The wolf mark at size 1, built once: head outline, ears, brow and muzzle, mirrored.
+  // The fox mark at size 1, built once: head outline, ears, brow and muzzle, mirrored.
   private static final Path MARK = mark();
-  private static final Shader MARK_PINK =
-      new LinearGradient(0, -1, 0, 1, 0xfff4a8dc, 0xffd63a92, Shader.TileMode.CLAMP);
 
   private static Path mark() {
     float[][] lines = {
@@ -94,33 +117,19 @@ final class Skin {
     return path;
   }
 
-  static void wolf(Canvas c, Paint p, float x, float y, float s) {
-    p.setStyle(Paint.Style.STROKE);
-    p.setStrokeJoin(Paint.Join.ROUND);
-    p.setShader(MARK_PINK);
-    c.save();
-    c.translate(x, y);
-    c.scale(s, s);
-    p.setStrokeWidth(.11f);
-    p.setAlpha(55);
-    c.drawPath(MARK, p);
-    p.setStrokeWidth(.032f);
-    p.setAlpha(230);
-    c.drawPath(MARK, p);
-    c.restore();
-    p.setShader(null);
-    p.setAlpha(255);
-    p.setStyle(Paint.Style.FILL);
+  /** A vertical accent gradient over a mark of the given half height, around the origin. */
+  Shader accentShader(float size) {
+    return new LinearGradient(0, -size, 0, size, accentEnd, accent, Shader.TileMode.CLAMP);
   }
 
-  /** The mark as a key icon: heavier lines; with no colour given it takes the Lycan pink. */
-  static void keyMark(Canvas c, Paint p, float s, int color) {
+  /** The fox mark as a key icon, in the theme's accent. */
+  void keyMark(Canvas c, Paint p, float s) {
     p.setStyle(Paint.Style.STROKE);
     p.setStrokeJoin(Paint.Join.ROUND);
     p.setStrokeCap(Paint.Cap.ROUND);
-    p.setShader(color == 0 ? MARK_PINK : null);
-    p.setColor(color == 0 ? 0xffffffff : color);
-    p.setStrokeWidth(.1f);
+    p.setShader(accentShader(1));
+    p.setColor(0xff000000);
+    p.setStrokeWidth(.095f);
     c.save();
     c.scale(s, s);
     c.drawPath(MARK, p);

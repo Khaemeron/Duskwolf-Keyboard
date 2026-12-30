@@ -107,6 +107,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "kiba"
+version = "0.1.0"
+dependencies = [
+ "base64",
+ "flate2",
+ "jni",
+ "memmap2",
+ "unicode-normalization",
+]
+
+[[package]]
 name = "libc"
 version = "0.2.192"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -117,17 +128,6 @@ name = "log"
 version = "0.4.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
-
-[[package]]
-name = "lycan"
-version = "0.1.0"
-dependencies = [
- "base64",
- "flate2",
- "jni",
- "memmap2",
- "unicode-normalization",
-]
 
 [[package]]
 name = "memchr"

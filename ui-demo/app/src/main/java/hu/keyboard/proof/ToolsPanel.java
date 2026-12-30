@@ -17,7 +17,7 @@ final class ToolsPanel extends LinearLayout {
     super(context);
     this.columns = columns;
     dark = settings.dark();
-    eink = settings.text("theme", "system").equals("eink");
+    eink = false;
     setOrientation(VERTICAL);
     setBackgroundColor(settings.boardColor() | 0xff000000);
     setPadding(dp(8), dp(8), dp(8), dp(24));

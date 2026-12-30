@@ -1,0 +1,108 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package hu.keyboard.proof;
+
+import android.content.Context;
+import android.media.AudioAttributes;
+import android.media.AudioManager;
+import android.media.SoundPool;
+import android.os.SystemClock;
+import android.os.VibrationAttributes;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
+import java.util.concurrent.ThreadLocalRandom;
+
+/**
+ * Key sounds and haptics. The sounds are decoded and the effects built once, so a press only
+ * hands existing ones to the system. Callers fire this as the finger lands, never as it lifts.
+ */
+final class FeedbackEngine {
+  enum Kind { LETTER, SPACE, DELETE, MODIFIER, ENTER }
+
+  private static FeedbackEngine instance;
+
+  private final SoundPool pool;
+  private final int[] sounds;
+  private final VibrationEffect[] effects = new VibrationEffect[Kind.values().length];
+  private final Vibrator vibrator;
+  private final VibrationAttributes usage =
+      VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH);
+  private final AudioManager audio;
+  private long ringerCheckedAt;
+  private boolean ringerOn;
+
+  static synchronized FeedbackEngine get(Context context) {
+    if (instance == null) instance = new FeedbackEngine(context.getApplicationContext());
+    return instance;
+  }
+
+  private FeedbackEngine(Context context) {
+    pool = new SoundPool.Builder()
+        .setMaxStreams(8)
+        .setAudioAttributes(new AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build())
+        .build();
+    // In the order of Kind.
+    sounds = new int[] {
+      pool.load(context, R.raw.key_letter, 1),
+      pool.load(context, R.raw.key_space, 1),
+      pool.load(context, R.raw.key_delete, 1),
+      pool.load(context, R.raw.key_modifier, 1),
+      pool.load(context, R.raw.key_enter, 1),
+    };
+    audio = context.getSystemService(AudioManager.class);
+    VibratorManager manager = context.getSystemService(VibratorManager.class);
+    Vibrator found = manager == null ? null : manager.getDefaultVibrator();
+    vibrator = found != null && found.hasVibrator() ? found : null;
+    if (vibrator == null) return;
+    boolean amplitude = vibrator.hasAmplitudeControl();
+    effects[Kind.LETTER.ordinal()] = pulse(8, amplitude ? 90 : VibrationEffect.DEFAULT_AMPLITUDE);
+    effects[Kind.SPACE.ordinal()] = pulse(14, amplitude ? 170 : VibrationEffect.DEFAULT_AMPLITUDE);
+    effects[Kind.DELETE.ordinal()] = pulse(12, amplitude ? 200 : VibrationEffect.DEFAULT_AMPLITUDE);
+    effects[Kind.MODIFIER.ordinal()] =
+        VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK);
+    effects[Kind.ENTER.ordinal()] =
+        VibrationEffect.createPredefined(VibrationEffect.EFFECT_HEAVY_CLICK);
+  }
+
+  private static VibrationEffect pulse(int milliseconds, int strength) {
+    return VibrationEffect.createOneShot(milliseconds, strength);
+  }
+
+  static Kind kind(String label) {
+    switch (label) {
+      case "space": return Kind.SPACE;
+      case "delete": return Kind.DELETE;
+      case "return": return Kind.ENTER;
+      case "shift": case "123": case "ABC": case "#+=": case "mic": case "emoji":
+        return Kind.MODIFIER;
+      default: return Kind.LETTER;
+    }
+  }
+
+  void haptic(Kind kind) {
+    VibrationEffect effect = effects[kind.ordinal()];
+    if (effect != null) vibrator.vibrate(effect, usage);
+  }
+
+  /** {@code repeats} counts a held Backspace, whose click drops a little in pitch each time. */
+  void sound(Kind kind, float volume, int repeats) {
+    if (!audible()) return;
+    float rate = 1;
+    if (kind == Kind.LETTER) rate = ThreadLocalRandom.current().nextFloat(.96f, 1.04f);
+    else if (kind == Kind.DELETE) rate = Math.max(.78f, 1 - .015f * repeats);
+    pool.play(sounds[kind.ordinal()], volume, volume, 1, 0, rate);
+  }
+
+  /** False in silent and vibrate modes; re-read at most twice a second. */
+  private boolean audible() {
+    long now = SystemClock.uptimeMillis();
+    if (ringerCheckedAt == 0 || now - ringerCheckedAt > 500) {
+      ringerCheckedAt = now;
+      ringerOn = audio.getRingerMode() == AudioManager.RINGER_MODE_NORMAL;
+    }
+    return ringerOn;
+  }
+}

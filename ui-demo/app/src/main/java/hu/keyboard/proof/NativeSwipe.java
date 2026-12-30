@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package hu.keyboard.proof;
 
-/** The Rust side of {@link SwipeDecoder}. The library ships in every Lycan APK. */
+/** The Rust side of {@link SwipeDecoder}. The library ships in every Kiba APK. */
 final class NativeSwipe {
   static {
-    System.loadLibrary("lycan");
+    System.loadLibrary("kiba");
   }
 
   static native long create(String words, int[] letters, int[] counts, int[] accented, int[] plain);

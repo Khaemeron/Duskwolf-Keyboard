@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Drives the keyboard on an emulator: prints any crash, and small screenshots as base64.
 # Run after layout, key, corner, card or panel changes; check the screenshots and crash sections.
-P=hu.keyboard.proof.lycan
+P=hu.keyboard.proof.kiba
 IME=$P/hu.keyboard.proof.KeyboardService
 shot() {
   sleep 3
@@ -49,9 +49,13 @@ for p in "527 1259" "567 1296" "607 1333" "646 1370" "553 1333" "460 1296" "367 
 adb shell input motionevent UP 275 1222; shot swiped; crashes swipe
 tap 100 1667; shot symbols; crashes symbols
 tap 90 1810; shot emoji; crashes emoji
-# Follow system, in light and dark.
-prefs '<string name="theme">system</string>'; adb shell cmd uimode night no; open_pad; shot system-light; crashes system-light
-adb shell cmd uimode night yes; open_pad; shot system-dark; crashes system-dark
+# Follow system, in light and dark, then with K.U.X.S.
+adb shell cmd uimode night no; open_pad; shot light; crashes light
+prefs '<boolean name="kuxs" value="true" />'; adb shell cmd uimode night yes; open_pad; shot kuxs-dark; crashes kuxs-dark
+# Press keys with the effects on: letters, space, held Backspace.
+tap 487 1222; tap 540 1667; adb shell input swipe 1020 1519 1020 1519 900; shot kuxs-typed; crashes kuxs-typed
+adb shell cmd uimode night no; open_pad; shot kuxs-light; crashes kuxs-light
+adb shell cmd uimode night yes
 # Settings pages.
 press() {
   adb shell uiautomator dump /sdcard/u.xml > /dev/null; adb pull /sdcard/u.xml /tmp/u.xml > /dev/null

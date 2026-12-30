@@ -10,14 +10,6 @@ import java.util.List;
 public final class KeyboardSettings {
   public final SharedPreferences prefs;
   private final Context context;
-  // Set for a theme preview: the settings behave as if this theme were chosen.
-  private String previewTheme;
-
-  KeyboardSettings(Context context, String previewTheme) {
-    this(context);
-    this.previewTheme = previewTheme;
-  }
-
   public KeyboardSettings(Context context) {
     this.context = context;
     prefs = context.getSharedPreferences("keyboard_settings_v1", Context.MODE_PRIVATE);
@@ -32,36 +24,33 @@ public final class KeyboardSettings {
   }
 
   public String text(String key, String fallback) {
-    if (!key.equals("theme")) return prefs.getString(key, fallback);
-    String theme = previewTheme != null ? previewTheme : prefs.getString(key, THEMES[0]);
-    // Themes this build no longer has fall back to its own.
-    return java.util.Arrays.asList(THEMES).contains(theme) ? theme : THEMES[0];
+    // There is one theme, which follows the phone.
+    return key.equals("theme") ? THEMES[0] : prefs.getString(key, fallback);
   }
 
-  static final String[] THEMES = {"lycan", "system"};
+  static final String[] THEMES = {"system"};
 
-  /** The illustrated theme in use, or null for the plain ones. */
+  /** The look for the phone's current light or dark mode. */
   Skin skin() {
-    return Skin.of(text("theme", "lycan"));
+    return Skin.of(context);
   }
 
-  /** Whether the chosen theme draws light ink on a dark board. */
+  /** K.U.X.S., the Kinetic Under-Key X-Ray System: bloom, space ripple and predictive touch areas. */
+  boolean kuxs() {
+    return enabled("kuxs", false);
+  }
+
+  /** Whether the keyboard draws light ink on a dark board. */
   boolean dark() {
-    return skin() != null
-        || (context.getResources().getConfiguration().uiMode
-                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
-            == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+    return skin().dark;
   }
 
   /** The board behind the keys. */
   int boardColor() {
-    if (skin() != null) return skin().board;
-    return dark() ? 0xff2c2c2c : 0xffe3e3e5;
+    return skin().board;
   }
 
-  /** A theme's own key cap colour, or 0 to keep the standard light and dark caps. */
   int keyColor(boolean down) {
-    if (skin() == null) return 0;
     return down ? skin().pressed : skin().key;
   }
 
@@ -74,17 +63,9 @@ public final class KeyboardSettings {
         == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
   }
 
-  /** Fine rim around each key for the theme that uses one, or 0. */
+  /** Fine rim around each key. */
   int rimColor() {
-    return skin() == null ? 0 : skin().rim;
-  }
-
-  /** Moves to the next theme and returns its name. */
-  String nextTheme() {
-    int i = java.util.Arrays.asList(THEMES).indexOf(text("theme", "lycan"));
-    String next = THEMES[(i + 1) % THEMES.length];
-    prefs.edit().putString("theme", next).apply();
-    return next;
+    return skin().rim;
   }
 
   /** The active typing language; the phone's language on first use when supported. */

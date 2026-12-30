@@ -16,4 +16,4 @@
 - Describe candidate changes in CHANGELOG.md and validation in docs/VALIDATION.md.
   Keep PRs focused and never commit unrelated local changes or production keys.
 
-On the fenrir branch versions are "Fenrir N". Raise the Fenrir number (`versionName`) and `versionCode` in `ui-demo/app/build.gradle` with every update.
+On the kiba branch versions are "Kiba N". Raise the Kiba number (`versionName`) and `versionCode` in `ui-demo/app/build.gradle.kts` with every update.

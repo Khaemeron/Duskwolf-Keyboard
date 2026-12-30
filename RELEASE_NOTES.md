@@ -1,7 +1,11 @@
-**Duskwolf Lycan 5**
+**Duskwolf Kiba 1**
 
-- Smaller download with every feature and emoji kept
-- Emoji search words and the keyboard font are now English only
-- Swipe words come from the main dictionary instead of a second list
+A new keyboard: Lycan's offline Rust typing engine with a new look.
 
-**To install:** uninstall the old Lycan first, then open the APK and turn Duskwolf Lycan on in the keyboard settings.
+- Follows your phone: charcoal and crimson when dark, frost and blue when light
+- K.U.X.S. (Settings, Look): key bloom, space bar ripple and predictive touch areas
+- Five new key sounds and matching haptics, all on touch down
+- Autocorrect, swipe typing, trackpad on the space bar, emoji and on-device voice typing
+- For 64-bit phones on Android 14 or newer
+
+**To install:** open the APK and turn Duskwolf Kiba on in the keyboard settings. It installs alongside your other keyboards.
