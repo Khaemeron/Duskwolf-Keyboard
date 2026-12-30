@@ -253,7 +253,7 @@
     <string name="second_language_note">"Its common words are left uncorrected and offered as completions. Swipe and autocorrect still follow the active language."</string>
     <string name="follow_system">"Follow system"</string>
     <string name="whats_new_title" translatable="false">"What\'s new in %1$s"</string>
-    <string name="whats_new_body" translatable="false">"• The trackpad stays inside the text box"</string>
+    <string name="whats_new_body" translatable="false">"• Moving the cursor now clicks like an iPod click wheel"</string>
     <string name="whats_new_ok" translatable="false">"Got it"</string>
     <string name="theme_note" translatable="false">"Kiba follows your phone: dark or light."</string>
     <string name="kuxs" translatable="false">"K.U.X.S."</string>

@@ -1,5 +1,5 @@
-**Duskwolf Kiba 3**
+**Duskwolf Kiba 2**
 
-- The space bar trackpad stops at the start and end of the text instead of selecting things outside the box
+- Moving the cursor with the space bar now clicks like an iPod click wheel
 
 **To install:** uninstall the old Kiba first, then open the APK and turn Duskwolf Kiba on in the keyboard settings.

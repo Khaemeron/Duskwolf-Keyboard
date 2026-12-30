@@ -41,12 +41,6 @@ adb shell input motionevent DOWN 540 1667; sleep 1
 adb shell input motionevent MOVE 505 1667; adb shell input motionevent MOVE 470 1667
 shot trackpad-held
 adb shell input motionevent UP 470 1667; sleep 1; tap 381 1222; shot trackpad-after; crashes trackpad
-# Trackpad past the start of the box: the cursor stops there and R still lands in the box.
-open_pad; tap 487 1222; tap 646 1370; tap 275 1222
-adb shell input motionevent DOWN 540 1667; sleep 1
-for x in 440 300 160 60; do adb shell input motionevent MOVE $x 1667; done
-for y in 1500 1300 1100 900; do adb shell input motionevent MOVE 60 $y; done
-adb shell input motionevent UP 60 900; sleep 1; tap 381 1222; shot trackpad-edge; crashes trackpad-edge
 # Holding E offers nothing extra and types one e.
 open_pad; adb shell input swipe 275 1222 275 1222 1500; shot held-e; crashes held-e
 # Swipe t, h, e; then the symbol page and emoji.

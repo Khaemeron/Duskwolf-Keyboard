@@ -42,11 +42,9 @@ public final class KeyboardProofView extends View {
 
     void next();
 
-    /** Moves along the text, never past either end of it; returns the characters moved. */
-    int cursor(int direction, int steps);
+    void cursor(int direction);
 
-    /** Moves one line up or down; false at the start or end of the text. */
-    boolean cursorLine(int direction);
+    void cursorLine(int direction);
 
 
     default void deleteWord() {
@@ -355,11 +353,8 @@ public final class KeyboardProofView extends View {
   private void moveCursor(float x, float y) {
     pad.move(x, y);
     if (pad.columns == 0 && pad.lines == 0) return;
-    boolean moved = pad.columns != 0
-        && output.cursor(Integer.signum(pad.columns), Math.abs(pad.columns)) > 0;
-    // One line at a time, so a fast drag cannot run past the first or last line.
-    if (pad.lines != 0) moved |= output.cursorLine(Integer.signum(pad.lines));
-    if (!moved) return;
+    for (int i = Math.abs(pad.columns); i > 0; i--) output.cursor(Integer.signum(pad.columns));
+    for (int i = Math.abs(pad.lines); i > 0; i--) output.cursorLine(Integer.signum(pad.lines));
     tap();
     feedback.wheel(settings.number("sound_volume", 20) / 100f);
   }
@@ -2133,7 +2128,8 @@ public final class KeyboardProofView extends View {
           && pressed.label.equals("space")
           && Math.abs(x - spaceX) > 42) {
         int direction = x > spaceX ? 1 : -1;
-        if (output.cursor(direction, 1) > 0) tap();
+        output.cursor(direction);
+        tap();
         spaceX = x;
         longPressed = true;
       } else if (slidingText && !longPressed) {

@@ -10,8 +10,8 @@ android {
         targetSdk = 36
         // Phones are arm64; the emulator test passes -PtestAbi=x86_64.
         ndk { abiFilters += providers.gradleProperty("testAbi").getOrElse("arm64-v8a") }
-        versionCode = 3
-        versionName = "Kiba 3"
+        versionCode = 2
+        versionName = "Kiba 2"
     }
     buildTypes {
         release {

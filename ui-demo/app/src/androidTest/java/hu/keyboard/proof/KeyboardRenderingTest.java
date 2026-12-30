@@ -36,8 +36,7 @@ public final class KeyboardRenderingTest {
     public void emoji() {}
     public void settings() {}
     public void next() {}
-    public int cursor(int direction, int steps) { return steps; }
-    public boolean cursorLine(int direction) { return true; }
+    public void cursor(int direction) {}
   };
 
   @Test
