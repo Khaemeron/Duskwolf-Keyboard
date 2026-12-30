@@ -1019,7 +1019,7 @@ public final class KeyboardProofView extends View {
   private float rippleX;
   private final RectF rippleKey = new RectF();
   private final Path bloomClip = new Path(), ripplePath = new Path();
-  private final Matrix bloomMatrix = new Matrix();
+  private final android.graphics.Matrix bloomMatrix = new android.graphics.Matrix();
   private RadialGradient bloomShader;
   private int bloomColor;
 
