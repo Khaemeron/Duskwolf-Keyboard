@@ -45,6 +45,10 @@ adb shell input motionevent UP 470 1667; sleep 1; tap 381 1222; shot trackpad-af
 open_pad; adb shell input motionevent DOWN 540 1667; sleep 1
 adb shell input motionevent MOVE 540 1760; adb shell input motionevent UP 540 1760; sleep 1
 shot select-key; adb shell input swipe 950 1667 950 1667 900; sleep 1; shot select-held; crashes select
+# Upwards from the first field there is no text to move through, so Return should read Select.
+open_pad; adb shell input motionevent DOWN 540 1667; sleep 1
+adb shell input motionevent MOVE 540 1570; adb shell input motionevent UP 540 1570; sleep 1
+shot select-up; adb shell input swipe 950 1667 950 1667 900; sleep 1; shot select-up-held; crashes select-up
 # Holding E offers nothing extra and types one e.
 open_pad; adb shell input swipe 275 1222 275 1222 1500; shot held-e; crashes held-e
 # Swipe t, h, e; then the symbol page and emoji.
