@@ -77,9 +77,9 @@ jobs:
         run: |
           gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n release-files -D out
           # A published version is never replaced; raise the version number to release again.
-          if gh release view lycan-4 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "lycan-4 is already released"
+          if gh release view lycan-5 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "lycan-5 is already released"
           else
-            gh release create lycan-4 out/*.apk -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-              --title "Duskwolf Lycan 4" --notes-file out/RELEASE_NOTES.md
+            gh release create lycan-5 out/*.apk -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "Duskwolf Lycan 5" --notes-file out/RELEASE_NOTES.md
           fi
