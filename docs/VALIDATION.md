@@ -1,5 +1,12 @@
 # Validation
 
+## Kiba 4, 2026-12-30
+
+Java and Rust unit tests pass. An API 35 emulator run shows the suggestion strip down on an
+empty field, up while typing and down again after deleting, and, with the flash slowed, the
+newest letter highlighted. The slide in motion, the key pitches, the flash at full speed and
+Brave's bar have not been judged on a phone.
+
 ## Kiba 3, 2026-12-30
 
 Java and Rust unit tests pass. An API 35 emulator run opens the Look page, drags the trackpad

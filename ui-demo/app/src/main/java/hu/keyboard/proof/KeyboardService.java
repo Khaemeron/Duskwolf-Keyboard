@@ -1611,7 +1611,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
   private boolean navigating;
   private long movedAt, selectedAt;
 
-  private static final int FLASH_MS = 6000;
+  private static final int FLASH_MS = 45;
   private final android.os.Handler flashHandler =
       new android.os.Handler(android.os.Looper.getMainLooper());
   private String composed = "";
