@@ -1,5 +1,12 @@
 # Validation
 
+## Kiba 3, 2026-12-30
+
+Java and Rust unit tests pass. An API 35 emulator run opens the Look page, drags the trackpad
+past the text so that Return reads Select, and presses it, with no crash reported. What Select
+does inside other apps, the gap above Brave's bar, and the new sounds and haptics have not
+been checked on a phone.
+
 ## Kiba 1, 2026-12-29
 
 Rust and Java unit tests pass. An API 35 emulator run checks the dark, light and K.U.X.S.

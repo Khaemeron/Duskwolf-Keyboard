@@ -54,7 +54,7 @@ jobs:
       - name: Name the APK after the version
         run: |
           mkdir out
-          cp ui-demo/app/build/outputs/apk/release/app-release.apk "out/Duskwolf-Kiba-2.apk"
+          cp ui-demo/app/build/outputs/apk/release/app-release.apk "out/Duskwolf-Kiba-3.apk"
           cp RELEASE_NOTES.md out/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -77,9 +77,9 @@ jobs:
         run: |
           gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n release-files -D out
           # A published version is never replaced; raise the version number to release again.
-          if gh release view kiba-2 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "kiba-2 is already released"
+          if gh release view kiba-3 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "kiba-3 is already released"
           else
-            gh release create kiba-2 out/*.apk -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-              --title "Duskwolf Kiba 2" --notes-file out/RELEASE_NOTES.md
+            gh release create kiba-3 out/*.apk -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "Duskwolf Kiba 3" --notes-file out/RELEASE_NOTES.md
           fi
