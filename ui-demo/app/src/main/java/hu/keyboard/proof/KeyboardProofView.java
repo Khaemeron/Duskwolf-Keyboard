@@ -1119,6 +1119,7 @@ public final class KeyboardProofView extends View {
 
   /** One keycap. Under K.U.X.S. it stands on a lip of accent colour. */
   private void drawCap(Canvas c, RectF cap, int fill, int rim) {
+    Skin skin = settings.skin();
     if (settings.enabled("shadows", true)) drawKeyShadow(c, cap);
     paint.reset();
     paint.setAntiAlias(true);
