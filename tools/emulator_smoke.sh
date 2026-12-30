@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Drives the keyboard on an emulator: prints any crash, and small screenshots as base64.
-# Run after layout, key, corner, card or panel changes; check the screenshots and crash sections.
+# Run after layout, key, corner, card, panel or packaging changes; check the screenshots and crashes.
 P=hu.keyboard.proof.lycan
 IME=$P/hu.keyboard.proof.KeyboardService
 shot() {
