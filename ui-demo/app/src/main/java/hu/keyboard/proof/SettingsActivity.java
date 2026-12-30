@@ -443,6 +443,7 @@ public final class SettingsActivity extends Activity {
     preview.setContentDescription(getString(R.string.follow_system));
     content.addView(preview, new LinearLayout.LayoutParams(-1, dp(96)));
     note(getString(R.string.theme_note));
+    card();
     toggle(getString(R.string.kuxs), "kuxs", false);
     note(getString(R.string.kuxs_note));
     section(getString(R.string.keyboard));

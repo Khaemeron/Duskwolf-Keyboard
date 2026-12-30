@@ -70,16 +70,16 @@ fn main() -> std::io::Result<()> {
     let folder = std::env::args().nth(1).expect("output folder");
     std::fs::create_dir_all(&folder)?;
     let sounds = [
-        // Dry piezo micro-tick.
-        ("key_letter", render(17.0, &[part(2200.0, 2200.0, 1.0, 420.0)], 0.25)),
+        // A dry tick over a low knock, like a switch bottoming out.
+        ("key_letter", render(24.0, &[part(190.0, 150.0, 1.0, 190.0), part(2200.0, 2200.0, 0.55, 520.0)], 0.45)),
         // Deep damped thock.
         ("key_space", render(25.0, &[part(280.0, 140.0, 1.0, 130.0), part(560.0, 300.0, 0.2, 260.0)], 0.1)),
         // Low click.
-        ("key_delete", render(12.0, &[part(1200.0, 1150.0, 1.0, 380.0)], 0.5)),
+        ("key_delete", render(22.0, &[part(170.0, 140.0, 1.0, 190.0), part(1200.0, 1150.0, 0.55, 420.0)], 0.55)),
         // Glassy detent: two inharmonic partials.
-        ("key_modifier", render(18.0, &[part(1800.0, 1800.0, 1.0, 300.0), part(4230.0, 4230.0, 0.3, 450.0)], 0.1)),
+        ("key_modifier", render(24.0, &[part(210.0, 170.0, 1.0, 180.0), part(1800.0, 1800.0, 0.5, 420.0)], 0.4)),
         // Mechanical snap: body plus transient.
-        ("key_enter", render(35.0, &[part(420.0, 380.0, 1.0, 110.0), part(2500.0, 2500.0, 0.6, 500.0)], 0.55)),
+        ("key_enter", render(38.0, &[part(160.0, 130.0, 1.0, 100.0), part(420.0, 380.0, 0.5, 140.0), part(2500.0, 2500.0, 0.6, 500.0)], 0.55)),
         // Click wheel: a very short, bright piezo tick.
         ("cursor_wheel", render(5.0, &[part(3400.0, 3400.0, 1.0, 1100.0), part(1900.0, 1900.0, 0.5, 900.0)], 0.9)),
     ];

@@ -90,15 +90,9 @@ public final class KeyboardRenderingTest {
       view.startEditor(false, false, false, "", false);
       view.showSuggestions(new CompositionSession.Suggestions("hi", null, List.of()), null);
       assertTrue(view.stripVisible());
+      // The room stays when the words go, so the keyboard does not change height.
       view.showSuggestions(CompositionSession.Suggestions.NONE, null);
       assertTrue(view.stripVisible());
-      assertTrue(view.stripHeldOnly());
-      view.showSuggestions(new CompositionSession.Suggestions("next", null, List.of()), null);
-      assertFalse(view.stripHeldOnly());
-      view.showSuggestions(CompositionSession.Suggestions.NONE, null);
-      assertTrue(view.releaseStripRoom());
-      assertFalse(view.stripVisible());
-      assertFalse(view.releaseStripRoom());
       view.startEditor(false, false, true, "", false);
       view.showSuggestions(new CompositionSession.Suggestions("synthetic", "example", List.of()),
           "SYNTHETIC_CLIPBOARD");

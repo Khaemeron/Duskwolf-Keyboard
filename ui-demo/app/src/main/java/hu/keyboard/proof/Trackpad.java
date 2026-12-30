@@ -7,6 +7,7 @@ final class Trackpad {
   static final float STEP_X = 36, STEP_Y = 78;
 
   private float x, y, acrossX, acrossY;
+  float stepY = STEP_Y;
   /** Steps of the last move: negative is left or up. */
   int columns, lines;
 
@@ -14,6 +15,7 @@ final class Trackpad {
     x = fingerX;
     y = fingerY;
     acrossX = acrossY = 0;
+    stepY = STEP_Y;
   }
 
   void move(float fingerX, float fingerY) {
@@ -22,8 +24,8 @@ final class Trackpad {
     x = fingerX;
     y = fingerY;
     columns = (int) (acrossX / STEP_X);
-    lines = (int) (acrossY / STEP_Y);
+    lines = (int) (acrossY / stepY);
     acrossX -= columns * STEP_X;
-    acrossY -= lines * STEP_Y;
+    acrossY -= lines * stepY;
   }
 }

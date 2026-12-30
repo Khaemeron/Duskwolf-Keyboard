@@ -47,6 +47,9 @@ public final class KeyboardProofView extends View {
     void cursorLine(int direction);
 
 
+    /** The Select key going down and coming up, while the trackpad is outside the text. */
+    default void select(boolean down) {}
+
     default void deleteWord() {
       delete();
     }
@@ -209,13 +212,12 @@ public final class KeyboardProofView extends View {
     invalidate();
   }
 
-  private boolean stripLatched, undoable;
+  private boolean undoable;
   private List<String> predictions = List.of();
 
   public void setPredictions(List<String> words) {
     if (!predictions.equals(words)) {
       predictions = words;
-      if (!words.isEmpty() && stripShown && !noStrip()) stripLatched = true;
       redraw();
     }
   }
@@ -233,27 +235,12 @@ public final class KeyboardProofView extends View {
     }
   }
 
-  /** True while the strip's room is kept only because a word was shown earlier in this field. */
-  public boolean stripHeldOnly() {
-    return stripLatched && suggestions.typed().isEmpty() && clipPreview == null;
-  }
-
-  /** Lets go of the kept room; returns whether the strip's visibility changed. */
-  public boolean releaseStripRoom() {
-    if (!stripLatched) return false;
-    boolean was = stripVisible();
-    stripLatched = false;
-    redraw();
-    return was != stripVisible();
-  }
-
-  /** Only reserve space when there is content to draw, or while the field has shown it. */
+  /**
+   * The strip's room is there from the moment the keyboard opens. A window that grows later is
+   * missed by some apps, which then draw their own bar over the suggestions.
+   */
   public boolean stripVisible() {
-    if (!imeMode || noStrip()) return false;
-    return dictation != null
-        || stripShown
-            && (stripLatched || undoable || !suggestions.typed().isEmpty() || clipPreview != null
-                || !predictions.isEmpty());
+    return imeMode && !noStrip() && (dictation != null || stripShown);
   }
 
   private String nextPrefix = "";
@@ -313,7 +300,6 @@ public final class KeyboardProofView extends View {
   public void showSuggestions(CompositionSession.Suggestions value, String clip) {
     suggestions = value == null ? CompositionSession.Suggestions.NONE : value;
     clipPreview = clip;
-    if (!noStrip() && stripShown && (!suggestions.typed().isEmpty() || clip != null)) stripLatched = true;
     redraw();
   }
 
@@ -340,6 +326,21 @@ public final class KeyboardProofView extends View {
   private float fingerX, fingerY;
   private final Runnable trackpadHold = this::startTrackpad;
 
+  /** The cursor has left the text: Return presses whatever is highlighted. */
+  private boolean navigating, selecting;
+
+  public void setNavigating(boolean value) {
+    if (navigating == value) return;
+    navigating = value;
+    invalidate();
+  }
+
+  private void releaseSelect() {
+    if (!selecting) return;
+    selecting = false;
+    output.select(false);
+  }
+
   private void startTrackpad() {
     if (pressed == null || longPressed || !pressed.label.equals("space")) return;
     trackpad = true;
@@ -351,6 +352,8 @@ public final class KeyboardProofView extends View {
   }
 
   private void moveCursor(float x, float y) {
+    // Finer lines outside the text, where there is little room to drag below the space bar.
+    pad.stepY = navigating ? Trackpad.STEP_Y / 2 : Trackpad.STEP_Y;
     pad.move(x, y);
     if (pad.columns == 0 && pad.lines == 0) return;
     for (int i = Math.abs(pad.columns); i > 0; i--) output.cursor(Integer.signum(pad.columns));
@@ -391,7 +394,8 @@ public final class KeyboardProofView extends View {
       boolean capitals, boolean numbers, boolean sensitive, String action, boolean primary) {
     primaryEnter = primary;
     emojiDown = false;
-    trackpad = false;
+    // A drag that carries on into another field keeps going.
+    releaseSelect();
     utilityDown.setEmpty();
     handler.removeCallbacksAndMessages(null);
     endSwipe();
@@ -400,7 +404,6 @@ public final class KeyboardProofView extends View {
     upper = capitals;
     caps = false;
     privateEditor = sensitive;
-    stripLatched = false;
     numericEditor = numbers;
     stripSlot = -1;
     suggestions = CompositionSession.Suggestions.NONE;
@@ -504,7 +507,7 @@ public final class KeyboardProofView extends View {
     }
     boolean moving = slide() != 0 || pushing || spaceLabel != null;
     if (boardDirty || moving || !board.hasDisplayList() || board.getWidth() != getWidth()
-        || board.getHeight() != getHeight() || boardStrip != stripVisible()) {
+        || board.getHeight() != getHeight() || boardStrip != stripVisible() || boardSunk != sunk()) {
       board.setPosition(0, 0, getWidth(), getHeight());
       android.graphics.RecordingCanvas recording = board.beginRecording();
       try {
@@ -514,6 +517,7 @@ public final class KeyboardProofView extends View {
       }
       boardDirty = moving;
       boardStrip = stripVisible();
+      boardSunk = sunk();
     }
     c.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
     c.drawRenderNode(board);
@@ -522,6 +526,14 @@ public final class KeyboardProofView extends View {
 
   private final android.graphics.RenderNode board = new android.graphics.RenderNode("keys");
   private boolean boardDirty = true, boardStrip;
+  private Key boardSunk;
+  /** How far a held key travels, in board units: the depth of its lip. */
+  private static final float TRAVEL = 8;
+
+  /** The key to draw pushed down. */
+  private Key sunk() {
+    return trackpad ? null : pressed;
+  }
 
   /** Anything that changes how the keys look comes through here and records them again. */
   @Override
@@ -885,12 +897,13 @@ public final class KeyboardProofView extends View {
     float slide = slide();
     for (Key k : visibleKeys()) {
       c.save();
-      c.translate(slideOffset(k.rect, slide), 0);
+      boolean down = k == sunk();
+      c.translate(slideOffset(k.rect, slide), down ? TRAVEL : 0);
       Skin skin = settings.skin();
       boolean functionKey = FUNCTION_KEYS.contains(k.label);
       boolean action = blueEnter(k);
       drawCap(c, k.rect, action ? skin.enter : functionKey ? skin.function : skin.key,
-          action ? skin.enterRim : skin.rim);
+          action ? skin.enterRim : skin.rim, down);
       if (ICON_KEYS.contains(k.label)) {
         if (k.label.equals("space")) {
           if (spaceLabel == null) {
@@ -955,7 +968,7 @@ public final class KeyboardProofView extends View {
         paint.setAntiAlias(true);
         paint.setColor(dark ? 0x40ffffff : 0x26000000);
         c.save();
-        c.translate(slideOffset(k.rect, slide), 0);
+        c.translate(slideOffset(k.rect, slide), k == sunk() ? TRAVEL : 0);
         c.drawRoundRect(k.rect, radiusX, radiusY, paint);
         c.restore();
       }
@@ -1120,11 +1133,16 @@ public final class KeyboardProofView extends View {
 
   /** One keycap. Under K.U.X.S. it stands on a lip of accent colour. */
   private void drawCap(Canvas c, RectF cap, int fill, int rim) {
+    drawCap(c, cap, fill, rim, false);
+  }
+
+  /** A held cap has travelled onto its lip and shadow, so neither shows. */
+  private void drawCap(Canvas c, RectF cap, int fill, int rim, boolean down) {
     Skin skin = settings.skin();
-    if (settings.enabled("shadows", true)) drawKeyShadow(c, cap);
+    if (!down && settings.enabled("shadows", true)) drawKeyShadow(c, cap);
     paint.reset();
     paint.setAntiAlias(true);
-    if (settings.kuxs()) {
+    if (!down && settings.kuxs()) {
       paint.setColor(skin.lip);
       c.drawRoundRect(cap.left, cap.top + 9, cap.right, cap.bottom + 9, radiusX, radiusY, paint);
     }
@@ -1411,13 +1429,14 @@ public final class KeyboardProofView extends View {
         }
       case "return":
         {
-          if (imeMode && !enterLabel.isEmpty()) {
+          String word = navigating ? getContext().getString(R.string.select) : enterLabel;
+          if (imeMode && !word.isEmpty()) {
             // 0xfffffffe: pure white on the blue key, outside the dark-theme colour mapping.
             fill(Color.BLACK);
             paint.setTypeface(font);
             paint.setTextSize(36);
             paint.setTextAlign(Paint.Align.CENTER);
-            c.drawText(enterLabel, 0, 12, paint);
+            c.drawText(word, 0, 12, paint);
             break;
           }
           stroke(4.5f);
@@ -1928,6 +1947,7 @@ public final class KeyboardProofView extends View {
       if (symbolSliding) finishSymbolSlide();
       else if (swiping) finishSwipe();
       else if (pressed != null && !longPressed) commit(pressed);
+      releaseSelect();
       if (emojiDown) {
         emojiDown = false;
         output.emoji();
@@ -2056,6 +2076,11 @@ public final class KeyboardProofView extends View {
         trace.add(new float[] {x, y});
         SwipeDecoder.get(getContext(), settings.language()); // start loading in the background
       }
+      if (navigating && pressed != null && pressed.label.equals("return")) {
+        selecting = true;
+        longPressed = true;
+        output.select(true);
+      }
       if (pressed != null) {
         tap(pressed.label);
         playKeySound(pressed.label, 0);
@@ -2161,6 +2186,7 @@ public final class KeyboardProofView extends View {
     if (action == MotionEvent.ACTION_UP) {
       handler.removeCallbacksAndMessages(null);
       clearUtility();
+      releaseSelect();
       if (trackpad) {
         endTrackpad();
         activePointer = -1;
@@ -2208,6 +2234,7 @@ public final class KeyboardProofView extends View {
     if (action == MotionEvent.ACTION_CANCEL) {
       handler.removeCallbacksAndMessages(null);
       clearUtility();
+      releaseSelect();
       endTrackpad();
       resetSymbolSlide();
       endSwipe();

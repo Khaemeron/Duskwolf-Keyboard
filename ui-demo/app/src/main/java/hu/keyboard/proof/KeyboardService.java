@@ -194,7 +194,6 @@ public final class KeyboardService extends InputMethodService implements Keyboar
 
   @Override
   public void onDestroy() {
-    stripHandler.removeCallbacks(releaseStrip);
     inputViewActive = false;
     if (dictation != null) dictation.cancel();
     clipboardOffer.clear();
@@ -339,6 +338,8 @@ public final class KeyboardService extends InputMethodService implements Keyboar
       SwipeDecoder.get(this, settings.language());
     }
     inputViewActive = true;
+    if (!restarting && (info.inputType & InputType.TYPE_MASK_CLASS) != InputType.TYPE_NULL)
+      setNavigating(false);
     applyWindowTheme();
     hideSystemImeBar();
     if (root != null) showLetters(true);
@@ -527,35 +528,11 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     EditorInfo field = getCurrentInputEditorInfo();
     boolean privateField = !inputViewActive || searching || field == null || isSensitive(field);
     keyboard.showSuggestions(privateField ? CompositionSession.Suggestions.NONE : shown, preview);
-    stripHandler.removeCallbacks(releaseStrip);
-    if (privateField || !stripEnabled()) keyboard.releaseStripRoom();
-    else if (keyboard.stripHeldOnly()) {
-      if (fieldHasText()) stripHandler.postDelayed(releaseStrip, STRIP_IDLE_MS);
-      else keyboard.releaseStripRoom();
-    }
     applyHeight();
   }
 
-  private static final long STRIP_IDLE_MS = 2000;
   private final android.os.Handler stripHandler =
       new android.os.Handler(android.os.Looper.getMainLooper());
-  private final Runnable releaseStrip =
-      () -> {
-        if (keyboard != null && keyboard.releaseStripRoom()) applyHeight();
-      };
-
-  private boolean fieldHasText() {
-    InputConnection ic = getCurrentInputConnection();
-    if (ic == null) return false;
-    return hasLetterOrDigit(ic.getTextBeforeCursor(64, 0))
-        || hasLetterOrDigit(ic.getTextAfterCursor(64, 0));
-  }
-
-  private static boolean hasLetterOrDigit(CharSequence text) {
-    if (text == null) return false;
-    for (int i = 0; i < text.length(); i++) if (Character.isLetterOrDigit(text.charAt(i))) return true;
-    return false;
-  }
 
   /** Resizes the window when the strip room appears or goes away. */
   private void applyHeight() {
@@ -610,8 +587,8 @@ public final class KeyboardService extends InputMethodService implements Keyboar
 
   @Override
   public void onFinishInputView(boolean finishing) {
-    stripHandler.removeCallbacks(releaseStrip);
     inputViewActive = false;
+    setNavigating(false);
     clipboardOffer.clear();
     endDictation();
     if (composition != null) composition.finish();
@@ -650,6 +627,8 @@ public final class KeyboardService extends InputMethodService implements Keyboar
       int oldStart, int oldEnd, int newStart, int newEnd, int candidatesStart, int candidatesEnd) {
     super.onUpdateSelection(oldStart, oldEnd, newStart, newEnd, candidatesStart, candidatesEnd);
     if (composition != null) composition.selectionChanged(newStart, newEnd, candidatesEnd);
+    // A change that no arrow caused is a tap back into the text.
+    if (navigating && SystemClock.uptimeMillis() - movedAt > 600) setNavigating(false);
     if (composition != null) updatePredictions(newStart == newEnd);
     updateShift();
     refreshStrip();
@@ -658,6 +637,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
   @Override
   public void key(String value, int x, int y) {
     endDictation();
+    setNavigating(false);
     if (searching) {
       text(value);
       return;
@@ -1015,6 +995,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
   @Override
   public void text(String value) {
     endDictation();
+    setNavigating(false);
     if (searching) {
       query += value;
       emojiResultOffset = 0;
@@ -1028,6 +1009,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
 
   @Override
   public void delete() {
+    setNavigating(false);
     InputConnection batch = searching ? null : getCurrentInputConnection();
     if (batch != null) batch.beginBatchEdit();
     deleteOnce();
@@ -1610,12 +1592,49 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     move(direction > 0 ? KeyEvent.KEYCODE_DPAD_DOWN : KeyEvent.KEYCODE_DPAD_UP);
   }
 
+  /** Set once the trackpad moves past the text, until typing or a tap brings it back. */
+  private boolean navigating;
+  private long movedAt, selectedAt;
+
+  private void setNavigating(boolean value) {
+    navigating = value;
+    if (keyboard != null) keyboard.setNavigating(value);
+  }
+
+  /** Whether an arrow has no text to move through and so moves the app's highlight instead. */
+  private boolean leavesText(InputConnection ic, int key) {
+    EditorInfo info = getCurrentInputEditorInfo();
+    if (info == null || (info.inputType & InputType.TYPE_MASK_CLASS) == InputType.TYPE_NULL)
+      return true;
+    boolean back = key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_UP;
+    boolean upDown = key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN;
+    if (upDown && (info.inputType & InputType.TYPE_TEXT_FLAG_MULTI_LINE) == 0) return true;
+    CharSequence text = back ? ic.getTextBeforeCursor(1, 0) : ic.getTextAfterCursor(1, 0);
+    return text == null || text.length() == 0;
+  }
+
+  /** Held as long as the finger is, so the app sees a real press or long press. */
+  @Override
+  public void select(boolean down) {
+    InputConnection ic = getCurrentInputConnection();
+    if (ic == null) return;
+    long now = SystemClock.uptimeMillis();
+    movedAt = now;
+    if (down) selectedAt = now;
+    ic.sendKeyEvent(new KeyEvent(selectedAt, now,
+        down ? KeyEvent.ACTION_DOWN : KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_CENTER, 0));
+  }
+
   private void move(int key) {
     endDictation();
     if (searching) return;
     composition.finish();
     InputConnection ic = getCurrentInputConnection();
     if (ic != null) {
+      movedAt = SystemClock.uptimeMillis();
+      boolean across = key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT;
+      if (leavesText(ic, key)) setNavigating(true);
+      else if (across) setNavigating(false);
       ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key));
       ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, key));
     }

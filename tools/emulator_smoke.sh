@@ -41,6 +41,10 @@ adb shell input motionevent DOWN 540 1667; sleep 1
 adb shell input motionevent MOVE 505 1667; adb shell input motionevent MOVE 470 1667
 shot trackpad-held
 adb shell input motionevent UP 470 1667; sleep 1; tap 381 1222; shot trackpad-after; crashes trackpad
+# Dragging the trackpad below a one-line field turns Return into Select; pressing it must not crash.
+open_pad; adb shell input motionevent DOWN 540 1667; sleep 1
+adb shell input motionevent MOVE 540 1760; adb shell input motionevent UP 540 1760; sleep 1
+shot select-key; adb shell input swipe 950 1667 950 1667 900; sleep 1; shot select-held; crashes select
 # Holding E offers nothing extra and types one e.
 open_pad; adb shell input swipe 275 1222 275 1222 1500; shot held-e; crashes held-e
 # Swipe t, h, e; then the symbol page and emoji.
@@ -69,5 +73,5 @@ if m: a,b,c,d=map(int,m.groups()); print((a+c)//2,(b+d)//2)' "$1")
   if [ -n "$at" ]; then adb shell input tap $at; sleep 2; else echo "MISSING $1"; fi
 }
 prefs ''; adb shell am force-stop $P; adb shell am start -W -n $P/hu.keyboard.proof.SettingsActivity; shot whats-new; crashes whats-new
-press "Got it"; press "Look"; shot look; press "Typing"; press "Correction and suggestions"; shot correction
+press "Got it"; press "Look"; shot look; crashes look; press "Typing"; press "Correction and suggestions"; shot correction
 press "System"; press "Enable keyboard"; shot setup; crashes settings

@@ -60,18 +60,18 @@ final class FeedbackEngine {
     Vibrator found = manager == null ? null : manager.getDefaultVibrator();
     vibrator = found != null && found.hasVibrator() ? found : null;
     if (vibrator == null) return;
-    boolean amplitude = vibrator.hasAmplitudeControl();
-    effects[Kind.LETTER.ordinal()] = pulse(8, amplitude ? 90 : VibrationEffect.DEFAULT_AMPLITUDE);
-    effects[Kind.SPACE.ordinal()] = pulse(14, amplitude ? 170 : VibrationEffect.DEFAULT_AMPLITUDE);
-    effects[Kind.DELETE.ordinal()] = pulse(12, amplitude ? 200 : VibrationEffect.DEFAULT_AMPLITUDE);
-    effects[Kind.MODIFIER.ordinal()] =
-        VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK);
-    effects[Kind.ENTER.ordinal()] =
-        VibrationEffect.createPredefined(VibrationEffect.EFFECT_HEAVY_CLICK);
-  }
-
-  private static VibrationEffect pulse(int milliseconds, int strength) {
-    return VibrationEffect.createOneShot(milliseconds, strength);
+    // One sharp primitive at low strength reads as a snap; anything longer reads as a buzz.
+    boolean crisp = vibrator.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_CLICK);
+    int strength = vibrator.hasAmplitudeControl() ? 48 : VibrationEffect.DEFAULT_AMPLITUDE;
+    // In the order of Kind.
+    float[] scales = {.15f, .2f, .2f, .15f, .25f};
+    int[] milliseconds = {3, 4, 4, 3, 5};
+    for (int i = 0; i < effects.length; i++)
+      effects[i] = crisp
+          ? VibrationEffect.startComposition()
+              .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, scales[i])
+              .compose()
+          : VibrationEffect.createOneShot(milliseconds[i], strength);
   }
 
   static Kind kind(String label) {
