@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Drives the keyboard on an emulator: prints any crash, and small screenshots as base64.
+# Drives Kiba on an emulator: prints any crash, and small screenshots as base64.
 # Run after layout, key, corner, card or panel changes; check the screenshots and crash sections.
 P=hu.keyboard.proof.kiba
 IME=$P/hu.keyboard.proof.KeyboardService
