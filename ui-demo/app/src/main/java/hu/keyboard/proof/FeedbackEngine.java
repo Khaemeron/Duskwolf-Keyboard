@@ -10,7 +10,6 @@ import android.os.VibrationAttributes;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.os.VibratorManager;
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Key sounds and haptics. The sounds are decoded and the effects built once, so a press only
@@ -91,12 +90,32 @@ final class FeedbackEngine {
   }
 
   /** {@code repeats} counts a held Backspace, whose click drops a little in pitch each time. */
-  void sound(Kind kind, float volume, int repeats) {
+  void sound(String label, float volume, int repeats) {
     if (!audible()) return;
-    float rate = 1;
-    if (kind == Kind.LETTER) rate = ThreadLocalRandom.current().nextFloat(.96f, 1.04f);
-    else if (kind == Kind.DELETE) rate = Math.max(.78f, 1 - .015f * repeats);
+    Kind kind = kind(label);
+    float rate = pitch(label);
+    if (kind == Kind.DELETE) rate = Math.max(.78f, 1 - .015f * repeats);
     pool.play(sounds[kind.ordinal()], volume, volume, 1, 0, rate);
+  }
+
+  private static final String[] ROWS = {"qwertyuiop", "asdfghjkl", "zxcvbnm"};
+
+  /**
+   * Each key has its own click, a hair apart: rows step down from the top one, keys rise from left
+   * to right, and Shift sits above the symbol keys.
+   */
+  static float pitch(String label) {
+    switch (label) {
+      case "shift": return 1.14f;
+      case "123": case "ABC": case "#+=": return .86f;
+    }
+    if (label.length() != 1) return 1;
+    char key = Character.toLowerCase(label.charAt(0));
+    for (int row = 0; row < ROWS.length; row++) {
+      int at = ROWS[row].indexOf(key);
+      if (at >= 0) return 1.035f - .035f * row + .004f * (at - (ROWS[row].length() - 1) / 2f);
+    }
+    return 1 + .006f * (key % 7 - 3);
   }
 
   /** The click-wheel tick as the cursor moves; a fast drag is held to one every 25 ms. */

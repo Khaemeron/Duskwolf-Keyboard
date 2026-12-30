@@ -69,16 +69,26 @@ public final class KeyboardService extends InputMethodService implements Keyboar
             new CompositionSession.Editor() {
               public boolean compose(String value) {
                 InputConnection ic = getCurrentInputConnection();
-                return ic != null && ic.setComposingText(value, 1);
+                flashHandler.removeCallbacksAndMessages(null);
+                boolean typed = value.length() > composed.length() && value.startsWith(composed);
+                composed = value;
+                if (ic == null) return false;
+                if (!typed || !settings.enabled("letter_flash", true))
+                  return ic.setComposingText(value, 1);
+                flash(value, FLASH_MS, 0x30);
+                flash(value, 2 * FLASH_MS, 0);
+                return ic.setComposingText(lit(value, 0x70), 1);
               }
 
               public void commit(String value) {
                 InputConnection ic = getCurrentInputConnection();
+                endFlash();
                 if (ic != null) ic.commitText(value, 1);
               }
 
               public void finish() {
                 InputConnection ic = getCurrentInputConnection();
+                endFlash();
                 if (ic != null) ic.finishComposingText();
               }
 
@@ -321,6 +331,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     query = "";
     swiped = null;
     forgetWiped();
+    endFlash();
     searching = false;
     sensitive = isSensitive(info);
     clipboardOffer.clear();
@@ -553,7 +564,7 @@ public final class KeyboardService extends InputMethodService implements Keyboar
     // With autofill chips above the board the window top is theirs, so leave the insets alone.
     if (autofillRow != null && autofillRow.getParent() == root) return;
     int board = boardHeight(), above = keyboard.getLayoutParams().height - insetBottom - board;
-    int hidden = above - Math.round(board * keyboard.topRoom() / 906f);
+    int hidden = above - Math.round(board * keyboard.insetRoom() / 906f);
     if (hidden <= 0) return;
     insets.contentTopInsets += hidden;
     insets.visibleTopInsets += hidden;
@@ -973,6 +984,10 @@ public final class KeyboardService extends InputMethodService implements Keyboar
               && (cls == InputType.TYPE_CLASS_NUMBER
                   || cls == InputType.TYPE_CLASS_PHONE
                   || cls == InputType.TYPE_CLASS_DATETIME);
+      // A browser places its own bar once, so an address bar gets the strip up from the start.
+      keyboard.setStripPinned(!searching && info != null && cls == InputType.TYPE_CLASS_TEXT
+          && (info.inputType & InputType.TYPE_MASK_VARIATION)
+              == InputType.TYPE_TEXT_VARIATION_URI);
       keyboard.setFieldLayout(!searching && info != null && (email(info)
           || (cls == InputType.TYPE_CLASS_TEXT && isSensitive(info))), searching);
       keyboard.setPrivateStrip(info != null && !isSensitive(info));
@@ -1595,6 +1610,39 @@ public final class KeyboardService extends InputMethodService implements Keyboar
   /** Set once the trackpad moves past the text, until typing or a tap brings it back. */
   private boolean navigating;
   private long movedAt, selectedAt;
+
+  private static final int FLASH_MS = 6000;
+  private final android.os.Handler flashHandler =
+      new android.os.Handler(android.os.Looper.getMainLooper());
+  private String composed = "";
+
+  private void endFlash() {
+    flashHandler.removeCallbacksAndMessages(null);
+    composed = "";
+  }
+
+  /** The word being typed with its newest letter lit; a text box only lets a keyboard tint it. */
+  private CharSequence lit(String word, int alpha) {
+    android.text.SpannableString text = new android.text.SpannableString(word);
+    int flags = android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE | android.text.Spanned.SPAN_COMPOSING;
+    text.setSpan(new android.text.style.UnderlineSpan(), 0, word.length(), flags);
+    text.setSpan(
+        new android.text.style.BackgroundColorSpan(
+            settings.skin().accent & 0x00ffffff | alpha << 24),
+        word.offsetByCodePoints(word.length(), -1), word.length(), flags);
+    return text;
+  }
+
+  /** One fading step, skipped if the app or the finger has changed the word meanwhile. */
+  private void flash(String word, long delay, int alpha) {
+    flashHandler.postDelayed(() -> {
+      InputConnection ic = getCurrentInputConnection();
+      if (ic == null || !composition.composing() || !word.equals(composed)) return;
+      CharSequence before = ic.getTextBeforeCursor(word.length(), 0);
+      if (before == null || !word.contentEquals(before)) return;
+      ic.setComposingText(alpha == 0 ? word : lit(word, alpha), 1);
+    }, delay);
+  }
 
   private void setNavigating(boolean value) {
     navigating = value;

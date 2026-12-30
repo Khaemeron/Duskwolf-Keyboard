@@ -2,6 +2,7 @@
 
 ## Duskwolf Keyboard additions
 
+- Kiba 4: animated suggestion strip inside a fixed-height window; per-key click pitch; fading highlight on the newest composed letter.
 - Kiba 3: Look page crash fixed (toggle added before its card); Select key with real press and long press once the trackpad leaves the text; strip room always reserved; primitive-click haptics, low-bodied key sounds, sunk held caps.
 - Kiba 2: an iPod-style click-wheel tick for each cursor step on the space-bar trackpad.
 - Kiba 1: new app (`hu.keyboard.proof.kiba`) from Lycan 5; one follow-system look; K.U.X.S. toggle (bloom, space ripple, predictive touch areas); SoundPool key sounds from tools/generate_sounds.rs; Android 14+, arm64; Kotlin build scripts.

@@ -49,6 +49,10 @@ shot select-key; adb shell input swipe 950 1667 950 1667 900; sleep 1; shot sele
 open_pad; adb shell input motionevent DOWN 540 1667; sleep 1
 adb shell input motionevent MOVE 540 1570; adb shell input motionevent UP 540 1570; sleep 1
 shot select-up; adb shell input swipe 950 1667 950 1667 900; sleep 1; shot select-up-held; crashes select-up
+# The strip is down on an empty field, up while a word is typed, down again once it is deleted.
+open_pad; sleep 2; shot strip-down
+tap 487 1222; tap 646 1370; shot strip-up
+adb shell input swipe 1020 1519 1020 1519 900; sleep 3; shot strip-again; crashes strip
 # Holding E offers nothing extra and types one e.
 open_pad; adb shell input swipe 275 1222 275 1222 1500; shot held-e; crashes held-e
 # Swipe t, h, e; then the symbol page and emoji.

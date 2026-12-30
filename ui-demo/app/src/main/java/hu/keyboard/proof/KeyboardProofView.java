@@ -134,6 +134,60 @@ public final class KeyboardProofView extends View {
     return (stripVisible() ? strip() : 0) + numberRoom();
   }
 
+  // The strip's room is always part of the window; only the sheet drawn in it rises and lowers.
+  private static final long LIFT_MS = 180, LOWER_DELAY_MS = 900;
+  private final android.os.Handler liftHandler =
+      new android.os.Handler(android.os.Looper.getMainLooper());
+  private final Runnable lower = () -> setRaised(false, true);
+  private boolean raised, pinned;
+  private float liftFrom;
+  private long liftAt;
+
+  /** Set for web address bars before the field layout. */
+  public void setStripPinned(boolean value) {
+    pinned = value;
+  }
+
+  /** Whether the strip has anything to show. Address bars keep it up for browsers' own bars. */
+  private boolean stripWanted() {
+    return pinned || dictation != null || undoable || !suggestions.typed().isEmpty()
+        || clipPreview != null || !predictions.isEmpty();
+  }
+
+  /** Up at once; down only after a pause, so it does not bounce between words. */
+  private void settleStrip() {
+    liftHandler.removeCallbacks(lower);
+    if (stripWanted()) setRaised(true, true);
+    else if (raised) liftHandler.postDelayed(lower, LOWER_DELAY_MS);
+  }
+
+  private void setRaised(boolean value, boolean animate) {
+    if (raised == value && animate) return;
+    liftFrom = animate && settings.animate() ? lift() : value ? 1 : 0;
+    raised = value;
+    liftAt = android.os.SystemClock.uptimeMillis();
+    // The traversal reports the new insets to the app.
+    requestLayout();
+    invalidate();
+  }
+
+  /** How far up the strip is, from 0 to 1. */
+  private float lift() {
+    float target = raised ? 1 : 0;
+    float t = Math.min(1, (android.os.SystemClock.uptimeMillis() - liftAt) / (float) LIFT_MS);
+    float left = (1 - t) * (1 - t) * (1 - t);
+    return target + (liftFrom - target) * left;
+  }
+
+  private int shownRoom() {
+    return (stripVisible() ? Math.round(strip() * lift()) : 0) + numberRoom();
+  }
+
+  /** The room apps are told is covered: where the sheet is heading, not where it is mid-way. */
+  public int insetRoom() {
+    return (stripVisible() && raised ? strip() : 0) + numberRoom();
+  }
+
   private boolean split() {
     return imeMode && settings.enabled("split", false);
   }
@@ -218,6 +272,7 @@ public final class KeyboardProofView extends View {
   public void setPredictions(List<String> words) {
     if (!predictions.equals(words)) {
       predictions = words;
+      settleStrip();
       redraw();
     }
   }
@@ -231,6 +286,7 @@ public final class KeyboardProofView extends View {
   public void setUndoable(boolean value) {
     if (undoable != value) {
       undoable = value;
+      settleStrip();
       redraw();
     }
   }
@@ -288,18 +344,23 @@ public final class KeyboardProofView extends View {
   /** Dictation status or live text in the strip; null when not dictating. */
   public void setDictation(String value) {
     dictation = value;
+    settleStrip();
     invalidate();
   }
 
   public void setFieldLayout(boolean address, boolean search) {
     addressKeys = address;
     emojiSearch = search;
+    // A new field starts where it belongs, without sliding there.
+    liftHandler.removeCallbacks(lower);
+    setRaised(stripWanted(), false);
     invalidate();
   }
 
   public void showSuggestions(CompositionSession.Suggestions value, String clip) {
     suggestions = value == null ? CompositionSession.Suggestions.NONE : value;
     clipPreview = clip;
+    settleStrip();
     redraw();
   }
 
@@ -505,7 +566,9 @@ public final class KeyboardProofView extends View {
       drawFrame(c, true);
       return;
     }
-    boolean moving = slide() != 0 || pushing || spaceLabel != null;
+    boolean lifting = lift() != boardLift;
+    if (lift() != (raised ? 1 : 0)) postInvalidateOnAnimation();
+    boolean moving = slide() != 0 || pushing || spaceLabel != null || lifting;
     if (boardDirty || moving || !board.hasDisplayList() || board.getWidth() != getWidth()
         || board.getHeight() != getHeight() || boardStrip != stripVisible() || boardSunk != sunk()) {
       board.setPosition(0, 0, getWidth(), getHeight());
@@ -518,6 +581,7 @@ public final class KeyboardProofView extends View {
       boardDirty = moving;
       boardStrip = stripVisible();
       boardSunk = sunk();
+      boardLift = lift();
     }
     c.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
     c.drawRenderNode(board);
@@ -527,6 +591,7 @@ public final class KeyboardProofView extends View {
   private final android.graphics.RenderNode board = new android.graphics.RenderNode("keys");
   private boolean boardDirty = true, boardStrip;
   private Key boardSunk;
+  private float boardLift;
   /** How far a held key travels, in board units: the depth of its lip. */
   private static final float TRAVEL = 8;
 
@@ -810,14 +875,16 @@ public final class KeyboardProofView extends View {
   private void drawScenery(Canvas c, float top) {
     Skin skin = settings.skin();
     float bottom = H + underBoard();
-    int width = Math.round(W * scale), height = Math.round((bottom - top) * boardHeight * scale);
+    // Sized for the raised sheet, so sliding moves one picture instead of rendering many.
+    float tall = emojiSearch ? bottom - top : bottom - (1652 - topRoom());
+    int width = Math.round(W * scale), height = Math.round(tall * boardHeight * scale);
     if (width <= 0 || height <= 0) return;
     Bitmap picture = skin.scenery(getContext(), width, height);
     if (picture != sceneryBitmap) {
       sceneryBitmap = picture;
       sceneryShader = new BitmapShader(picture, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
     }
-    sceneryMatrix.setScale(W / width, (bottom - top) / height);
+    sceneryMatrix.setScale(W / width, tall / height);
     sceneryMatrix.postTranslate(0, top);
     sceneryShader.setLocalMatrix(sceneryMatrix);
     // Filling the outline with the picture, rather than clipping to it, keeps the curve smooth.
@@ -856,11 +923,11 @@ public final class KeyboardProofView extends View {
 
   private void drawBackdrop(Canvas c) {
     // A theme's picture is opaque and is the whole sheet; painting under it would tint the edge.
-    drawScenery(c, emojiSearch ? PANEL_TOP : 1652 - topRoom());
+    drawScenery(c, emojiSearch ? PANEL_TOP : 1652 - shownRoom());
   }
 
   private void drawSheet(Canvas c) {
-    float top = emojiSearch ? PANEL_TOP : 1652 - topRoom();
+    float top = emojiSearch ? PANEL_TOP : 1652 - shownRoom();
     fill(BOARD);
     if (arranged()) {
       // A flat full-width sheet: the phone-shaped outline would stretch into a pill.
@@ -952,7 +1019,14 @@ public final class KeyboardProofView extends View {
   private void drawLive(Canvas c) {
     boolean dark = isDark();
     drawEffects(c);
-    if (stripVisible()) drawStrip(c, dark);
+    float up = stripVisible() ? lift() : 0;
+    if (up > 0) {
+      int layer = c.saveLayerAlpha(0, 1652 - topRoom(), W,
+          (arranged() ? 1676 : 1712) - numberRoom(), Math.round(255 * up));
+      c.translate(0, strip() * (1 - up));
+      drawStrip(c, dark);
+      c.restoreToCount(layer);
+    }
     if (!utilityDown.isEmpty()) {
       paint.reset();
       paint.setAntiAlias(true);
@@ -1267,7 +1341,7 @@ public final class KeyboardProofView extends View {
   }
 
   private int stripSlotAt(float x, float y) {
-    if (!stripVisible() || y < 1652 - topRoom() || y >= (arranged() ? 1672 : 1696) - numberRoom()) return -1;
+    if (!stripVisible() || !raised || y < 1652 - topRoom() || y >= (arranged() ? 1672 : 1696) - numberRoom()) return -1;
     String[] slots = stripSlots();
     if (dictation != null || (suggestions.typed().isEmpty() && slots[0] == null))
       return slots[1] == null ? -1 : 1;
@@ -1554,7 +1628,7 @@ public final class KeyboardProofView extends View {
 
   private void playKeySound(String label, int repeats) {
     feedback.sound(
-        FeedbackEngine.kind(label), settings.number("sound_volume", 20) / 100f, repeats);
+        label, settings.number("sound_volume", 20) / 100f, repeats);
   }
 
   private android.media.AudioManager audio() {

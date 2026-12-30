@@ -253,10 +253,11 @@
     <string name="second_language_note">"Its common words are left uncorrected and offered as completions. Swipe and autocorrect still follow the active language."</string>
     <string name="follow_system">"Follow system"</string>
     <string name="whats_new_title" translatable="false">"What\'s new in %1$s"</string>
-    <string name="whats_new_body" translatable="false">"• Look settings no longer crash\n• Trackpad past the text: Return becomes Select, hold it to long-press\n• Suggestions bar is always there, so apps make room for it\n• Sharper, more mechanical keys"</string>
+    <string name="whats_new_body" translatable="false">"• The suggestion bar slides down when unused and back up as you type\n• Each key has its own click; Shift and 123 differ\n• Typed letters flash in the text box"</string>
     <string name="whats_new_ok" translatable="false">"Got it"</string>
     <string name="theme_note" translatable="false">"Kiba follows your phone: dark or light."</string>
     <string name="kuxs" translatable="false">"K.U.X.S."</string>
     <string name="kuxs_note" translatable="false">"Kinetic Under-Key X-Ray System: a glow under each key you press, a ripple on the space bar, and touch areas that lean toward the likely next letter. Replaces the key preview popup."</string>
     <string name="select">Select</string>
+    <string name="letter_flash">Flash typed letters</string>
 </resources>

@@ -451,6 +451,7 @@ public final class SettingsActivity extends Activity {
         () -> open("appearance"), false);
     toggle(getString(R.string.key_shadows), "shadows", true);
     toggle(getString(R.string.animations), "animations", true);
+    toggle(getString(R.string.letter_flash), "letter_flash", true);
     row("Emoji", "", getString(R.string.emoji_summary), () -> open("emoji"), false);
   }
 
@@ -499,6 +500,7 @@ public final class SettingsActivity extends Activity {
     toggle(getString(R.string.swipe_typing), "swipe", true);
     toggle(getString(R.string.key_shadows), "shadows", true);
     toggle(getString(R.string.animations), "animations", true);
+    toggle(getString(R.string.letter_flash), "letter_flash", true);
     toggle(getString(R.string.number_row), "number_row", false);
     toggle(getString(R.string.split_keyboard), "split", false);
     toggle(getString(R.string.next_word), "predictions", true);
