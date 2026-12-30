@@ -1010,7 +1010,7 @@ public final class KeyboardProofView extends View {
         : side * 55 * remaining * (float) Math.cos((1 - remaining) * Math.PI * 1.5);
   }
 
-  private static final long BLOOM_MS = 60, RIPPLE_MS = 280;
+  private static final long BLOOM_MS = 6000, RIPPLE_MS = 8000;
   // A few blooms at once, so fast typing does not cut the last one off.
   private final RectF[] blooms = {new RectF(), new RectF(), new RectF(), new RectF()};
   private final long[] bloomAt = new long[4];
