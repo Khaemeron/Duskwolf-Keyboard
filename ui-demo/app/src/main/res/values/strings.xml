@@ -38,7 +38,7 @@
     <string name="timings">"Timing"</string>
     <string name="timing_summary">"Backspace delay and repeat"</string>
     <string name="appearance_feedback">"Appearance and feedback"</string>
-    <string name="appearance_summary">"Height, theme, vibration and sound"</string>
+    <string name="appearance_summary">"Height, K.U.X.S., vibration and sound"</string>
     <string name="emoji_summary">"Search, recent emoji and skin tone"</string>
     <string name="application">"Application"</string>
     <string name="privacy_title">"Privacy and Android warnings"</string>
@@ -52,7 +52,7 @@
     <string name="active_language">"Active typing language"</string>
     <string name="layout">"Layout"</string>
     <string name="dictionary_switch">"The offline dictionary follows the typing language."</string>
-    <string name="correction_intro">"On-device correction with nine bundled dictionaries"</string>
+    <string name="correction_intro">"On-device correction with the bundled English dictionary"</string>
     <string name="suggestion_strip">"Suggestion strip"</string>
     <string name="show_suggestions">"Show suggestions above keys"</string>
     <string name="offer_clipboard">"Offer copied text"</string>

@@ -51,9 +51,12 @@ tap 100 1667; shot symbols; crashes symbols
 tap 90 1810; shot emoji; crashes emoji
 # Follow system, in light and dark, then with K.U.X.S.
 adb shell cmd uimode night no; open_pad; shot light; crashes light
+adb shell cmd uimode night yes; open_pad; shot dark; crashes dark
+FIELD_Y=800 open_pad; shot dark-search; crashes dark-search
 prefs '<boolean name="kuxs" value="true" />'; adb shell cmd uimode night yes; open_pad; shot kuxs-dark; crashes kuxs-dark
 # Press keys with the effects on: letters, space, held Backspace.
-tap 487 1222; tap 540 1667; adb shell input swipe 1020 1519 1020 1519 900; shot kuxs-typed; crashes kuxs-typed
+adb shell input tap 646 1370; adb shell input tap 540 1667; adb shell input tap 431 1370; shot kuxs-bloom
+tap 487 1222; adb shell input swipe 1020 1519 1020 1519 900; shot kuxs-typed; crashes kuxs-typed
 adb shell cmd uimode night no; open_pad; shot kuxs-light; crashes kuxs-light
 adb shell cmd uimode night yes
 # Settings pages.
