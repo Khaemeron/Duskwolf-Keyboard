@@ -1,6 +1,8 @@
 # Duskwolf keyboards: project memory
 
-Last updated 2026-12-30. Built from the repository and the chat that made it. The early part of that chat survived only as a summary, so early details come from that summary and from git history. **This repository is public.**
+Last updated 2026-12-30 (section 5 added 2027-01-01). Built from the repository and the chat that made it. The early part of that chat survived only as a summary, so early details come from that summary and from git history. **This repository is public.**
+
+**Newer information: read section 5 at the end (added 2027-01-01). Where it differs from sections 0-4, section 5 is current.**
 
 ## 0. Start here (every new chat)
 
@@ -233,3 +235,48 @@ Main classes: `KeyboardService`, `KeyboardProofView` (drawing and touch), `Compo
 
 ### Licences
 App code GPL-3.0-only; engine and fonts carry Apache-2.0, OFL-1.1 and Unicode-3.0 notices. Keep `LICENSE`, `LICENSES/`, `THIRD_PARTY_NOTICES.md` and the APK copies in `assets/licenses/`. The verify script checks they match.
+
+## 5. Update, 2027-01-01
+
+### What changed since the sections above
+- **Kiba became TwilightFox** (the planned rename is done). It now lives in its own **private** repository. Its code, releases and history are there, not here. Kiba 4 stays here unchanged.
+- **Alpha is unchanged** at Alpha 9. Its rename to DuskWolf is still not done.
+- TwilightFox is signed with one permanent release key, so its updates install over each other. Key details are deliberately not recorded in this public file. This replaces "no signing keys" and "uninstall before updating" for TwilightFox only.
+- The owner asked to remove Fenrir, Delta and Lycan and keep Alpha and Kiba unchanged. At this check their branches and `moonring` were still listed here, and the Releases page showed only Kiba 4, Alpha 9 and Alpha 8. Do not delete anything more without the owner's confirmation.
+
+### TwilightFox history
+| Version | What changed |
+|---|---|
+| 1 | Renamed from Kiba; permanent release key; tighter privacy checks |
+| 2 | First letter always capital; split only by two-finger gesture; simpler tools panel |
+| 3 | Space bar wave and letter flash became part of K.U.X.S. |
+| 4 | Maths in the suggestion strip; optional click wheel; vibration strength; backup and restore; more K.U.X.S. effects |
+| 5 | Wheel tick cut from a sound the owner supplied |
+| 6 | Pinch the space bar for one-handed mode |
+| 7 | Editing actions moved into a Functions panel |
+| 8 | Enter works in fields with no editor action (reported with a Minecraft launcher) |
+| 9 | Faster typing: late corrections kept, run-together words split, learns tap aim, favours the owner's words |
+| 10 | Swear words allowed, with a switch; slurs stay hidden |
+| 11 | New signature theme from the owner's designs (keyboard and app); charcoal and crimson kept as a second theme |
+
+### Conversation history, in order
+1. Owner asked for this file, and for `CLAUDE_CLONE` to mean: add new information and history here, delete nothing, keep sensitive things out.
+2. Owner asked to remove every keyboard except Alpha and Kiba, then asked for an update history for those two.
+3. Owner asked for the TwilightFox move: failsafe backup, rebrand, permanent key, hardened build, own repository.
+4. Versions 2 to 7 followed the owner's requests in the table above. The owner asked how fast it is compared with earlier keyboards and why GitHub says Java (Java screen and touch code, Rust engine).
+5. Owner reported Enter not sending in Minecraft launchers, and asked for typing as good as Gboard and iOS without going online. Five changes were proposed and all shipped in 9.
+6. Owner asked for swearing (10), then sent a keyboard design and a background design (11).
+
+### Current theme rules (TwilightFox)
+- Two themes, **TwilightFox** (default, lavender with a running fox and a twilight sky app) and **Charcoal**. Both keyboards follow the phone's dark or light mode; K.U.X.S. takes the theme colours.
+- Do not change Charcoal, including its emoji key, unless asked. Its app screens are dark in both modes.
+- The new theme is drawn in code from the owner's designs, which keeps the app about 3.2 MB.
+
+### Lessons
+- Test typing by injecting taps with no pause before space, and read the text field back to check it.
+- Confirm where keys and fields really are on the emulator before trusting a test; a missed tap can look like a pass or a failure.
+- Taking emulator screenshots in dark and light before a release catches theme problems.
+- A clone's remote may point somewhere other than its folder name suggests. Check `git remote -v` before pushing.
+
+### Not yet checked on a real phone
+Whether typing feels as good as Gboard; the theme picker; the space bar ripple on the new theme; the swearing switch and swiping swear words; pinch for one-handed with real fingers; the Enter fix in the launcher.
